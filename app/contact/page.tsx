@@ -9,9 +9,8 @@ import { Textarea } from "@/components/ui/textarea"
 import { Phone, Mail, MapPin, Clock, Calendar, ArrowRight, Loader2, CheckCircle } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import Link from "next/link"
-import { useState, FormEvent } from "react"
-
-const POWER_AUTOMATE_WEBHOOK_URL = "https://1bcaf15a01cce09eb5651f6e84cefa.19.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/f02011a910a94321bfb4e47a6d6050a4/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=hSxSph4kHB5pvWxRFFylO5VAVpULHWgJiUAOKeH4n7I"
+import { useState, useEffect, FormEvent } from "react"
+import { useGoogleReCaptcha } from "react-google-recaptcha-v3"
 
 const contactArticles = [
   {
@@ -41,6 +40,13 @@ export default function ContactPage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSubmitted, setIsSubmitted] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [formLoadTimestamp, setFormLoadTimestamp] = useState<number>(0)
+  const { executeRecaptcha } = useGoogleReCaptcha()
+
+  // Set form load timestamp when component mounts
+  useEffect(() => {
+    setFormLoadTimestamp(Date.now())
+  }, [])
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -49,6 +55,29 @@ export default function ContactPage() {
 
     const formData = new FormData(e.currentTarget)
     
+    // Check honeypot fields (should be empty)
+    const honeypotWebsite = formData.get("website") as string
+    const honeypotFax = formData.get("faxNumber") as string
+    
+    if (honeypotWebsite || honeypotFax) {
+      // Silently reject but show success to not alert bots
+      setTimeout(() => {
+        setIsSubmitted(true)
+        setIsSubmitting(false)
+      }, 1000)
+      return
+    }
+
+    // Get reCAPTCHA token
+    let recaptchaToken = ""
+    if (executeRecaptcha) {
+      try {
+        recaptchaToken = await executeRecaptcha("contact_form")
+      } catch (err) {
+        console.error("reCAPTCHA error:", err)
+      }
+    }
+    
     const data = {
       firstName: formData.get("firstName"),
       lastName: formData.get("lastName"),
@@ -56,13 +85,17 @@ export default function ContactPage() {
       phone: formData.get("phone"),
       company: formData.get("company"),
       customerType: formData.get("customerType"),
-      interest: formData.get("interest"),
+      areaOfInterest: formData.get("interest"),
       message: formData.get("message"),
-      submittedAt: new Date().toISOString(),
+      // Spam protection fields
+      website: honeypotWebsite,
+      faxNumber: honeypotFax,
+      formLoadTimestamp,
+      recaptchaToken,
     }
 
     try {
-      const response = await fetch(POWER_AUTOMATE_WEBHOOK_URL, {
+      const response = await fetch("/api/contact", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -70,10 +103,15 @@ export default function ContactPage() {
         body: JSON.stringify(data),
       })
 
-      if (response.ok || response.status === 202) {
+      const result = await response.json()
+
+      if (response.ok) {
         setIsSubmitted(true)
+      } else if (response.status === 403) {
+        // Spam detected
+        setError(result.error || "Your submission was flagged as potential spam. If this is a mistake, please contact us directly at info@palletshuttle.com.")
       } else {
-        throw new Error("Failed to submit form")
+        throw new Error(result.error || "Failed to submit form")
       }
     } catch (err) {
       setError("There was an error submitting the form. Please try again or contact us directly.")
@@ -118,13 +156,35 @@ export default function ContactPage() {
                       </p>
                       <Button 
                         variant="outline" 
-                        onClick={() => setIsSubmitted(false)}
+                        onClick={() => {
+                          setIsSubmitted(false)
+                          setFormLoadTimestamp(Date.now())
+                        }}
                       >
                         Submit Another Request
                       </Button>
                     </div>
                   ) : (
                     <form onSubmit={handleSubmit} className="space-y-6">
+                      {/* Honeypot fields - hidden from users but bots will fill them */}
+                      <div className="absolute -left-[9999px] opacity-0 pointer-events-none" aria-hidden="true">
+                        <label htmlFor="website">Website</label>
+                        <input 
+                          type="text" 
+                          id="website" 
+                          name="website" 
+                          tabIndex={-1} 
+                          autoComplete="off"
+                        />
+                        <label htmlFor="faxNumber">Fax Number</label>
+                        <input 
+                          type="text" 
+                          id="faxNumber" 
+                          name="faxNumber" 
+                          tabIndex={-1} 
+                          autoComplete="off"
+                        />
+                      </div>
                       {error && (
                         <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-4 text-destructive text-sm">
                           {error}

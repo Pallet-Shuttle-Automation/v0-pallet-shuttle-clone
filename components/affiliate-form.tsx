@@ -1,17 +1,23 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Loader2, CheckCircle } from "lucide-react"
-
-const WEBHOOK_URL = "https://1bcaf15a01cce09eb5651f6e84cefa.19.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/0e011d3f37754733847e6048aee3649b/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=bLsmKyhFpAWYjohaNqrETtpYFAK-kyyIPpyFopiMXGc"
+import { useGoogleReCaptcha } from "react-google-recaptcha-v3"
 
 export function AffiliateForm() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [formLoadTimestamp, setFormLoadTimestamp] = useState<number>(0)
+  const { executeRecaptcha } = useGoogleReCaptcha()
+
+  // Set form load timestamp for timing validation
+  useEffect(() => {
+    setFormLoadTimestamp(Date.now())
+  }, [])
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -19,6 +25,17 @@ export function AffiliateForm() {
     setError(null)
 
     const formData = new FormData(e.currentTarget)
+    
+    // Get reCAPTCHA token
+    let recaptchaToken = ''
+    if (executeRecaptcha) {
+      try {
+        recaptchaToken = await executeRecaptcha('affiliate_form')
+      } catch (err) {
+        console.error('reCAPTCHA error:', err)
+      }
+    }
+
     const data = {
       companyName: formData.get("companyName"),
       contactName: formData.get("contactName"),
@@ -26,12 +43,17 @@ export function AffiliateForm() {
       email: formData.get("email"),
       location: formData.get("location"),
       industryServed: formData.get("industryServed"),
-      submittedAt: new Date().toISOString(),
-      formType: "Affiliate Application"
+      // Honeypot fields (should be empty)
+      website: formData.get("website"),
+      faxNumber: formData.get("faxNumber"),
+      // Timing validation
+      formLoadTimestamp,
+      // reCAPTCHA
+      recaptchaToken,
     }
 
     try {
-      const response = await fetch(WEBHOOK_URL, {
+      const response = await fetch('/api/affiliate', {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -39,11 +61,17 @@ export function AffiliateForm() {
         body: JSON.stringify(data),
       })
 
+      const result = await response.json()
+
       if (response.ok) {
         setIsSuccess(true)
         e.currentTarget.reset()
+        setFormLoadTimestamp(Date.now()) // Reset timestamp for potential resubmission
+      } else if (response.status === 403) {
+        // Spam detected
+        setError(result.error || "Your submission was flagged. Please contact us directly at info@palletshuttle.com.")
       } else {
-        throw new Error("Failed to submit form")
+        throw new Error(result.error || "Failed to submit form")
       }
     } catch (err) {
       setError("There was an error submitting your application. Please try again or contact us directly.")
@@ -64,7 +92,10 @@ export function AffiliateForm() {
           Thank you for your interest in our affiliate program. Our team will review your application and get back to you within 48 hours.
         </p>
         <Button 
-          onClick={() => setIsSuccess(false)} 
+          onClick={() => {
+            setIsSuccess(false)
+            setFormLoadTimestamp(Date.now())
+          }} 
           variant="outline"
         >
           Submit Another Application
@@ -78,6 +109,26 @@ export function AffiliateForm() {
       onSubmit={handleSubmit}
       className="bg-card rounded-xl p-6 sm:p-8 border border-border shadow-sm"
     >
+      {/* Honeypot fields - hidden from real users but visible to bots */}
+      <div className="absolute left-[-9999px]" aria-hidden="true" tabIndex={-1}>
+        <label htmlFor="website">Website (leave blank)</label>
+        <input
+          type="text"
+          id="website"
+          name="website"
+          tabIndex={-1}
+          autoComplete="off"
+        />
+        <label htmlFor="faxNumber">Fax Number (leave blank)</label>
+        <input
+          type="text"
+          id="faxNumber"
+          name="faxNumber"
+          tabIndex={-1}
+          autoComplete="off"
+        />
+      </div>
+
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
         <div className="space-y-2">
           <Label htmlFor="companyName">Company Name</Label>
@@ -170,6 +221,18 @@ export function AffiliateForm() {
           )}
         </Button>
       </div>
+
+      <p className="text-xs text-muted-foreground mt-4 text-center">
+        This site is protected by reCAPTCHA and the Google{" "}
+        <a href="https://policies.google.com/privacy" className="underline hover:text-foreground" target="_blank" rel="noopener noreferrer">
+          Privacy Policy
+        </a>{" "}
+        and{" "}
+        <a href="https://policies.google.com/terms" className="underline hover:text-foreground" target="_blank" rel="noopener noreferrer">
+          Terms of Service
+        </a>{" "}
+        apply.
+      </p>
     </form>
   )
 }
