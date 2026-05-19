@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { runSpamChecks } from '@/lib/spam-detection'
 
-// You'll need to add your PowerAutomate webhook URL for the contact form here
-const CONTACT_WEBHOOK_URL = process.env.CONTACT_WEBHOOK_URL || ""
+const CONTACT_WEBHOOK_URL = "https://1bcaf15a01cce09eb5651f6e84cefa.19.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/f02011a910a94321bfb4e47a6d6050a4/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=hSxSph4kHB5pvWxRFFylO5VAVpULHWgJiUAOKeH4n7I"
 
 export async function POST(request: NextRequest) {
   try {
@@ -70,21 +69,17 @@ export async function POST(request: NextRequest) {
       formType: "Contact Form"
     }
 
-    // Send to PowerAutomate webhook if configured
-    if (CONTACT_WEBHOOK_URL) {
-      const response = await fetch(CONTACT_WEBHOOK_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(webhookData),
-      })
+    // Send to PowerAutomate webhook
+    const response = await fetch(CONTACT_WEBHOOK_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(webhookData),
+    })
 
-      if (!response.ok) {
-        throw new Error(`Webhook failed with status: ${response.status}`)
-      }
-    } else {
-      console.log('[Contact Form] No webhook URL configured. Submission data:', webhookData)
+    if (!response.ok) {
+      throw new Error(`Webhook failed with status: ${response.status}`)
     }
 
     console.log('[Contact Form] Submission successful:', email)
