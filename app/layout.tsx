@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { FloatingCTA } from '@/components/floating-cta'
+import { RecaptchaProvider } from '@/components/recaptcha-provider'
 import './globals.css'
 
 const _geist = Geist({ subsets: ["latin"] });
@@ -69,8 +70,10 @@ export default function RootLayout({
   return (
     <html lang="en" className="bg-background">
       <body className="font-sans antialiased">
-        {children}
-        <FloatingCTA />
+        <RecaptchaProvider>
+          {children}
+          <FloatingCTA />
+        </RecaptchaProvider>
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>
