@@ -129,7 +129,7 @@ export default function PalletLeasingPage() {
                   Our Products
                 </span>
                 <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-4 text-balance">
-                  Plastic and Custom Metal Smart Pallets
+                  Plastic and Custom Steel Pallets
                 </h2>
                 <p className="text-muted-foreground max-w-3xl mx-auto text-base sm:text-lg">
                   Explore our range of plastic pallets and containers designed for durability, 
