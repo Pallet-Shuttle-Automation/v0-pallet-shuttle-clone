@@ -15,7 +15,7 @@ const palletTypes = [
   {
     name: "Orbis Container Pallet",
     description: "Integrated plastic container and pallet system for closed-loop supply chains. Collapsible walls maximize return freight efficiency.",
-    image: "/images/pallets/orbis-container-pallet.jpg",
+    image: "/images/pallets/orbis-container-pallet.png",
     specs: ["48\" x 45\"", "Capacity: 1,500 lbs", "Collapsible Design"]
   },
   {
