@@ -15,13 +15,19 @@ import {
   Recycle,
   BarChart3,
   Zap,
-  Network
+  Network,
+  XCircle,
+  Users,
+  Wrench,
+  Clock,
+  AlertTriangle
 } from "lucide-react"
 import Link from "next/link"
 
 export const metadata = {
-  title: "Pallet Solutions | Smart Plastic Pallets & Digital Logistics",
-  description: "Discover the advantages of smart plastic pallets: longer service life, better load consistency, reduced product damage, and digital infrastructure for real-time supply chain visibility.",
+  title: "CHEP Pallet Replacement | Plastic Pallet Solutions & Alternative",
+  description: "Looking for a CHEP pallet replacement? Our plastic pallets offer longer service life, automation compatibility, and eliminate repair dependency. Compare CHEP vs plastic pallets today.",
+  keywords: "CHEP pallet replacement, CHEP alternative, plastic pallet solutions, CHEP pallet problems, wood pallet replacement, pooled pallet alternative, plastic vs CHEP pallets, automation compatible pallets, pallet rental alternative",
 }
 
 const plasticAdvantages = [
@@ -77,6 +83,57 @@ const smartPalletFeatures = [
     icon: BarChart3,
     title: "Utilization Tracking",
     description: "Understand how your pallets are being used, identify bottlenecks, and optimize asset allocation."
+  }
+]
+
+const chepComparison = [
+  {
+    category: "Service Life",
+    chep: "Requires frequent repair cycles",
+    plastic: "10+ years with minimal maintenance",
+    plasticBetter: true
+  },
+  {
+    category: "Repair Dependency",
+    chep: "Dependent on repair depot availability and labor",
+    plastic: "No repairs needed - consistent performance",
+    plasticBetter: true
+  },
+  {
+    category: "Automation Compatibility",
+    chep: "Variable dimensions cause rejects",
+    plastic: "+/- 2mm tolerance for ASRS systems",
+    plasticBetter: true
+  },
+  {
+    category: "Weight Consistency",
+    chep: "Varies with moisture and repairs",
+    plastic: "99.5% weight consistency",
+    plasticBetter: true
+  },
+  {
+    category: "Hygiene & Contamination",
+    chep: "Absorbs moisture, bacteria, and odors",
+    plastic: "Non-porous, easy to sanitize",
+    plasticBetter: true
+  },
+  {
+    category: "Supply Chain Visibility",
+    chep: "Limited tracking capabilities",
+    plastic: "Full IoT sensor integration available",
+    plasticBetter: true
+  },
+  {
+    category: "Environmental Impact",
+    chep: "Wood treatment chemicals, disposal issues",
+    plastic: "100% recyclable, longer lifecycle",
+    plasticBetter: true
+  },
+  {
+    category: "Labor Requirements",
+    chep: "High labor for inspection and sorting",
+    plastic: "Minimal handling and no sorting needed",
+    plasticBetter: true
   }
 ]
 
@@ -151,6 +208,150 @@ export default function PalletLeasingPage() {
                     </p>
                   </div>
                 ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* CHEP vs Plastic Comparison Section */}
+        <section className="py-12 sm:py-16 md:py-24 bg-muted/30">
+          <div className="container mx-auto px-4">
+            <div className="max-w-6xl mx-auto">
+              <div className="text-center mb-10 sm:mb-14">
+                <span className="inline-block text-accent font-semibold text-sm tracking-wide uppercase mb-3">
+                  CHEP Pallet Replacement
+                </span>
+                <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-4 text-balance">
+                  CHEP vs Plastic Pallets Comparison
+                </h2>
+                <p className="text-muted-foreground max-w-3xl mx-auto text-base sm:text-lg">
+                  See why companies are switching from CHEP pooled pallets to owned plastic pallet programs 
+                  for better performance, reliability, and total cost of ownership.
+                </p>
+              </div>
+
+              {/* Comparison Table */}
+              <div className="bg-card rounded-2xl border border-border overflow-hidden mb-12">
+                <div className="grid grid-cols-3 bg-foreground text-background">
+                  <div className="p-4 sm:p-6 font-semibold text-sm sm:text-base">Category</div>
+                  <div className="p-4 sm:p-6 font-semibold text-sm sm:text-base border-l border-background/20">CHEP Wood Pallets</div>
+                  <div className="p-4 sm:p-6 font-semibold text-sm sm:text-base border-l border-background/20 bg-accent text-accent-foreground">Plastic Pallets</div>
+                </div>
+                {chepComparison.map((row, index) => (
+                  <div 
+                    key={index} 
+                    className={`grid grid-cols-3 ${index % 2 === 0 ? 'bg-card' : 'bg-muted/30'}`}
+                  >
+                    <div className="p-4 sm:p-6 font-medium text-foreground text-sm sm:text-base">
+                      {row.category}
+                    </div>
+                    <div className="p-4 sm:p-6 border-l border-border text-sm sm:text-base">
+                      <div className="flex items-start gap-2">
+                        <XCircle className="w-5 h-5 text-destructive flex-shrink-0 mt-0.5" />
+                        <span className="text-muted-foreground">{row.chep}</span>
+                      </div>
+                    </div>
+                    <div className="p-4 sm:p-6 border-l border-border bg-accent/5 text-sm sm:text-base">
+                      <div className="flex items-start gap-2">
+                        <CheckCircle className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
+                        <span className="text-foreground font-medium">{row.plastic}</span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Labor Shortage Impact Section */}
+        <section className="py-12 sm:py-16 md:py-24">
+          <div className="container mx-auto px-4">
+            <div className="max-w-6xl mx-auto">
+              <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center">
+                <div>
+                  <span className="inline-block text-accent font-semibold text-sm tracking-wide uppercase mb-3">
+                    Industry Challenge
+                  </span>
+                  <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-4 sm:mb-6">
+                    Labor Shortages Are Impacting Pallet Repair Operations
+                  </h2>
+                  <p className="text-muted-foreground text-base sm:text-lg mb-4 sm:mb-6">
+                    The pallet repair industry is facing a critical labor shortage that directly affects 
+                    CHEP and other wood pallet pooling programs. Repair depots are struggling to maintain 
+                    the workforce needed to inspect, sort, and repair damaged pallets at the volume required.
+                  </p>
+                  <p className="text-muted-foreground text-base sm:text-lg mb-6">
+                    This labor dependency creates supply chain vulnerabilities: longer repair cycles, 
+                    inconsistent quality, and unpredictable pallet availability. Companies relying on 
+                    repaired wood pallets face increasing risk of automation rejects and operational disruptions.
+                  </p>
+                  <div className="bg-destructive/10 border border-destructive/20 rounded-xl p-5 mb-6">
+                    <div className="flex items-start gap-3">
+                      <AlertTriangle className="w-6 h-6 text-destructive flex-shrink-0 mt-0.5" />
+                      <div>
+                        <h4 className="font-semibold text-foreground mb-1">Supply Chain Risk</h4>
+                        <p className="text-muted-foreground text-sm">
+                          Dependence on labor-intensive pallet repair creates vulnerabilities that 
+                          plastic pallets eliminate entirely.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <Link href="/contact">
+                    <Button className="gap-2 bg-accent hover:bg-accent/90 text-accent-foreground">
+                      Explore Alternatives
+                      <ArrowRight className="h-4 w-4" />
+                    </Button>
+                  </Link>
+                </div>
+                <div className="space-y-4">
+                  <div className="bg-card rounded-xl p-6 border border-border">
+                    <div className="flex items-center gap-4 mb-4">
+                      <div className="w-12 h-12 bg-destructive/10 rounded-full flex items-center justify-center">
+                        <Users className="w-6 h-6 text-destructive" />
+                      </div>
+                      <div>
+                        <h3 className="text-lg font-semibold text-foreground">Labor Shortage</h3>
+                        <p className="text-muted-foreground text-sm">Repair depot staffing crisis</p>
+                      </div>
+                    </div>
+                    <p className="text-muted-foreground text-sm">
+                      Pallet repair facilities face 30-40% workforce shortages, leading to backlogs 
+                      and delayed turnaround times for pooled pallet programs.
+                    </p>
+                  </div>
+                  <div className="bg-card rounded-xl p-6 border border-border">
+                    <div className="flex items-center gap-4 mb-4">
+                      <div className="w-12 h-12 bg-destructive/10 rounded-full flex items-center justify-center">
+                        <Wrench className="w-6 h-6 text-destructive" />
+                      </div>
+                      <div>
+                        <h3 className="text-lg font-semibold text-foreground">Repair Quality Issues</h3>
+                        <p className="text-muted-foreground text-sm">Inconsistent standards</p>
+                      </div>
+                    </div>
+                    <p className="text-muted-foreground text-sm">
+                      Rushed repairs and undertrained workers result in pallets that fail to meet 
+                      automation tolerances, increasing reject rates.
+                    </p>
+                  </div>
+                  <div className="bg-card rounded-xl p-6 border border-border">
+                    <div className="flex items-center gap-4 mb-4">
+                      <div className="w-12 h-12 bg-destructive/10 rounded-full flex items-center justify-center">
+                        <Clock className="w-6 h-6 text-destructive" />
+                      </div>
+                      <div>
+                        <h3 className="text-lg font-semibold text-foreground">Extended Cycle Times</h3>
+                        <p className="text-muted-foreground text-sm">Longer wait periods</p>
+                      </div>
+                    </div>
+                    <p className="text-muted-foreground text-sm">
+                      Pallet repair cycles that once took days now take weeks, creating inventory 
+                      shortages and forcing companies to purchase additional pallets.
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
