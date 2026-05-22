@@ -59,13 +59,13 @@ export default function LaborShortagesBlogPage() {
               <div className="mb-12 rounded-2xl overflow-hidden shadow-xl">
                 <Image
                   src="/images/blog/broken-chep-pallet.jpg"
-                  alt="Damaged CHEP pallet with missing boards and exposed nails"
+                  alt="Stack of damaged CHEP pallets with missing boards and exposed nails"
                   width={800}
                   height={500}
                   className="w-full h-auto object-cover"
                 />
                 <p className="text-sm text-muted-foreground text-center py-3 bg-muted/30">
-                  A worn CHEP pallet showing typical damage: missing boards, splintered wood, and exposed nails
+                  A stack of worn CHEP pallets showing typical damage: missing boards, splintered wood, and exposed nails
                 </p>
               </div>
 
