@@ -174,47 +174,8 @@ export default function PalletLeasingPage() {
           </div>
         </section>
 
-        {/* Plastic Pallet Advantages Section */}
-        <section className="py-12 sm:py-16 md:py-24">
-          <div className="container mx-auto px-4">
-            <div className="max-w-6xl mx-auto">
-              <div className="text-center mb-10 sm:mb-14">
-                <span className="inline-block text-accent font-semibold text-sm tracking-wide uppercase mb-3">
-                  Why Plastic Pallets
-                </span>
-                <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-4 text-balance">
-                  The Plastic Pallet Advantage
-                </h2>
-                <p className="text-muted-foreground max-w-3xl mx-auto text-base sm:text-lg">
-                  Plastic pallet advantages are real: longer service life, fewer replacement cycles, 
-                  better load consistency, reduced product damage, and lower waste handling costs.
-                </p>
-              </div>
-
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 md:gap-8">
-                {plasticAdvantages.map((advantage, index) => (
-                  <div 
-                    key={index}
-                    className="bg-card rounded-xl p-5 sm:p-6 md:p-8 border border-border hover-lift"
-                  >
-                    <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mb-5">
-                      <advantage.icon className="w-6 h-6 text-primary" />
-                    </div>
-                    <h3 className="text-lg sm:text-xl font-semibold text-foreground mb-3">
-                      {advantage.title}
-                    </h3>
-                    <p className="text-muted-foreground text-sm sm:text-base">
-                      {advantage.description}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
         {/* CHEP vs Plastic Comparison Section */}
-        <section className="py-12 sm:py-16 md:py-24 bg-muted/30">
+        <section className="py-12 sm:py-16 md:py-24">
           <div className="container mx-auto px-4">
             <div className="max-w-6xl mx-auto">
               <div className="text-center mb-10 sm:mb-14">
@@ -264,8 +225,47 @@ export default function PalletLeasingPage() {
           </div>
         </section>
 
-        {/* Labor Shortage Impact Section */}
+        {/* Plastic Pallet Advantages Section */}
         <section className="py-12 sm:py-16 md:py-24">
+          <div className="container mx-auto px-4">
+            <div className="max-w-6xl mx-auto">
+              <div className="text-center mb-10 sm:mb-14">
+                <span className="inline-block text-accent font-semibold text-sm tracking-wide uppercase mb-3">
+                  Why Plastic Pallets
+                </span>
+                <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-4 text-balance">
+                  The Plastic Pallet Advantage
+                </h2>
+                <p className="text-muted-foreground max-w-3xl mx-auto text-base sm:text-lg">
+                  Plastic pallet advantages are real: longer service life, fewer replacement cycles, 
+                  better load consistency, reduced product damage, and lower waste handling costs.
+                </p>
+              </div>
+
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 md:gap-8">
+                {plasticAdvantages.map((advantage, index) => (
+                  <div 
+                    key={index}
+                    className="bg-card rounded-xl p-5 sm:p-6 md:p-8 border border-border hover-lift"
+                  >
+                    <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mb-5">
+                      <advantage.icon className="w-6 h-6 text-primary" />
+                    </div>
+                    <h3 className="text-lg sm:text-xl font-semibold text-foreground mb-3">
+                      {advantage.title}
+                    </h3>
+                    <p className="text-muted-foreground text-sm sm:text-base">
+                      {advantage.description}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Labor Shortage Impact Section */}
+        <section className="py-12 sm:py-16 md:py-24 bg-muted/30">
           <div className="container mx-auto px-4">
             <div className="max-w-6xl mx-auto">
               <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center">
