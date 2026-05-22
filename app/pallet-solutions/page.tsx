@@ -1,6 +1,6 @@
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
-import { PageHero } from "@/components/page-hero"
+import { HeroPalletSlider } from "@/components/hero-pallet-slider"
 import { PalletSlider } from "@/components/pallet-slider"
 import { Button } from "@/components/ui/button"
 import { 
@@ -111,14 +111,13 @@ export default function PalletLeasingPage() {
     <>
       <Header />
       <main>
-        <PageHero
+        <HeroPalletSlider
           title="Pallet Solutions"
           subtitle="Smart Plastic Pallets for Modern Supply Chains"
           description="Transform your logistics with durable plastic pallets and smart digital infrastructure for complete supply chain visibility."
           badge="Pallet Solutions"
           ctaText="Get Started"
           ctaHref="/contact"
-          backgroundImage="/images/hero-pallets.jpg"
         />
 
         {/* Pallet Types Slider Section */}
