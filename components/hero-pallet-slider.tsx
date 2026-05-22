@@ -103,8 +103,17 @@ export function HeroPalletSlider({
       ref={sectionRef}
       className="relative text-white py-16 sm:py-20 md:py-32 overflow-hidden min-h-[500px] sm:min-h-[600px] md:min-h-[700px]"
     >
-      {/* Background gradient */}
-      <div className="absolute inset-0 bg-gradient-to-br from-foreground via-foreground/95 to-foreground/90" />
+      {/* Background image */}
+      <div className="absolute inset-0">
+        <Image
+          src="/images/hero-pallets-warehouse.jpg"
+          alt="Various plastic pallets in warehouse"
+          fill
+          className="object-cover"
+          priority
+        />
+        <div className="absolute inset-0 bg-foreground/70" />
+      </div>
 
       {/* Animated accent elements */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
