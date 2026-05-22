@@ -66,6 +66,9 @@ export function Footer() {
               <Link href="/trak-it" className="text-background/70 hover:text-accent text-sm transition-colors">
                 TRAK-IT
               </Link>
+              <Link href="/pallet-solutions" className="text-background/70 hover:text-accent text-sm transition-colors">
+                Pallet Solutions
+              </Link>
               <Link href="/news" className="text-background/70 hover:text-accent text-sm transition-colors">
                 News
               </Link>
