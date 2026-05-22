@@ -18,7 +18,11 @@ import {
   Clock,
   AlertTriangle,
   TrendingUp,
-  Shield
+  Shield,
+  ShoppingCart,
+  Calendar,
+  CalendarRange,
+  RefreshCw
 } from "lucide-react"
 import Link from "next/link"
 
@@ -438,6 +442,191 @@ export default function PalletLeasingPage() {
                     </div>
                   </div>
                 </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Purchase Options Section */}
+        <section className="py-12 sm:py-16 md:py-24 bg-muted/30">
+          <div className="container mx-auto px-4">
+            <div className="max-w-6xl mx-auto">
+              <div className="text-center mb-10 sm:mb-14">
+                <span className="inline-block text-accent font-semibold text-sm tracking-wide uppercase mb-3">
+                  Flexible Acquisition
+                </span>
+                <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-4 text-balance">
+                  Choose Your Pallet Program
+                </h2>
+                <p className="text-muted-foreground max-w-3xl mx-auto text-base sm:text-lg">
+                  We offer flexible acquisition options to match your business needs, cash flow requirements, 
+                  and operational goals. From outright purchase to short-term rentals, find the right fit for your supply chain.
+                </p>
+              </div>
+
+              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {/* Purchase Option */}
+                <div className="bg-card rounded-xl border border-border overflow-hidden hover-lift">
+                  <div className="bg-primary/10 p-6">
+                    <div className="w-14 h-14 bg-primary/20 rounded-full flex items-center justify-center mb-4">
+                      <ShoppingCart className="w-7 h-7 text-primary" />
+                    </div>
+                    <h3 className="text-xl font-bold text-foreground">Purchase</h3>
+                    <p className="text-muted-foreground text-sm mt-1">Outright Ownership</p>
+                  </div>
+                  <div className="p-6">
+                    <ul className="space-y-3 mb-6">
+                      <li className="flex items-start gap-2 text-sm text-muted-foreground">
+                        <CheckCircle className="w-4 h-4 text-accent flex-shrink-0 mt-0.5" />
+                        <span>Full asset ownership</span>
+                      </li>
+                      <li className="flex items-start gap-2 text-sm text-muted-foreground">
+                        <CheckCircle className="w-4 h-4 text-accent flex-shrink-0 mt-0.5" />
+                        <span>No recurring fees</span>
+                      </li>
+                      <li className="flex items-start gap-2 text-sm text-muted-foreground">
+                        <CheckCircle className="w-4 h-4 text-accent flex-shrink-0 mt-0.5" />
+                        <span>Depreciation benefits</span>
+                      </li>
+                      <li className="flex items-start gap-2 text-sm text-muted-foreground">
+                        <CheckCircle className="w-4 h-4 text-accent flex-shrink-0 mt-0.5" />
+                        <span>Best for long-term use</span>
+                      </li>
+                    </ul>
+                    <Link href="/contact">
+                      <Button variant="outline" className="w-full gap-2">
+                        Get Quote
+                        <ArrowRight className="h-4 w-4" />
+                      </Button>
+                    </Link>
+                  </div>
+                </div>
+
+                {/* Leasing Option */}
+                <div className="bg-card rounded-xl border-2 border-accent overflow-hidden hover-lift relative">
+                  <div className="absolute top-0 right-0 bg-accent text-accent-foreground text-xs font-bold px-3 py-1 rounded-bl-lg">
+                    Popular
+                  </div>
+                  <div className="bg-accent/10 p-6">
+                    <div className="w-14 h-14 bg-accent/20 rounded-full flex items-center justify-center mb-4">
+                      <Calendar className="w-7 h-7 text-accent" />
+                    </div>
+                    <h3 className="text-xl font-bold text-foreground">Leasing</h3>
+                    <p className="text-muted-foreground text-sm mt-1">Long-Term Agreement</p>
+                  </div>
+                  <div className="p-6">
+                    <ul className="space-y-3 mb-6">
+                      <li className="flex items-start gap-2 text-sm text-muted-foreground">
+                        <CheckCircle className="w-4 h-4 text-accent flex-shrink-0 mt-0.5" />
+                        <span>Preserve capital</span>
+                      </li>
+                      <li className="flex items-start gap-2 text-sm text-muted-foreground">
+                        <CheckCircle className="w-4 h-4 text-accent flex-shrink-0 mt-0.5" />
+                        <span>Fixed monthly payments</span>
+                      </li>
+                      <li className="flex items-start gap-2 text-sm text-muted-foreground">
+                        <CheckCircle className="w-4 h-4 text-accent flex-shrink-0 mt-0.5" />
+                        <span>Maintenance included</span>
+                      </li>
+                      <li className="flex items-start gap-2 text-sm text-muted-foreground">
+                        <CheckCircle className="w-4 h-4 text-accent flex-shrink-0 mt-0.5" />
+                        <span>Upgrade flexibility</span>
+                      </li>
+                    </ul>
+                    <Link href="/contact">
+                      <Button className="w-full gap-2 bg-accent hover:bg-accent/90 text-accent-foreground">
+                        Get Quote
+                        <ArrowRight className="h-4 w-4" />
+                      </Button>
+                    </Link>
+                  </div>
+                </div>
+
+                {/* Short/Long Term Rental Option */}
+                <div className="bg-card rounded-xl border border-border overflow-hidden hover-lift">
+                  <div className="bg-primary/10 p-6">
+                    <div className="w-14 h-14 bg-primary/20 rounded-full flex items-center justify-center mb-4">
+                      <CalendarRange className="w-7 h-7 text-primary" />
+                    </div>
+                    <h3 className="text-xl font-bold text-foreground">Rental</h3>
+                    <p className="text-muted-foreground text-sm mt-1">Short or Long Term</p>
+                  </div>
+                  <div className="p-6">
+                    <ul className="space-y-3 mb-6">
+                      <li className="flex items-start gap-2 text-sm text-muted-foreground">
+                        <CheckCircle className="w-4 h-4 text-accent flex-shrink-0 mt-0.5" />
+                        <span>Flexible duration</span>
+                      </li>
+                      <li className="flex items-start gap-2 text-sm text-muted-foreground">
+                        <CheckCircle className="w-4 h-4 text-accent flex-shrink-0 mt-0.5" />
+                        <span>Scale up or down</span>
+                      </li>
+                      <li className="flex items-start gap-2 text-sm text-muted-foreground">
+                        <CheckCircle className="w-4 h-4 text-accent flex-shrink-0 mt-0.5" />
+                        <span>Seasonal demand support</span>
+                      </li>
+                      <li className="flex items-start gap-2 text-sm text-muted-foreground">
+                        <CheckCircle className="w-4 h-4 text-accent flex-shrink-0 mt-0.5" />
+                        <span>No long-term commitment</span>
+                      </li>
+                    </ul>
+                    <Link href="/contact">
+                      <Button variant="outline" className="w-full gap-2">
+                        Get Quote
+                        <ArrowRight className="h-4 w-4" />
+                      </Button>
+                    </Link>
+                  </div>
+                </div>
+
+                {/* Rent to Own Option */}
+                <div className="bg-card rounded-xl border border-border overflow-hidden hover-lift">
+                  <div className="bg-primary/10 p-6">
+                    <div className="w-14 h-14 bg-primary/20 rounded-full flex items-center justify-center mb-4">
+                      <RefreshCw className="w-7 h-7 text-primary" />
+                    </div>
+                    <h3 className="text-xl font-bold text-foreground">Rent to Own</h3>
+                    <p className="text-muted-foreground text-sm mt-1">Path to Ownership</p>
+                  </div>
+                  <div className="p-6">
+                    <ul className="space-y-3 mb-6">
+                      <li className="flex items-start gap-2 text-sm text-muted-foreground">
+                        <CheckCircle className="w-4 h-4 text-accent flex-shrink-0 mt-0.5" />
+                        <span>Low initial investment</span>
+                      </li>
+                      <li className="flex items-start gap-2 text-sm text-muted-foreground">
+                        <CheckCircle className="w-4 h-4 text-accent flex-shrink-0 mt-0.5" />
+                        <span>Build equity over time</span>
+                      </li>
+                      <li className="flex items-start gap-2 text-sm text-muted-foreground">
+                        <CheckCircle className="w-4 h-4 text-accent flex-shrink-0 mt-0.5" />
+                        <span>Try before you buy</span>
+                      </li>
+                      <li className="flex items-start gap-2 text-sm text-muted-foreground">
+                        <CheckCircle className="w-4 h-4 text-accent flex-shrink-0 mt-0.5" />
+                        <span>Flexible buyout options</span>
+                      </li>
+                    </ul>
+                    <Link href="/contact">
+                      <Button variant="outline" className="w-full gap-2">
+                        Get Quote
+                        <ArrowRight className="h-4 w-4" />
+                      </Button>
+                    </Link>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-10 text-center">
+                <p className="text-muted-foreground text-sm sm:text-base mb-4">
+                  Not sure which option is right for you? Our team can help you evaluate the best program for your needs.
+                </p>
+                <Link href="/contact">
+                  <Button variant="link" className="gap-2 text-accent">
+                    Talk to a Specialist
+                    <ArrowRight className="h-4 w-4" />
+                  </Button>
+                </Link>
               </div>
             </div>
           </div>
