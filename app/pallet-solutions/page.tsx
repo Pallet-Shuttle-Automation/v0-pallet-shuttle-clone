@@ -218,57 +218,6 @@ export default function PalletLeasingPage() {
           </div>
         </section>
 
-        {/* CHEP vs Plastic Comparison Section */}
-        <section className="py-12 sm:py-16 md:py-24">
-          <div className="container mx-auto px-4">
-            <div className="max-w-6xl mx-auto">
-              <div className="text-center mb-10 sm:mb-14">
-                <span className="inline-block text-accent font-semibold text-sm tracking-wide uppercase mb-3">
-                  CHEP Pallet Replacement
-                </span>
-                <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-4 text-balance">
-                  CHEP vs Plastic Pallets Comparison
-                </h2>
-                <p className="text-muted-foreground max-w-3xl mx-auto text-base sm:text-lg">
-                  See why companies are switching from CHEP pooled pallets to owned plastic pallet programs 
-                  for better performance, reliability, and total cost of ownership.
-                </p>
-              </div>
-
-              {/* Comparison Table */}
-              <div className="bg-card rounded-2xl border border-border overflow-hidden mb-12">
-                <div className="grid grid-cols-3 bg-foreground text-background">
-                  <div className="p-4 sm:p-6 font-semibold text-sm sm:text-base">Category</div>
-                  <div className="p-4 sm:p-6 font-semibold text-sm sm:text-base border-l border-background/20">CHEP Wood Pallets</div>
-                  <div className="p-4 sm:p-6 font-semibold text-sm sm:text-base border-l border-background/20 bg-accent text-accent-foreground">Plastic Pallets</div>
-                </div>
-                {chepComparison.map((row, index) => (
-                  <div 
-                    key={index} 
-                    className={`grid grid-cols-3 ${index % 2 === 0 ? 'bg-card' : 'bg-muted/30'}`}
-                  >
-                    <div className="p-4 sm:p-6 font-medium text-foreground text-sm sm:text-base">
-                      {row.category}
-                    </div>
-                    <div className="p-4 sm:p-6 border-l border-border text-sm sm:text-base">
-                      <div className="flex items-start gap-2">
-                        <XCircle className="w-5 h-5 text-destructive flex-shrink-0 mt-0.5" />
-                        <span className="text-muted-foreground">{row.chep}</span>
-                      </div>
-                    </div>
-                    <div className="p-4 sm:p-6 border-l border-border bg-accent/5 text-sm sm:text-base">
-                      <div className="flex items-start gap-2">
-                        <CheckCircle className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
-                        <span className="text-foreground font-medium">{row.plastic}</span>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
         {/* Labor Shortage Impact Section */}
         <section className="py-12 sm:py-16 md:py-24 bg-muted/30">
           <div className="container mx-auto px-4">
@@ -357,6 +306,57 @@ export default function PalletLeasingPage() {
                     </p>
                   </div>
                 </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* CHEP vs Plastic Comparison Section */}
+        <section className="py-12 sm:py-16 md:py-24">
+          <div className="container mx-auto px-4">
+            <div className="max-w-6xl mx-auto">
+              <div className="text-center mb-10 sm:mb-14">
+                <span className="inline-block text-accent font-semibold text-sm tracking-wide uppercase mb-3">
+                  CHEP Pallet Replacement
+                </span>
+                <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-4 text-balance">
+                  CHEP vs Plastic Pallets Comparison
+                </h2>
+                <p className="text-muted-foreground max-w-3xl mx-auto text-base sm:text-lg">
+                  See why companies are switching from CHEP pooled pallets to owned plastic pallet programs 
+                  for better performance, reliability, and total cost of ownership.
+                </p>
+              </div>
+
+              {/* Comparison Table */}
+              <div className="bg-card rounded-2xl border border-border overflow-hidden mb-12">
+                <div className="grid grid-cols-3 bg-foreground text-background">
+                  <div className="p-4 sm:p-6 font-semibold text-sm sm:text-base">Category</div>
+                  <div className="p-4 sm:p-6 font-semibold text-sm sm:text-base border-l border-background/20">CHEP Wood Pallets</div>
+                  <div className="p-4 sm:p-6 font-semibold text-sm sm:text-base border-l border-background/20 bg-accent text-accent-foreground">Plastic Pallets</div>
+                </div>
+                {chepComparison.map((row, index) => (
+                  <div 
+                    key={index} 
+                    className={`grid grid-cols-3 ${index % 2 === 0 ? 'bg-card' : 'bg-muted/30'}`}
+                  >
+                    <div className="p-4 sm:p-6 font-medium text-foreground text-sm sm:text-base">
+                      {row.category}
+                    </div>
+                    <div className="p-4 sm:p-6 border-l border-border text-sm sm:text-base">
+                      <div className="flex items-start gap-2">
+                        <XCircle className="w-5 h-5 text-destructive flex-shrink-0 mt-0.5" />
+                        <span className="text-muted-foreground">{row.chep}</span>
+                      </div>
+                    </div>
+                    <div className="p-4 sm:p-6 border-l border-border bg-accent/5 text-sm sm:text-base">
+                      <div className="flex items-start gap-2">
+                        <CheckCircle className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
+                        <span className="text-foreground font-medium">{row.plastic}</span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
