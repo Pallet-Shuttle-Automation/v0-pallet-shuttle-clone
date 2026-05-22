@@ -13,10 +13,10 @@ const palletTypes = [
     specs: ["48\" x 40\"", "Dynamic Load: 2,800 lbs", "Static Load: 8,000 lbs"]
   },
   {
-    name: "Orbis Bulk Container",
-    description: "Large-capacity reusable plastic container for bulk storage and transport. Integrated lid and drop doors for easy access.",
-    image: "/images/pallets/orbis-container.jpg",
-    specs: ["48\" x 45\" x 34\"", "Capacity: 1,200 lbs", "Collapsible Design"]
+    name: "Orbis Container Pallet",
+    description: "Integrated plastic container and pallet system for closed-loop supply chains. Collapsible walls maximize return freight efficiency.",
+    image: "/images/pallets/orbis-container-pallet.jpg",
+    specs: ["48\" x 45\"", "Capacity: 1,500 lbs", "Collapsible Design"]
   },
   {
     name: "Nestable Plastic Pallet",
