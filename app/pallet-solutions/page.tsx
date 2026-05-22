@@ -19,8 +19,8 @@ import {
 import Link from "next/link"
 
 export const metadata = {
-  title: "Pallet Leasing | Plastic Pallet Solutions & Smart Logistics",
-  description: "Discover the advantages of plastic pallet leasing: longer service life, better load consistency, reduced product damage, and smart digital infrastructure for real-time supply chain visibility.",
+  title: "Pallet Solutions | Smart Plastic Pallets & Digital Logistics",
+  description: "Discover the advantages of smart plastic pallets: longer service life, better load consistency, reduced product damage, and digital infrastructure for real-time supply chain visibility.",
 }
 
 const plasticAdvantages = [
@@ -85,10 +85,10 @@ export default function PalletLeasingPage() {
       <Header />
       <main>
         <PageHero
-          title="Pallet Leasing Solutions"
+          title="Pallet Solutions"
           subtitle="Smart Plastic Pallets for Modern Supply Chains"
           description="Transform your logistics with durable plastic pallets and smart digital infrastructure for complete supply chain visibility."
-          badge="Pallet Leasing"
+          badge="Pallet Solutions"
           ctaText="Get Started"
           ctaHref="/contact"
           backgroundImage="/images/hero-warehouse.jpg"

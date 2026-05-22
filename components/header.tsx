@@ -12,7 +12,7 @@ const navItems = [
   { label: "Shuttles", href: "/shuttles" },
   { label: "AGV", href: "/agv" },
   { label: "TRAK-IT", href: "/trak-it" },
-  { label: "Pallet Leasing", href: "/pallet-leasing" },
+  { label: "Pallet Solutions", href: "/pallet-solutions" },
   { label: "Applications", href: "/applications" },
   { label: "Financing", href: "/financing" },
   { label: "News", href: "/news" },
