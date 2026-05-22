@@ -570,31 +570,6 @@ export default function PalletLeasingPage() {
                   </div>
                 </div>
               </div>
-
-              {/* Big CTA */}
-              <div className="text-center bg-foreground rounded-2xl p-8 sm:p-12">
-                <h3 className="text-2xl sm:text-3xl font-bold text-white mb-4">
-                  Ready to Lock In Your Pallet Costs?
-                </h3>
-                <p className="text-white/80 max-w-2xl mx-auto mb-8 text-lg">
-                  Get a custom quote with fixed monthly pricing. No hidden fees. No surprise charges. 
-                  Full trackability included.
-                </p>
-                <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                  <Link href="/contact">
-                    <Button size="lg" className="gap-2 bg-accent hover:bg-accent/90 text-accent-foreground text-lg px-8 py-4">
-                      Get Fixed Pricing Quote
-                      <ArrowRight className="h-5 w-5" />
-                    </Button>
-                  </Link>
-                  <Link href="/pallet-tracking">
-                    <Button size="lg" variant="outline" className="gap-2 border-white text-white hover:bg-white/10 text-lg px-8 py-4">
-                      Learn About Tracking
-                      <MapPin className="h-5 w-5" />
-                    </Button>
-                  </Link>
-                </div>
-              </div>
             </div>
           </div>
         </section>
