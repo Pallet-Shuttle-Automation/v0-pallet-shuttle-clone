@@ -447,7 +447,7 @@ export default function PalletLeasingPage() {
         </section>
 
         {/* Purchase Options Section */}
-        <section className="py-12 sm:py-16 md:py-24 bg-muted/30">
+        <section id="flexible-acquisition" className="py-12 sm:py-16 md:py-24 bg-muted/30">
           <div className="container mx-auto px-4">
             <div className="max-w-6xl mx-auto">
               <div className="text-center mb-10 sm:mb-14">

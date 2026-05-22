@@ -92,8 +92,8 @@ export function HeroPalletSlider({
             {ctaText && (
               <div className="animate-on-scroll opacity-0 flex flex-col sm:flex-row gap-4 justify-center lg:justify-start" style={{ animationDelay: "0.4s" }}>
                 <Button size="lg" className="gap-2 bg-accent hover:bg-accent/90 text-accent-foreground hover-lift text-base px-6 py-3" asChild>
-                  <Link href={ctaHref}>
-                    {ctaText}
+                  <Link href="#flexible-acquisition">
+                    Financing Options
                     <ArrowRight className="h-5 w-5" />
                   </Link>
                 </Button>
