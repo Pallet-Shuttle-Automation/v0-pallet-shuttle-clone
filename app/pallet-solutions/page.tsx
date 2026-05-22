@@ -154,7 +154,7 @@ export default function PalletLeasingPage() {
                     Automation Ready
                   </span>
                   <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-4 sm:mb-6">
-                    Built for Modern Distribution Centers
+                    Built For Automated Systems
                   </h2>
                   <p className="text-muted-foreground text-base sm:text-lg mb-4 sm:mb-6">
                     Distribution Centers accelerating into automation are driving lower tolerances 
