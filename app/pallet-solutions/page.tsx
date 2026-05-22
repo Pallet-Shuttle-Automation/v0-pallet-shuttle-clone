@@ -22,7 +22,9 @@ import {
   ShoppingCart,
   Calendar,
   CalendarRange,
-  RefreshCw
+  RefreshCw,
+  DollarSign,
+  MapPin
 } from "lucide-react"
 import Link from "next/link"
 
@@ -440,6 +442,157 @@ export default function PalletLeasingPage() {
                       </div>
                     </div>
                   </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Fixed Pricing Advantage Section */}
+        <section className="py-12 sm:py-16 md:py-24 bg-gradient-to-br from-accent/10 via-primary/5 to-accent/10 relative overflow-hidden">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(245,158,11,0.1),transparent_50%)]" />
+          <div className="container mx-auto px-4 relative z-10">
+            <div className="max-w-6xl mx-auto">
+              <div className="text-center mb-10 sm:mb-14">
+                <span className="inline-block text-accent font-semibold text-sm tracking-wide uppercase mb-3">
+                  Predictable Costs
+                </span>
+                <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-4 text-balance">
+                  Fixed Pricing vs. Hidden Costs
+                </h2>
+                <p className="text-muted-foreground max-w-3xl mx-auto text-base sm:text-lg">
+                  Stop the unpredictable expense cycle. Know exactly what you&apos;re paying every month.
+                </p>
+              </div>
+
+              <div className="grid lg:grid-cols-2 gap-8 mb-12">
+                {/* Plastic Pallets - The Winner */}
+                <div className="bg-card rounded-2xl border-2 border-accent shadow-xl overflow-hidden relative">
+                  <div className="absolute top-4 right-4 bg-accent text-accent-foreground text-sm font-bold px-4 py-1.5 rounded-full">
+                    Recommended
+                  </div>
+                  <div className="bg-accent/10 p-6 sm:p-8">
+                    <h3 className="text-2xl sm:text-3xl font-bold text-foreground mb-2">Plastic Pallets</h3>
+                    <p className="text-accent font-semibold text-lg">100% Fixed Monthly Cost</p>
+                  </div>
+                  <div className="p-6 sm:p-8">
+                    <div className="flex items-center gap-4 mb-6 p-4 bg-accent/5 rounded-xl border border-accent/20">
+                      <div className="w-16 h-16 bg-accent/20 rounded-full flex items-center justify-center flex-shrink-0">
+                        <DollarSign className="w-8 h-8 text-accent" />
+                      </div>
+                      <div>
+                        <p className="text-3xl font-bold text-foreground">$X.XX</p>
+                        <p className="text-muted-foreground">per pallet/month - locked in</p>
+                      </div>
+                    </div>
+                    <ul className="space-y-4">
+                      <li className="flex items-start gap-3">
+                        <CheckCircle className="w-6 h-6 text-accent flex-shrink-0" />
+                        <div>
+                          <span className="font-semibold text-foreground">No Repair Costs Ever</span>
+                          <p className="text-sm text-muted-foreground">Plastic pallets don&apos;t break down like wood - no surprise repair fees</p>
+                        </div>
+                      </li>
+                      <li className="flex items-start gap-3">
+                        <CheckCircle className="w-6 h-6 text-accent flex-shrink-0" />
+                        <div>
+                          <span className="font-semibold text-foreground">No Loss Penalties</span>
+                          <p className="text-sm text-muted-foreground">Built-in tracking means you always know where your pallets are</p>
+                        </div>
+                      </li>
+                      <li className="flex items-start gap-3">
+                        <CheckCircle className="w-6 h-6 text-accent flex-shrink-0" />
+                        <div>
+                          <span className="font-semibold text-foreground">Full Asset Visibility</span>
+                          <p className="text-sm text-muted-foreground">Smart sensors track location, condition, and usage in real-time</p>
+                        </div>
+                      </li>
+                      <li className="flex items-start gap-3">
+                        <CheckCircle className="w-6 h-6 text-accent flex-shrink-0" />
+                        <div>
+                          <span className="font-semibold text-foreground">Budget With Confidence</span>
+                          <p className="text-sm text-muted-foreground">Lock in your monthly cost for the entire contract term</p>
+                        </div>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+
+                {/* Wood Pallet Leasing - The Problem */}
+                <div className="bg-card rounded-2xl border border-destructive/30 shadow-lg overflow-hidden relative">
+                  <div className="absolute top-4 right-4 bg-destructive/10 text-destructive text-sm font-bold px-4 py-1.5 rounded-full">
+                    Hidden Costs
+                  </div>
+                  <div className="bg-destructive/5 p-6 sm:p-8">
+                    <h3 className="text-2xl sm:text-3xl font-bold text-foreground mb-2">Wood Pallet Leasing</h3>
+                    <p className="text-destructive font-semibold text-lg">Unpredictable Total Cost</p>
+                  </div>
+                  <div className="p-6 sm:p-8">
+                    <div className="flex items-center gap-4 mb-6 p-4 bg-destructive/5 rounded-xl border border-destructive/20">
+                      <div className="w-16 h-16 bg-destructive/10 rounded-full flex items-center justify-center flex-shrink-0">
+                        <AlertTriangle className="w-8 h-8 text-destructive" />
+                      </div>
+                      <div>
+                        <p className="text-3xl font-bold text-foreground">$??? </p>
+                        <p className="text-muted-foreground">base rate + unknown fees</p>
+                      </div>
+                    </div>
+                    <ul className="space-y-4">
+                      <li className="flex items-start gap-3">
+                        <XCircle className="w-6 h-6 text-destructive flex-shrink-0" />
+                        <div>
+                          <span className="font-semibold text-foreground">Repair Cost Surprises</span>
+                          <p className="text-sm text-muted-foreground">Charged for damage, broken boards, and normal wear and tear</p>
+                        </div>
+                      </li>
+                      <li className="flex items-start gap-3">
+                        <XCircle className="w-6 h-6 text-destructive flex-shrink-0" />
+                        <div>
+                          <span className="font-semibold text-foreground">Lost Pallet Penalties</span>
+                          <p className="text-sm text-muted-foreground">$25-40+ per pallet for units that go missing in your supply chain</p>
+                        </div>
+                      </li>
+                      <li className="flex items-start gap-3">
+                        <XCircle className="w-6 h-6 text-destructive flex-shrink-0" />
+                        <div>
+                          <span className="font-semibold text-foreground">No Visibility</span>
+                          <p className="text-sm text-muted-foreground">Pallets disappear into your supply chain with no way to track them</p>
+                        </div>
+                      </li>
+                      <li className="flex items-start gap-3">
+                        <XCircle className="w-6 h-6 text-destructive flex-shrink-0" />
+                        <div>
+                          <span className="font-semibold text-foreground">Budget Uncertainty</span>
+                          <p className="text-sm text-muted-foreground">Monthly invoices vary wildly based on damage assessments and losses</p>
+                        </div>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
+              {/* Big CTA */}
+              <div className="text-center bg-foreground rounded-2xl p-8 sm:p-12">
+                <h3 className="text-2xl sm:text-3xl font-bold text-white mb-4">
+                  Ready to Lock In Your Pallet Costs?
+                </h3>
+                <p className="text-white/80 max-w-2xl mx-auto mb-8 text-lg">
+                  Get a custom quote with fixed monthly pricing. No hidden fees. No surprise charges. 
+                  Full trackability included.
+                </p>
+                <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                  <Link href="/contact">
+                    <Button size="lg" className="gap-2 bg-accent hover:bg-accent/90 text-accent-foreground text-lg px-8 py-4">
+                      Get Fixed Pricing Quote
+                      <ArrowRight className="h-5 w-5" />
+                    </Button>
+                  </Link>
+                  <Link href="/pallet-tracking">
+                    <Button size="lg" variant="outline" className="gap-2 border-white text-white hover:bg-white/10 text-lg px-8 py-4">
+                      Learn About Tracking
+                      <MapPin className="h-5 w-5" />
+                    </Button>
+                  </Link>
                 </div>
               </div>
             </div>
