@@ -3,6 +3,7 @@ import { Footer } from "@/components/footer"
 import { HeroPalletSlider } from "@/components/hero-pallet-slider"
 import { PalletSlider } from "@/components/pallet-slider"
 import { Button } from "@/components/ui/button"
+import Image from "next/image"
 import { 
   CheckCircle, 
   Cpu, 
@@ -328,6 +329,28 @@ export default function PalletLeasingPage() {
                   See why companies are switching from CHEP pooled pallets to owned plastic pallet programs 
                   for better performance, reliability, and total cost of ownership.
                 </p>
+              </div>
+
+              {/* Side by Side Image Comparison */}
+              <div className="mb-8 rounded-xl overflow-hidden shadow-lg max-w-3xl mx-auto">
+                <div className="relative h-48 sm:h-56">
+                  <Image
+                    src="/images/chep-vs-plastic-comparison.jpg"
+                    alt="Side by side comparison of damaged CHEP wood pallet versus new plastic pallet"
+                    fill
+                    className="object-cover"
+                  />
+                </div>
+                <div className="grid grid-cols-2 bg-muted/50">
+                  <div className="p-3 text-center border-r border-border">
+                    <p className="text-sm font-semibold text-destructive">CHEP Style Wood Pallet</p>
+                    <p className="text-xs text-muted-foreground">Wear, damage, and hidden costs</p>
+                  </div>
+                  <div className="p-3 text-center">
+                    <p className="text-sm font-semibold text-accent">Plastic Pallet</p>
+                    <p className="text-xs text-muted-foreground">Durable, consistent, trackable</p>
+                  </div>
+                </div>
               </div>
 
               {/* Comparison Table */}
