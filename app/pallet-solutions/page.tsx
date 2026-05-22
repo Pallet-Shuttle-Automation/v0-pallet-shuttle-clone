@@ -280,7 +280,7 @@ export default function PalletLeasingPage() {
                     Industry Challenge
                   </span>
                   <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-4 sm:mb-6">
-                    Labor Shortages Are Impacting Pallet Repair Operations
+                    Labor Shortages Are Impacting Wood Pallet Repair Operations
                   </h2>
                   <p className="text-muted-foreground text-base sm:text-lg mb-4 sm:mb-6">
                     The pallet repair industry is facing a critical labor shortage that directly affects 
