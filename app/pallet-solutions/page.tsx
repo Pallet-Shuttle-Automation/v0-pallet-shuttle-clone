@@ -143,6 +143,82 @@ export default function PalletLeasingPage() {
           </div>
         </section>
 
+        {/* Automation & Distribution Centers Section */}
+        <section className="py-12 sm:py-16 md:py-24">
+          <div className="container mx-auto px-4">
+            <div className="max-w-6xl mx-auto">
+              <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center">
+                <div>
+                  <span className="inline-block text-accent font-semibold text-sm tracking-wide uppercase mb-3">
+                    Automation Ready
+                  </span>
+                  <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-4 sm:mb-6">
+                    Built for Modern Distribution Centers
+                  </h2>
+                  <p className="text-muted-foreground text-base sm:text-lg mb-4 sm:mb-6">
+                    Distribution Centers accelerating into automation are driving lower tolerances 
+                    and increased rejects. Only plastic pallets can achieve the precision and 
+                    consistency these advanced systems demand.
+                  </p>
+                  <ul className="space-y-3 mb-6 sm:mb-8">
+                    <li className="flex gap-3 text-muted-foreground">
+                      <CheckCircle className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
+                      <span>Precise dimensions for automated handling systems</span>
+                    </li>
+                    <li className="flex gap-3 text-muted-foreground">
+                      <CheckCircle className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
+                      <span>Consistent weight for conveyor and ASRS compatibility</span>
+                    </li>
+                    <li className="flex gap-3 text-muted-foreground">
+                      <CheckCircle className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
+                      <span>Reduced reject rates in automated sortation</span>
+                    </li>
+                    <li className="flex gap-3 text-muted-foreground">
+                      <CheckCircle className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
+                      <span>Lower maintenance on material handling equipment</span>
+                    </li>
+                  </ul>
+                  <Link href="/contact">
+                    <Button className="gap-2 bg-accent hover:bg-accent/90 text-accent-foreground">
+                      Learn More
+                      <ArrowRight className="h-4 w-4" />
+                    </Button>
+                  </Link>
+                </div>
+                <div className="bg-card rounded-xl p-6 sm:p-8 border border-border">
+                  <div className="flex items-center gap-4 mb-6">
+                    <div className="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center">
+                      <Zap className="w-7 h-7 text-primary" />
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-semibold text-foreground">Automation Compatibility</h3>
+                      <p className="text-muted-foreground text-sm">Engineered for precision systems</p>
+                    </div>
+                  </div>
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+                      <span className="text-foreground font-medium">Dimensional Tolerance</span>
+                      <span className="text-accent font-bold">+/- 2mm</span>
+                    </div>
+                    <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+                      <span className="text-foreground font-medium">Weight Consistency</span>
+                      <span className="text-accent font-bold">99.5%</span>
+                    </div>
+                    <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+                      <span className="text-foreground font-medium">ASRS Compatibility</span>
+                      <span className="text-accent font-bold">Full</span>
+                    </div>
+                    <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+                      <span className="text-foreground font-medium">Reject Rate Reduction</span>
+                      <span className="text-accent font-bold">Up to 85%</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* CHEP vs Plastic Comparison Section */}
         <section className="py-12 sm:py-16 md:py-24">
           <div className="container mx-auto px-4">
@@ -280,82 +356,6 @@ export default function PalletLeasingPage() {
                       Pallet repair cycles that once took days now take weeks, creating inventory 
                       shortages and forcing companies to purchase additional pallets.
                     </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Automation & Distribution Centers Section */}
-        <section className="py-12 sm:py-16 md:py-24 bg-muted/50">
-          <div className="container mx-auto px-4">
-            <div className="max-w-6xl mx-auto">
-              <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center">
-                <div>
-                  <span className="inline-block text-accent font-semibold text-sm tracking-wide uppercase mb-3">
-                    Automation Ready
-                  </span>
-                  <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-4 sm:mb-6">
-                    Built for Modern Distribution Centers
-                  </h2>
-                  <p className="text-muted-foreground text-base sm:text-lg mb-4 sm:mb-6">
-                    Distribution Centers accelerating into automation are driving lower tolerances 
-                    and increased rejects. Only plastic pallets can achieve the precision and 
-                    consistency these advanced systems demand.
-                  </p>
-                  <ul className="space-y-3 mb-6 sm:mb-8">
-                    <li className="flex gap-3 text-muted-foreground">
-                      <CheckCircle className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
-                      <span>Precise dimensions for automated handling systems</span>
-                    </li>
-                    <li className="flex gap-3 text-muted-foreground">
-                      <CheckCircle className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
-                      <span>Consistent weight for conveyor and ASRS compatibility</span>
-                    </li>
-                    <li className="flex gap-3 text-muted-foreground">
-                      <CheckCircle className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
-                      <span>Reduced reject rates in automated sortation</span>
-                    </li>
-                    <li className="flex gap-3 text-muted-foreground">
-                      <CheckCircle className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
-                      <span>Lower maintenance on material handling equipment</span>
-                    </li>
-                  </ul>
-                  <Link href="/contact">
-                    <Button className="gap-2 bg-accent hover:bg-accent/90 text-accent-foreground">
-                      Learn More
-                      <ArrowRight className="h-4 w-4" />
-                    </Button>
-                  </Link>
-                </div>
-                <div className="bg-card rounded-xl p-6 sm:p-8 border border-border">
-                  <div className="flex items-center gap-4 mb-6">
-                    <div className="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center">
-                      <Zap className="w-7 h-7 text-primary" />
-                    </div>
-                    <div>
-                      <h3 className="text-xl font-semibold text-foreground">Automation Compatibility</h3>
-                      <p className="text-muted-foreground text-sm">Engineered for precision systems</p>
-                    </div>
-                  </div>
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
-                      <span className="text-foreground font-medium">Dimensional Tolerance</span>
-                      <span className="text-accent font-bold">+/- 2mm</span>
-                    </div>
-                    <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
-                      <span className="text-foreground font-medium">Weight Consistency</span>
-                      <span className="text-accent font-bold">99.5%</span>
-                    </div>
-                    <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
-                      <span className="text-foreground font-medium">ASRS Compatibility</span>
-                      <span className="text-accent font-bold">Full</span>
-                    </div>
-                    <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
-                      <span className="text-foreground font-medium">Reject Rate Reduction</span>
-                      <span className="text-accent font-bold">Up to 85%</span>
-                    </div>
                   </div>
                 </div>
               </div>
