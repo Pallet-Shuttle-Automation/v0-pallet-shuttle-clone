@@ -52,19 +52,19 @@ export function HeroPalletSlider({
       {/* Warehouse Background Image */}
       <div className="absolute inset-0">
         <Image
-          src="/images/hero-warehouse-contrast.jpg"
-          alt="Warehouse background with broken CHEP pallets and new plastic pallets"
+          src="/images/hero-warehouse-pallets-bg.png"
+          alt="Blue plastic pallets stacked in warehouse"
           fill
           className="object-cover"
           priority
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-foreground/90 via-foreground/70 to-foreground/50" />
+        <div className="absolute inset-0 bg-foreground/60" />
       </div>
 
       <div className="container mx-auto px-4 relative z-10">
-        <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
-          {/* Left Content */}
-          <div className="text-center lg:text-left">
+        <div className="flex items-center justify-center min-h-[400px]">
+          {/* Centered Content */}
+          <div className="text-center max-w-4xl">
             {badge && (
               <div className="animate-on-scroll opacity-0 mb-4">
                 <span className="inline-block bg-accent/20 text-accent px-4 py-2 rounded-full text-sm font-semibold tracking-wide uppercase">
@@ -84,13 +84,13 @@ export function HeroPalletSlider({
             )}
 
             {description && (
-              <p className="animate-on-scroll opacity-0 text-base sm:text-lg md:text-xl mb-8 max-w-2xl text-white/70 leading-relaxed" style={{ animationDelay: "0.3s" }}>
+              <p className="animate-on-scroll opacity-0 text-base sm:text-lg md:text-xl mb-8 max-w-2xl mx-auto text-white/70 leading-relaxed" style={{ animationDelay: "0.3s" }}>
                 {description}
               </p>
             )}
 
             {ctaText && (
-              <div className="animate-on-scroll opacity-0 flex flex-col sm:flex-row gap-4 justify-center lg:justify-start" style={{ animationDelay: "0.4s" }}>
+              <div className="animate-on-scroll opacity-0 flex flex-col sm:flex-row gap-4 justify-center" style={{ animationDelay: "0.4s" }}>
                 <Button size="lg" className="gap-2 bg-accent hover:bg-accent/90 text-accent-foreground hover-lift text-base px-6 py-3" asChild>
                   <Link href="#flexible-acquisition">
                     Financing Options
@@ -105,20 +105,6 @@ export function HeroPalletSlider({
                 </Button>
               </div>
             )}
-          </div>
-
-          {/* Right - Pallet Stack Showcase */}
-          <div className="animate-on-scroll opacity-0 flex items-center justify-center" style={{ animationDelay: "0.3s" }}>
-            <div className="relative w-full max-w-[500px] aspect-square">
-              <Image
-                src="/images/pallets-stack.png"
-                alt="Stack of colorful plastic pallets - blue, gray, light blue, and black"
-                fill
-                className="object-contain drop-shadow-2xl"
-                sizes="(max-width: 768px) 90vw, 500px"
-                priority
-              />
-            </div>
           </div>
         </div>
       </div>
