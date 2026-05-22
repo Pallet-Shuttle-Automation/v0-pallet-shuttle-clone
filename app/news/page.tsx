@@ -10,6 +10,15 @@ import Link from "next/link"
 
 const articles = [
   {
+    slug: "labor-shortages-wood-pallet-repair",
+    title: "Labor Shortages Are Crippling Wood Pallet Repair Operations",
+    excerpt: "The wood pallet repair industry faces a critical labor crisis affecting CHEP and GMA pallets. Learn why smart plastic and steel pallets with OPEX financing are the game-changer for modern automation.",
+    date: "2025-05-22",
+    category: "Industry Insights",
+    image: "/images/blog/broken-chep-pallet.jpg",
+    readTime: "6 min read",
+  },
+  {
     slug: "take-this-job-and-fork-it-embracing-innovation",
     title: "Take This Job and Fork-IT: Embracing Innovation in the Workplace",
     excerpt: "Pallet Shuttle's Fork-IT AMRs and Automated storage helps reduce forklift labor with \"Dock to Stock\" pallet storage automation.",
