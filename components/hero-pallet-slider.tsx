@@ -52,7 +52,7 @@ export function HeroPalletSlider({
       {/* Background image */}
       <div className="absolute inset-0">
         <Image
-          src="/images/hero-pallets-warehouse.jpg"
+          src="/images/hero-pallets-warehouse.png"
           alt="Various plastic pallets in warehouse"
           fill
           className="object-cover"
