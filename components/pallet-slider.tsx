@@ -84,7 +84,7 @@ export function PalletSlider() {
       <div className="bg-card rounded-2xl border border-border overflow-hidden">
         <div className="grid md:grid-cols-2">
           {/* Image Section */}
-          <div className="relative aspect-square md:aspect-[4/3] bg-white flex items-center justify-center p-4">
+          <div className="relative aspect-square md:aspect-[4/3] flex items-center justify-center p-4">
             <div className="relative w-full h-full max-w-[400px] max-h-[400px] mx-auto">
               <Image
                 src={currentPallet.image}
