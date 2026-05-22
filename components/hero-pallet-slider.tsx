@@ -52,8 +52,8 @@ export function HeroPalletSlider({
       {/* Background image */}
       <div className="absolute inset-0">
         <Image
-          src="/images/hero-pallets-warehouse.png"
-          alt="Various plastic pallets in warehouse"
+          src="/images/hero-pallets-showcase.jpg"
+          alt="Product showcase of plastic pallets, steel pallets, and Orbis containers"
           fill
           className="object-cover"
           priority
