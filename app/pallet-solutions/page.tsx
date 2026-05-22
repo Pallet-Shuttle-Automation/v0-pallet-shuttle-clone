@@ -252,9 +252,9 @@ export default function PalletLeasingPage() {
                       </div>
                     </div>
                   </div>
-                  <Link href="/contact">
+                  <Link href="/news/labor-shortages-wood-pallet-repair">
                     <Button className="gap-2 bg-accent hover:bg-accent/90 text-accent-foreground">
-                      Explore Alternatives
+                      Read News Article
                       <ArrowRight className="h-4 w-4" />
                     </Button>
                   </Link>
