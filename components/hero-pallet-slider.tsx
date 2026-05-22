@@ -94,10 +94,16 @@ export function HeroPalletSlider({
           )}
 
           {ctaText && (
-            <div className="animate-on-scroll opacity-0" style={{ animationDelay: "0.4s" }}>
+            <div className="animate-on-scroll opacity-0 flex flex-col sm:flex-row gap-4 justify-center" style={{ animationDelay: "0.4s" }}>
               <Button size="lg" className="gap-2 bg-accent hover:bg-accent/90 text-accent-foreground hover-lift text-base px-6 py-3" asChild>
                 <Link href={ctaHref}>
                   {ctaText}
+                  <ArrowRight className="h-5 w-5" />
+                </Link>
+              </Button>
+              <Button size="lg" variant="outline" className="gap-2 bg-transparent border-white text-white hover:bg-white/10 hover-lift text-base px-6 py-3" asChild>
+                <Link href="/affiliates">
+                  Become a Sales Affiliate
                   <ArrowRight className="h-5 w-5" />
                 </Link>
               </Button>
