@@ -3,6 +3,7 @@ import { Footer } from "@/components/footer"
 import { HeroPalletSlider } from "@/components/hero-pallet-slider"
 import { PalletSlider } from "@/components/pallet-slider"
 import { Button } from "@/components/ui/button"
+import Image from "next/image"
 import { 
   CheckCircle, 
   Cpu, 
