@@ -15,7 +15,6 @@ const navItems = [
   { label: "Pallet Leasing", href: "/pallet-leasing" },
   { label: "Applications", href: "/applications" },
   { label: "Financing", href: "/financing" },
-  { label: "Affiliates", href: "/affiliates" },
   { label: "News", href: "/news" },
   { label: "Contact", href: "/contact" },
 ]
