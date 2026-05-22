@@ -118,7 +118,7 @@ export default function PalletLeasingPage() {
           badge="Pallet Solutions"
           ctaText="Get Started"
           ctaHref="/contact"
-          backgroundImage="/images/hero-warehouse.jpg"
+          backgroundImage="/images/hero-pallets.jpg"
         />
 
         {/* Pallet Types Slider Section */}
