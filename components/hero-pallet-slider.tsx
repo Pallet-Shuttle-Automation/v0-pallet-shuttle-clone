@@ -15,37 +15,6 @@ interface HeroPalletSliderProps {
   ctaHref?: string
 }
 
-const showcasePallets = [
-  {
-    image: "/images/pallets/plastic-pallet-standard.jpg",
-    name: "Standard Plastic Pallet"
-  },
-  {
-    image: "/images/pallets/orbis-container-pallet.png",
-    name: "Orbis Container Pallet"
-  },
-  {
-    image: "/images/pallets/nestable-pallet.jpg",
-    name: "Nestable Plastic Pallet"
-  },
-  {
-    image: "/images/pallets/rackable-pallet.jpg",
-    name: "Rackable Plastic Pallet"
-  },
-  {
-    image: "/images/pallets/export-pallet.jpg",
-    name: "Export Plastic Pallet"
-  },
-  {
-    image: "/images/pallets/hygienic-pallet.jpg",
-    name: "Hygienic Plastic Pallet"
-  },
-  {
-    image: "/images/pallets/steel-pallet.jpg",
-    name: "Custom Steel Pallet"
-  }
-]
-
 export function HeroPalletSlider({
   title,
   subtitle,
@@ -78,12 +47,18 @@ export function HeroPalletSlider({
   return (
     <section
       ref={sectionRef}
-      className="relative text-white py-16 sm:py-20 md:py-24 overflow-hidden bg-gradient-to-br from-foreground via-foreground/95 to-foreground/90"
+      className="relative text-white py-16 sm:py-20 md:py-28 overflow-hidden min-h-[600px] sm:min-h-[650px] md:min-h-[700px]"
     >
-      {/* Animated accent elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-10 left-5 w-48 h-48 bg-accent/10 rounded-full blur-3xl animate-float" />
-        <div className="absolute bottom-20 right-10 w-56 h-56 bg-primary/15 rounded-full blur-3xl animate-float" style={{ animationDelay: "1.5s" }} />
+      {/* Warehouse Background Image */}
+      <div className="absolute inset-0">
+        <Image
+          src="/images/hero-pallets-warehouse.png"
+          alt="Warehouse background"
+          fill
+          className="object-cover"
+          priority
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-foreground/90 via-foreground/70 to-foreground/50" />
       </div>
 
       <div className="container mx-auto px-4 relative z-10">
@@ -132,100 +107,17 @@ export function HeroPalletSlider({
             )}
           </div>
 
-          {/* Right Showcase Grid */}
-          <div className="animate-on-scroll opacity-0" style={{ animationDelay: "0.3s" }}>
-            <div className="grid grid-cols-3 gap-3 sm:gap-4">
-              {/* Large featured item - Orbis Container */}
-              <div className="col-span-2 row-span-2 bg-white/10 backdrop-blur-sm rounded-2xl p-4 sm:p-6 flex items-center justify-center">
-                <div className="relative w-full aspect-square max-w-[280px]">
-                  <Image
-                    src="/images/pallets/orbis-container-pallet.png"
-                    alt="Orbis Container Pallet"
-                    fill
-                    className="object-contain drop-shadow-2xl"
-                    sizes="(max-width: 768px) 60vw, 30vw"
-                    priority
-                  />
-                </div>
-              </div>
-              
-              {/* Standard Plastic */}
-              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-3 sm:p-4 flex items-center justify-center">
-                <div className="relative w-full aspect-square">
-                  <Image
-                    src="/images/pallets/plastic-pallet-standard.jpg"
-                    alt="Standard Plastic Pallet"
-                    fill
-                    className="object-contain"
-                    sizes="(max-width: 768px) 30vw, 15vw"
-                  />
-                </div>
-              </div>
-              
-              {/* Steel Pallet */}
-              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-3 sm:p-4 flex items-center justify-center">
-                <div className="relative w-full aspect-square">
-                  <Image
-                    src="/images/pallets/steel-pallet.jpg"
-                    alt="Custom Steel Pallet"
-                    fill
-                    className="object-contain"
-                    sizes="(max-width: 768px) 30vw, 15vw"
-                  />
-                </div>
-              </div>
-              
-              {/* Nestable */}
-              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-3 sm:p-4 flex items-center justify-center">
-                <div className="relative w-full aspect-square">
-                  <Image
-                    src="/images/pallets/nestable-pallet.jpg"
-                    alt="Nestable Plastic Pallet"
-                    fill
-                    className="object-contain"
-                    sizes="(max-width: 768px) 30vw, 15vw"
-                  />
-                </div>
-              </div>
-              
-              {/* Rackable */}
-              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-3 sm:p-4 flex items-center justify-center">
-                <div className="relative w-full aspect-square">
-                  <Image
-                    src="/images/pallets/rackable-pallet.jpg"
-                    alt="Rackable Plastic Pallet"
-                    fill
-                    className="object-contain"
-                    sizes="(max-width: 768px) 30vw, 15vw"
-                  />
-                </div>
-              </div>
-              
-              {/* Export */}
-              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-3 sm:p-4 flex items-center justify-center">
-                <div className="relative w-full aspect-square">
-                  <Image
-                    src="/images/pallets/export-pallet.jpg"
-                    alt="Export Plastic Pallet"
-                    fill
-                    className="object-contain"
-                    sizes="(max-width: 768px) 30vw, 15vw"
-                  />
-                </div>
-              </div>
-              
-              {/* Hygienic */}
-              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-3 sm:p-4 flex items-center justify-center">
-                <div className="relative w-full aspect-square">
-                  <Image
-                    src="/images/pallets/hygienic-pallet.jpg"
-                    alt="Hygienic Plastic Pallet"
-                    fill
-                    className="object-contain"
-                    sizes="(max-width: 768px) 30vw, 15vw"
-                  />
-                </div>
-              </div>
+          {/* Right - Pallet Stack Showcase */}
+          <div className="animate-on-scroll opacity-0 flex items-center justify-center" style={{ animationDelay: "0.3s" }}>
+            <div className="relative w-full max-w-[500px] aspect-square">
+              <Image
+                src="/images/pallets-stack.png"
+                alt="Stack of colorful plastic pallets - blue, gray, light blue, and black"
+                fill
+                className="object-contain drop-shadow-2xl"
+                sizes="(max-width: 768px) 90vw, 500px"
+                priority
+              />
             </div>
           </div>
         </div>
