@@ -320,7 +320,7 @@ export default function PalletLeasingPage() {
                   CHEP Pallet Replacement
                 </span>
                 <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-4 text-balance">
-                  CHEP vs Plastic Pallets Comparison
+                  CHEP Style vs Plastic Pallets Comparison
                 </h2>
                 <p className="text-muted-foreground max-w-3xl mx-auto text-base sm:text-lg">
                   See why companies are switching from CHEP pooled pallets to owned plastic pallet programs 
@@ -332,7 +332,7 @@ export default function PalletLeasingPage() {
               <div className="bg-card rounded-2xl border border-border overflow-hidden mb-12">
                 <div className="grid grid-cols-3 bg-foreground text-background">
                   <div className="p-4 sm:p-6 font-semibold text-sm sm:text-base">Category</div>
-                  <div className="p-4 sm:p-6 font-semibold text-sm sm:text-base border-l border-background/20">CHEP Wood Pallets</div>
+                  <div className="p-4 sm:p-6 font-semibold text-sm sm:text-base border-l border-background/20">CHEP Style Wood Pallets</div>
                   <div className="p-4 sm:p-6 font-semibold text-sm sm:text-base border-l border-background/20 bg-accent text-accent-foreground">Plastic Pallets</div>
                 </div>
                 {chepComparison.map((row, index) => (
