@@ -84,18 +84,20 @@ export function PalletSlider() {
       <div className="bg-card rounded-2xl border border-border overflow-hidden">
         <div className="grid md:grid-cols-2">
           {/* Image Section */}
-          <div className="relative aspect-square md:aspect-auto bg-muted/30">
-            <Image
-              src={currentPallet.image}
-              alt={currentPallet.name}
-              fill
-              className="object-cover"
-              sizes="(max-width: 768px) 100vw, 50vw"
-              priority
-            />
+          <div className="relative aspect-square md:aspect-auto bg-muted/30 flex items-center justify-center p-8">
+            <div className="relative w-full h-full">
+              <Image
+                src={currentPallet.image}
+                alt={currentPallet.name}
+                fill
+                className="object-contain"
+                sizes="(max-width: 768px) 100vw, 50vw"
+                priority
+              />
+            </div>
             
             {/* Navigation Arrows */}
-            <div className="absolute inset-0 flex items-center justify-between p-4">
+            <div className="absolute inset-0 flex items-center justify-between p-4 pointer-events-none">
               <Button
                 variant="outline"
                 size="icon"
@@ -103,7 +105,7 @@ export function PalletSlider() {
                   prevSlide()
                   setIsAutoPlaying(false)
                 }}
-                className="h-10 w-10 rounded-full bg-background/80 backdrop-blur-sm border-border hover:bg-background"
+                className="h-10 w-10 rounded-full bg-background/80 backdrop-blur-sm border-border hover:bg-background pointer-events-auto"
                 aria-label="Previous pallet"
               >
                 <ChevronLeft className="h-5 w-5" />
@@ -115,7 +117,7 @@ export function PalletSlider() {
                   nextSlide()
                   setIsAutoPlaying(false)
                 }}
-                className="h-10 w-10 rounded-full bg-background/80 backdrop-blur-sm border-border hover:bg-background"
+                className="h-10 w-10 rounded-full bg-background/80 backdrop-blur-sm border-border hover:bg-background pointer-events-auto"
                 aria-label="Next pallet"
               >
                 <ChevronRight className="h-5 w-5" />
