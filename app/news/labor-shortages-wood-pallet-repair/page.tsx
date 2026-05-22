@@ -17,8 +17,17 @@ export default function LaborShortagesBlogPage() {
       <Header />
       <main>
         {/* Hero Section */}
-        <section className="relative py-16 sm:py-20 md:py-28 bg-foreground text-white overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-r from-foreground via-foreground/95 to-foreground/80" />
+        <section className="relative py-16 sm:py-20 md:py-28 text-white overflow-hidden">
+          <div className="absolute inset-0">
+            <Image
+              src="/images/blog/broken-chep-pallet.jpg"
+              alt="Stack of damaged CHEP pallets"
+              fill
+              className="object-cover"
+              priority
+            />
+            <div className="absolute inset-0 bg-foreground/70" />
+          </div>
           <div className="container mx-auto px-4 relative z-10">
             <div className="max-w-4xl mx-auto">
               <Link href="/news" className="inline-flex items-center gap-2 text-accent hover:text-accent/80 mb-6 transition-colors">
