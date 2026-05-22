@@ -36,6 +36,11 @@ const palletSlides = [
     image: "/images/pallets/hygienic-pallet.jpg",
     title: "Hygienic Plastic Pallet",
     description: "Food-grade for cleanroom environments"
+  },
+  {
+    image: "/images/pallets/steel-pallet.jpg",
+    title: "Custom Steel Pallets",
+    description: "Heavy-duty for extreme load requirements"
   }
 ]
 

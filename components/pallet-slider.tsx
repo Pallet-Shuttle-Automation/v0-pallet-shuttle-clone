@@ -41,6 +41,12 @@ const palletTypes = [
     description: "Food-grade certified for pharmaceutical, food, and cleanroom environments. Easy to clean and sanitize.",
     image: "/images/pallets/hygienic-pallet.jpg",
     specs: ["48\" x 40\"", "FDA Compliant", "Antimicrobial Option"]
+  },
+  {
+    name: "Custom Steel Pallets",
+    description: "Heavy-duty galvanized steel pallets for extreme load requirements and harsh environments. Fully customizable to your specifications.",
+    image: "/images/pallets/steel-pallet.jpg",
+    specs: ["Custom Sizes", "Capacity: 5,000+ lbs", "Corrosion Resistant"]
   }
 ]
 
@@ -167,7 +173,7 @@ export function PalletSlider() {
       </div>
 
       {/* Thumbnail Strip */}
-      <div className="mt-4 grid grid-cols-6 gap-2">
+      <div className="mt-4 grid grid-cols-7 gap-2">
         {palletTypes.map((pallet, index) => (
           <button
             key={index}
