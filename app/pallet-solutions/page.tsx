@@ -16,7 +16,8 @@ import {
   Users,
   Wrench,
   Clock,
-  AlertTriangle
+  AlertTriangle,
+  TrendingUp
 } from "lucide-react"
 import Link from "next/link"
 
