@@ -1,0 +1,352 @@
+import { Header } from "@/components/header"
+import { Footer } from "@/components/footer"
+import { PageHero } from "@/components/page-hero"
+import { Button } from "@/components/ui/button"
+import { 
+  CheckCircle, 
+  RefreshCw, 
+  Shield, 
+  TrendingUp, 
+  Cpu, 
+  Eye, 
+  Lightbulb, 
+  ArrowRight,
+  Recycle,
+  BarChart3,
+  Zap,
+  Network
+} from "lucide-react"
+import Link from "next/link"
+
+export const metadata = {
+  title: "Pallet Leasing | Plastic Pallet Solutions & Smart Logistics",
+  description: "Discover the advantages of plastic pallet leasing: longer service life, better load consistency, reduced product damage, and smart digital infrastructure for real-time supply chain visibility.",
+}
+
+const plasticAdvantages = [
+  {
+    icon: RefreshCw,
+    title: "Longer Service Life",
+    description: "Plastic pallets outlast traditional wood pallets, providing years of reliable service with minimal degradation."
+  },
+  {
+    icon: TrendingUp,
+    title: "Fewer Replacement Cycles",
+    description: "Reduced frequency of pallet replacements means lower procurement costs and less operational disruption."
+  },
+  {
+    icon: Shield,
+    title: "Better Load Consistency",
+    description: "Uniform dimensions and weight ensure predictable performance across automated systems and manual handling."
+  },
+  {
+    icon: CheckCircle,
+    title: "Reduced Product Damage",
+    description: "Smooth surfaces and no splinters or nails protect your products during storage and transport."
+  },
+  {
+    icon: Recycle,
+    title: "Lower Waste Handling",
+    description: "Fully recyclable materials and longer lifespan significantly reduce waste disposal costs and environmental impact."
+  },
+  {
+    icon: BarChart3,
+    title: "Cost Efficiency",
+    description: "Lower total cost of ownership when factoring in durability, maintenance, and reduced damage claims."
+  }
+]
+
+const smartPalletFeatures = [
+  {
+    icon: Cpu,
+    title: "Sensor Integration",
+    description: "Embedded sensors track location, temperature, humidity, and shock events throughout the supply chain."
+  },
+  {
+    icon: Eye,
+    title: "Real-Time Visibility",
+    description: "Monitor pallet and product location in real-time across warehouses, trucks, and distribution centers."
+  },
+  {
+    icon: Network,
+    title: "Data Platform Connectivity",
+    description: "Seamless integration with WMS, ERP, and analytics platforms for comprehensive operational insights."
+  },
+  {
+    icon: BarChart3,
+    title: "Utilization Tracking",
+    description: "Understand how your pallets are being used, identify bottlenecks, and optimize asset allocation."
+  }
+]
+
+export default function PalletLeasingPage() {
+  return (
+    <>
+      <Header />
+      <main>
+        <PageHero
+          title="Pallet Leasing Solutions"
+          subtitle="Smart Plastic Pallets for Modern Supply Chains"
+          description="Transform your logistics with durable plastic pallets and smart digital infrastructure for complete supply chain visibility."
+          badge="Pallet Leasing"
+          ctaText="Get Started"
+          ctaHref="/contact"
+          backgroundImage="/images/hero-warehouse.jpg"
+        />
+
+        {/* Plastic Pallet Advantages Section */}
+        <section className="py-12 sm:py-16 md:py-24">
+          <div className="container mx-auto px-4">
+            <div className="max-w-6xl mx-auto">
+              <div className="text-center mb-10 sm:mb-14">
+                <span className="inline-block text-accent font-semibold text-sm tracking-wide uppercase mb-3">
+                  Why Plastic Pallets
+                </span>
+                <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-4 text-balance">
+                  The Plastic Pallet Advantage
+                </h2>
+                <p className="text-muted-foreground max-w-3xl mx-auto text-base sm:text-lg">
+                  Plastic pallet advantages are real: longer service life, fewer replacement cycles, 
+                  better load consistency, reduced product damage, and lower waste handling costs.
+                </p>
+              </div>
+
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 md:gap-8">
+                {plasticAdvantages.map((advantage, index) => (
+                  <div 
+                    key={index}
+                    className="bg-card rounded-xl p-5 sm:p-6 md:p-8 border border-border hover-lift"
+                  >
+                    <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mb-5">
+                      <advantage.icon className="w-6 h-6 text-primary" />
+                    </div>
+                    <h3 className="text-lg sm:text-xl font-semibold text-foreground mb-3">
+                      {advantage.title}
+                    </h3>
+                    <p className="text-muted-foreground text-sm sm:text-base">
+                      {advantage.description}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Automation & Distribution Centers Section */}
+        <section className="py-12 sm:py-16 md:py-24 bg-muted/50">
+          <div className="container mx-auto px-4">
+            <div className="max-w-6xl mx-auto">
+              <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center">
+                <div>
+                  <span className="inline-block text-accent font-semibold text-sm tracking-wide uppercase mb-3">
+                    Automation Ready
+                  </span>
+                  <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-4 sm:mb-6">
+                    Built for Modern Distribution Centers
+                  </h2>
+                  <p className="text-muted-foreground text-base sm:text-lg mb-4 sm:mb-6">
+                    Distribution Centers accelerating into automation are driving lower tolerances 
+                    and increased rejects. Only plastic pallets can achieve the precision and 
+                    consistency these advanced systems demand.
+                  </p>
+                  <ul className="space-y-3 mb-6 sm:mb-8">
+                    <li className="flex gap-3 text-muted-foreground">
+                      <CheckCircle className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
+                      <span>Precise dimensions for automated handling systems</span>
+                    </li>
+                    <li className="flex gap-3 text-muted-foreground">
+                      <CheckCircle className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
+                      <span>Consistent weight for conveyor and ASRS compatibility</span>
+                    </li>
+                    <li className="flex gap-3 text-muted-foreground">
+                      <CheckCircle className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
+                      <span>Reduced reject rates in automated sortation</span>
+                    </li>
+                    <li className="flex gap-3 text-muted-foreground">
+                      <CheckCircle className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
+                      <span>Lower maintenance on material handling equipment</span>
+                    </li>
+                  </ul>
+                  <Link href="/contact">
+                    <Button className="gap-2 bg-accent hover:bg-accent/90 text-accent-foreground">
+                      Learn More
+                      <ArrowRight className="h-4 w-4" />
+                    </Button>
+                  </Link>
+                </div>
+                <div className="bg-card rounded-xl p-6 sm:p-8 border border-border">
+                  <div className="flex items-center gap-4 mb-6">
+                    <div className="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center">
+                      <Zap className="w-7 h-7 text-primary" />
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-semibold text-foreground">Automation Compatibility</h3>
+                      <p className="text-muted-foreground text-sm">Engineered for precision systems</p>
+                    </div>
+                  </div>
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+                      <span className="text-foreground font-medium">Dimensional Tolerance</span>
+                      <span className="text-accent font-bold">+/- 2mm</span>
+                    </div>
+                    <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+                      <span className="text-foreground font-medium">Weight Consistency</span>
+                      <span className="text-accent font-bold">99.5%</span>
+                    </div>
+                    <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+                      <span className="text-foreground font-medium">ASRS Compatibility</span>
+                      <span className="text-accent font-bold">Full</span>
+                    </div>
+                    <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+                      <span className="text-foreground font-medium">Reject Rate Reduction</span>
+                      <span className="text-accent font-bold">Up to 85%</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Smart Pallets Section */}
+        <section className="py-12 sm:py-16 md:py-24">
+          <div className="container mx-auto px-4">
+            <div className="max-w-6xl mx-auto">
+              <div className="text-center mb-10 sm:mb-14">
+                <span className="inline-block text-accent font-semibold text-sm tracking-wide uppercase mb-3">
+                  Digital Infrastructure
+                </span>
+                <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-4 text-balance">
+                  Smart Pallets: Beyond Physical Assets
+                </h2>
+                <p className="text-muted-foreground max-w-3xl mx-auto text-base sm:text-lg">
+                  Smart plastic pallets are no longer just physical assets moving goods from A to B. 
+                  They have become digital infrastructure, transforming everyday logistics assets into 
+                  sources of insight.
+                </p>
+              </div>
+
+              <div className="grid md:grid-cols-2 gap-6 md:gap-8 mb-10 sm:mb-14">
+                {smartPalletFeatures.map((feature, index) => (
+                  <div 
+                    key={index}
+                    className="flex gap-5 p-5 sm:p-6 bg-card rounded-xl border border-border hover-lift"
+                  >
+                    <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0">
+                      <feature.icon className="w-6 h-6 text-primary" />
+                    </div>
+                    <div>
+                      <h3 className="text-lg sm:text-xl font-semibold text-foreground mb-2">
+                        {feature.title}
+                      </h3>
+                      <p className="text-muted-foreground text-sm sm:text-base">
+                        {feature.description}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="bg-section-dark text-section-dark-foreground rounded-2xl p-6 sm:p-8 md:p-12">
+                <div className="grid md:grid-cols-2 gap-8 items-center">
+                  <div>
+                    <h3 className="text-xl sm:text-2xl font-bold mb-4">
+                      Connect Your Supply Chain
+                    </h3>
+                    <p className="text-section-dark-foreground/80 mb-6">
+                      By connecting pallets, crates, and roll cages to sensors and data platforms, 
+                      businesses can track utilization, reduce losses, and gain real-time visibility 
+                      across the entire supply chain.
+                    </p>
+                    <p className="text-section-dark-foreground/80">
+                      This shift transforms everyday logistics assets into sources of insight, 
+                      enabling smarter decision-making, greater predictability, and operational resilience.
+                    </p>
+                  </div>
+                  <div className="space-y-4">
+                    <div className="flex items-center gap-4 p-4 bg-white/10 rounded-lg">
+                      <Eye className="w-8 h-8 text-accent flex-shrink-0" />
+                      <div>
+                        <span className="font-semibold block">Real-Time Visibility</span>
+                        <span className="text-section-dark-foreground/70 text-sm">Track assets across the entire supply chain</span>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-4 p-4 bg-white/10 rounded-lg">
+                      <TrendingUp className="w-8 h-8 text-accent flex-shrink-0" />
+                      <div>
+                        <span className="font-semibold block">Smarter Decisions</span>
+                        <span className="text-section-dark-foreground/70 text-sm">Data-driven insights for optimization</span>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-4 p-4 bg-white/10 rounded-lg">
+                      <Shield className="w-8 h-8 text-accent flex-shrink-0" />
+                      <div>
+                        <span className="font-semibold block">Operational Resilience</span>
+                        <span className="text-section-dark-foreground/70 text-sm">Greater predictability and control</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Innovation Message Section */}
+        <section className="py-12 sm:py-16 md:py-24 bg-muted/50">
+          <div className="container mx-auto px-4">
+            <div className="max-w-4xl mx-auto text-center">
+              <div className="w-16 h-16 bg-accent/20 rounded-full flex items-center justify-center mx-auto mb-6">
+                <Lightbulb className="w-8 h-8 text-accent" />
+              </div>
+              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-6 text-balance">
+                Innovation Starts with What You Have
+              </h2>
+              <p className="text-muted-foreground text-base sm:text-lg md:text-xl mb-8 max-w-3xl mx-auto leading-relaxed">
+                Innovation does not always start with new technology. Sometimes it begins by looking 
+                at what is already in your operations and unlocking its hidden potential. Plastic pallet 
+                leasing lets you transform existing assets into smart, connected infrastructure.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <Link href="/contact">
+                  <Button size="lg" className="gap-2 bg-accent hover:bg-accent/90 text-accent-foreground w-full sm:w-auto">
+                    Start Your Leasing Program
+                    <ArrowRight className="h-5 w-5" />
+                  </Button>
+                </Link>
+                <Link href="/applications">
+                  <Button size="lg" variant="outline" className="gap-2 w-full sm:w-auto">
+                    View Applications
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* CTA Section */}
+        <section className="py-12 sm:py-16 md:py-24 section-gradient-dark text-white">
+          <div className="container mx-auto px-4">
+            <div className="max-w-4xl mx-auto text-center">
+              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4 sm:mb-6 text-balance">
+                Ready to Transform Your Pallet Strategy?
+              </h2>
+              <p className="text-white/80 text-base sm:text-lg mb-6 sm:mb-8 max-w-2xl mx-auto">
+                Contact us to learn how plastic pallet leasing can reduce costs, improve 
+                automation compatibility, and provide real-time visibility across your supply chain.
+              </p>
+              <Link href="/contact">
+                <Button size="lg" className="gap-2 bg-accent hover:bg-accent/90 text-accent-foreground hover-lift">
+                  Schedule a Consultation
+                  <ArrowRight className="h-5 w-5" />
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </section>
+      </main>
+      <Footer />
+    </>
+  )
+}
