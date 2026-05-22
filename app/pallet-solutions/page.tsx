@@ -332,20 +332,21 @@ export default function PalletLeasingPage() {
               </div>
 
               {/* Side by Side Image Comparison */}
-              <div className="mb-12 rounded-2xl overflow-hidden shadow-xl">
-                <Image
-                  src="/images/chep-vs-plastic-comparison.jpg"
-                  alt="Side by side comparison of damaged CHEP wood pallet versus new plastic pallet"
-                  width={1200}
-                  height={500}
-                  className="w-full h-auto object-cover"
-                />
+              <div className="mb-8 rounded-xl overflow-hidden shadow-lg max-w-3xl mx-auto">
+                <div className="relative h-48 sm:h-56">
+                  <Image
+                    src="/images/chep-vs-plastic-comparison.jpg"
+                    alt="Side by side comparison of damaged CHEP wood pallet versus new plastic pallet"
+                    fill
+                    className="object-cover"
+                  />
+                </div>
                 <div className="grid grid-cols-2 bg-muted/50">
-                  <div className="p-4 text-center border-r border-border">
+                  <div className="p-3 text-center border-r border-border">
                     <p className="text-sm font-semibold text-destructive">CHEP Style Wood Pallet</p>
                     <p className="text-xs text-muted-foreground">Wear, damage, and hidden costs</p>
                   </div>
-                  <div className="p-4 text-center">
+                  <div className="p-3 text-center">
                     <p className="text-sm font-semibold text-accent">Plastic Pallet</p>
                     <p className="text-xs text-muted-foreground">Durable, consistent, trackable</p>
                   </div>
