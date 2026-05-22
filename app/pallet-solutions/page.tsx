@@ -1,6 +1,7 @@
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { PageHero } from "@/components/page-hero"
+import { PalletSlider } from "@/components/pallet-slider"
 import { Button } from "@/components/ui/button"
 import { 
   CheckCircle, 
@@ -93,6 +94,28 @@ export default function PalletLeasingPage() {
           ctaHref="/contact"
           backgroundImage="/images/hero-warehouse.jpg"
         />
+
+        {/* Pallet Types Slider Section */}
+        <section className="py-12 sm:py-16 md:py-24 bg-muted/30">
+          <div className="container mx-auto px-4">
+            <div className="max-w-6xl mx-auto">
+              <div className="text-center mb-10 sm:mb-14">
+                <span className="inline-block text-accent font-semibold text-sm tracking-wide uppercase mb-3">
+                  Our Products
+                </span>
+                <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-4 text-balance">
+                  Plastic Pallet Solutions
+                </h2>
+                <p className="text-muted-foreground max-w-3xl mx-auto text-base sm:text-lg">
+                  Explore our range of plastic pallets and containers designed for durability, 
+                  automation compatibility, and supply chain efficiency.
+                </p>
+              </div>
+              
+              <PalletSlider />
+            </div>
+          </div>
+        </section>
 
         {/* Plastic Pallet Advantages Section */}
         <section className="py-12 sm:py-16 md:py-24">
