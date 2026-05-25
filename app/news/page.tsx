@@ -10,6 +10,15 @@ import Link from "next/link"
 
 const articles = [
   {
+    slug: "memorial-day-honoring-those-who-served",
+    title: "Memorial Day: Honoring Those Who Served",
+    excerpt: "On Memorial Day, Pallet Shuttle honors the brave men and women who made the ultimate sacrifice for our freedom. We remember their courage, service, and dedication to our great nation.",
+    date: "2025-05-26",
+    category: "Company News",
+    image: "/images/blog/memorial-day-tribute.jpg",
+    readTime: "4 min read",
+  },
+  {
     slug: "labor-shortages-wood-pallet-repair",
     title: "Labor Shortages Are Crippling Wood Pallet Repair Operations",
     excerpt: "The wood pallet repair industry faces a critical labor crisis affecting CHEP and GMA pallets. Learn why smart plastic and steel pallets with OPEX financing are the game-changer for modern automation.",

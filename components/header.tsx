@@ -3,9 +3,17 @@
 import { useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
-import { Menu, X, Phone, ChevronDown, Globe } from "lucide-react"
+import { Menu, X, Phone, ChevronDown, Globe, Calendar, ArrowRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { LanguageTranslator } from "@/components/language-translator"
+import {
+  NavigationMenu,
+  NavigationMenuContent,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+  NavigationMenuTrigger,
+} from "@/components/ui/navigation-menu"
 
 const navItems = [
   { label: "About", href: "/about-us" },
@@ -15,8 +23,44 @@ const navItems = [
   { label: "Applications", href: "/applications" },
   { label: "Pallet Solutions", href: "/pallet-solutions" },
   { label: "Financing", href: "/financing" },
-  { label: "News", href: "/news" },
-  { label: "Contact", href: "/contact" },
+]
+
+const recentArticles = [
+  {
+    slug: "memorial-day-honoring-those-who-served",
+    title: "Memorial Day: Honoring Those Who Served",
+    date: "2025-05-26",
+    category: "Company News",
+    image: "/images/blog/memorial-day-tribute.jpg",
+  },
+  {
+    slug: "labor-shortages-wood-pallet-repair",
+    title: "Labor Shortages Are Crippling Wood Pallet Repair Operations",
+    date: "2025-05-22",
+    category: "Industry Insights",
+    image: "/images/blog/broken-chep-pallet.jpg",
+  },
+  {
+    slug: "take-this-job-and-fork-it-embracing-innovation",
+    title: "Take This Job and Fork-IT: Embracing Innovation",
+    date: "2024-01-15",
+    category: "AMR Solutions",
+    image: "/images/news/fork-it-agv.png",
+  },
+  {
+    slug: "reduce-redundant-forklift-costs-with-amrs-and-agvs",
+    title: "Reduce Redundant Forklift Costs with AMRs and AGVs",
+    date: "2024-01-10",
+    category: "Cost Reduction",
+    image: "/images/news/equipment-lineup.png",
+  },
+  {
+    slug: "10-clear-signs-its-time-to-automate-your-warehouse",
+    title: "10 Clear Signs It&apos;s Time to Automate Your Warehouse",
+    date: "2024-01-05",
+    category: "Automation",
+    image: "/images/news/10-signs-automate-thumb.png",
+  },
 ]
 
 export function Header() {
@@ -120,6 +164,74 @@ export function Header() {
                   )}
                 </div>
               ))}
+              
+              {/* News Mega Menu */}
+              <NavigationMenu>
+                <NavigationMenuList>
+                  <NavigationMenuItem>
+                    <NavigationMenuTrigger className="text-xs xl:text-sm font-bold uppercase tracking-wide text-foreground hover:text-primary bg-transparent hover:bg-transparent data-[state=open]:bg-transparent px-0 h-auto">
+                      News
+                    </NavigationMenuTrigger>
+                    <NavigationMenuContent>
+                      <div className="w-[450px] p-4">
+                        <div className="flex items-center justify-between mb-4 pb-3 border-b border-border">
+                          <h3 className="text-sm font-semibold text-foreground">Latest News</h3>
+                          <Button asChild variant="ghost" size="sm" className="text-primary hover:text-primary/80">
+                            <Link href="/news" className="flex items-center gap-1">
+                              View All News <ArrowRight className="w-3 h-3" />
+                            </Link>
+                          </Button>
+                        </div>
+                        <div className="grid gap-3">
+                          {recentArticles.map((article) => (
+                            <NavigationMenuLink key={article.slug} asChild>
+                              <Link
+                                href={`/news/${article.slug}`}
+                                className="flex items-start gap-3 p-2 rounded-lg hover:bg-muted transition-colors group/article"
+                              >
+                                <div className="w-16 h-12 rounded-md overflow-hidden flex-shrink-0 bg-muted">
+                                  <img
+                                    src={article.image}
+                                    alt={article.title}
+                                    className="w-full h-full object-cover"
+                                  />
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                  <p className="text-sm font-medium text-foreground line-clamp-1 group-hover/article:text-primary transition-colors">
+                                    {article.title}
+                                  </p>
+                                  <div className="flex items-center gap-2 mt-1">
+                                    <span className="text-xs text-primary/80 font-medium">{article.category}</span>
+                                    <span className="text-xs text-muted-foreground flex items-center gap-1">
+                                      <Calendar className="w-3 h-3" />
+                                      {new Date(article.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                                    </span>
+                                  </div>
+                                </div>
+                              </Link>
+                            </NavigationMenuLink>
+                          ))}
+                        </div>
+                        <div className="mt-4 pt-3 border-t border-border">
+                          <Button asChild className="w-full">
+                            <Link href="/news">
+                              See All News
+                            </Link>
+                          </Button>
+                        </div>
+                      </div>
+                    </NavigationMenuContent>
+                  </NavigationMenuItem>
+                </NavigationMenuList>
+              </NavigationMenu>
+              
+              {/* Contact Link */}
+              <Link 
+                href="/contact" 
+                className="text-xs xl:text-sm font-bold uppercase tracking-wide text-foreground hover:text-primary transition-colors whitespace-nowrap"
+              >
+                Contact
+              </Link>
             </div>
 
             <div className="hidden lg:block notranslate" translate="no">
@@ -152,6 +264,20 @@ export function Header() {
                     {item.label}
                   </Link>
                 ))}
+                <Link
+                  href="/news"
+                  className="text-sm font-bold uppercase tracking-wide text-foreground hover:text-primary transition-colors py-1"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  News
+                </Link>
+                <Link
+                  href="/contact"
+                  className="text-sm font-bold uppercase tracking-wide text-foreground hover:text-primary transition-colors py-1"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  Contact
+                </Link>
                 <Button asChild className="w-full sm:w-fit mt-2 bg-primary hover:bg-primary/90 text-primary-foreground">
                   <Link href="/warehouse-storage-calculator" onClick={() => setIsMenuOpen(false)}>Storage Calculator</Link>
                 </Button>
