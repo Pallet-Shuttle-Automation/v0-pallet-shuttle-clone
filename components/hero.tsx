@@ -73,7 +73,7 @@ export function Hero() {
               <img
                 src="https://robo-camp.org/wp-content/uploads/2026/05/Pallet-Shuttle-Hero-Slider.gif"
                 alt="4D Pallet Shuttle - Automated warehouse shuttle system"
-                className="h-[120px] sm:h-[160px] md:h-[200px] lg:h-[240px] w-auto object-contain drop-shadow-2xl backface-hidden"
+                className="h-[120px] sm:h-[160px] md:h-[240px] lg:h-[360px] w-auto object-contain drop-shadow-2xl backface-hidden"
                 style={{ imageRendering: 'auto', transform: 'translateZ(0)' }}
                 loading="eager"
               />
