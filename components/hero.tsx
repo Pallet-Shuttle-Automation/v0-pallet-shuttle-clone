@@ -48,8 +48,8 @@ export function Hero() {
         <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/30" />
       </div>
       
-      {/* Animated accent elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+      {/* Animated accent elements - hidden on mobile to prevent GIF flickering */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none hidden md:block">
         <div className="absolute top-20 left-10 w-72 h-72 bg-accent/20 rounded-full blur-3xl animate-float" />
         <div className="absolute bottom-32 right-10 w-64 h-64 bg-primary/30 rounded-full blur-3xl animate-float" style={{ animationDelay: "1.5s" }} />
       </div>
@@ -68,12 +68,12 @@ export function Hero() {
           
           {/* Product Image Showcase */}
           <div className="my-3 sm:my-4 md:my-6 flex justify-center">
-            <Link href="/shuttles" className="block bg-white/95 rounded-xl p-3 sm:p-4 shadow-lg">
+            <Link href="/shuttles" className="block">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="https://robo-camp.org/wp-content/uploads/2026/05/Pallet-Shuttle-Hero-Slider.gif"
                 alt="4D Pallet Shuttle - Automated warehouse shuttle system"
-                className="h-[150px] sm:h-[200px] md:h-[250px] lg:h-[300px] w-auto object-contain lg:hover:scale-[1.02] lg:transition-transform lg:duration-500 lg:ease-out"
+                className="h-[150px] sm:h-[200px] md:h-[250px] lg:h-[300px] w-auto object-contain"
                 loading="eager"
               />
             </Link>
