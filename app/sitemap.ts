@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/agv',
     '/applications',
     '/trak-it',
+    '/pallet-solutions',
     '/financing',
     '/affiliates',
     '/warehouse-storage-calculator',

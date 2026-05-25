@@ -67,7 +67,7 @@ export function Footer() {
                 TRAK-IT
               </Link>
               <Link href="/pallet-solutions" className="text-background/70 hover:text-accent text-sm transition-colors">
-                Pallet Solutions
+                Pallet Leasing
               </Link>
               <Link href="/news" className="text-background/70 hover:text-accent text-sm transition-colors">
                 News

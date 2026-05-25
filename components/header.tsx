@@ -22,7 +22,7 @@ const navItems = [
   { label: "TRAK-IT", href: "/trak-it" },
   { label: "Applications", href: "/applications" },
   { label: "News", href: "/news", isMegaMenu: true },
-  { label: "Pallet Solutions", href: "/pallet-solutions" },
+  { label: "Pallet Leasing", href: "/pallet-solutions" },
   { label: "Financing", href: "/financing" },
 ]
 
