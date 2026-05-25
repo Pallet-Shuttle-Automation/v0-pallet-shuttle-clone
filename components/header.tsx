@@ -236,11 +236,7 @@ export function Header() {
               </Link>
             </div>
 
-            <div className="hidden lg:block notranslate" translate="no">
-              <Button asChild className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs xl:text-sm whitespace-nowrap">
-                <Link href="/warehouse-storage-calculator">Storage Calculator</Link>
-              </Button>
-            </div>
+
 
             {/* Mobile Menu Button */}
             <button
@@ -280,9 +276,7 @@ export function Header() {
                 >
                   Contact
                 </Link>
-                <Button asChild className="w-full sm:w-fit mt-2 bg-primary hover:bg-primary/90 text-primary-foreground">
-                  <Link href="/warehouse-storage-calculator" onClick={() => setIsMenuOpen(false)}>Storage Calculator</Link>
-                </Button>
+
               </div>
             </div>
           )}
