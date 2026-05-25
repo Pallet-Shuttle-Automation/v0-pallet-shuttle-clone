@@ -166,12 +166,14 @@ export function Header() {
               ))}
               
               {/* News Mega Menu */}
-              <NavigationMenu>
+              <NavigationMenu viewport={false}>
                 <NavigationMenuList>
                   <NavigationMenuItem>
-                    <NavigationMenuTrigger className="text-xs xl:text-sm font-bold uppercase tracking-wide text-foreground hover:text-primary bg-transparent hover:bg-transparent data-[state=open]:bg-transparent px-0 h-auto">
-                      News
-                    </NavigationMenuTrigger>
+                    <Link href="/news" legacyBehavior passHref>
+                      <NavigationMenuTrigger className="text-xs xl:text-sm font-bold uppercase tracking-wide text-foreground hover:text-primary bg-transparent hover:bg-transparent data-[state=open]:bg-transparent px-0 h-auto">
+                        News
+                      </NavigationMenuTrigger>
+                    </Link>
                     <NavigationMenuContent>
                       <div className="w-[450px] p-4">
                         <div className="flex items-center justify-between mb-4 pb-3 border-b border-border">
