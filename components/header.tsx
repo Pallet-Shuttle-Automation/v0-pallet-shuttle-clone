@@ -151,7 +151,7 @@ export function Header() {
                           </NavigationMenuTrigger>
                         </Link>
                         <NavigationMenuContent>
-                          <div className="w-[450px] p-4">
+                          <div className="w-[500px] p-4">
                             <div className="flex items-center justify-between mb-4 pb-3 border-b border-border">
                               <h3 className="text-sm font-semibold text-foreground">Latest News</h3>
                               <Button asChild variant="ghost" size="sm" className="text-primary hover:text-primary/80">
@@ -160,35 +160,37 @@ export function Header() {
                                 </Link>
                               </Button>
                             </div>
-                            <div className="grid gap-3">
-                              {recentArticles.map((article) => (
-                                <NavigationMenuLink key={article.slug} asChild>
-                                  <Link
-                                    href={`/news/${article.slug}`}
-                                    className="flex items-start gap-3 p-2 rounded-lg hover:bg-muted transition-colors group/article"
-                                  >
-                                    <div className="w-16 h-12 rounded-md overflow-hidden flex-shrink-0 bg-muted">
-                                      <img
-                                        src={article.image}
-                                        alt={article.title}
-                                        className="w-full h-full object-cover"
-                                      />
-                                    </div>
-                                    <div className="flex-1 min-w-0">
-                                      <p className="text-sm font-medium text-foreground line-clamp-1 group-hover/article:text-primary transition-colors">
-                                        {article.title}
-                                      </p>
-                                      <div className="flex items-center gap-2 mt-1">
-                                        <span className="text-xs text-primary/80 font-medium">{article.category}</span>
-                                        <span className="text-xs text-muted-foreground flex items-center gap-1">
-                                          <Calendar className="w-3 h-3" />
-                                          {new Date(article.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                                        </span>
+                            <div className="max-h-[320px] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-muted-foreground/20 scrollbar-track-transparent">
+                              <div className="grid gap-3">
+                                {recentArticles.map((article) => (
+                                  <NavigationMenuLink key={article.slug} asChild>
+                                    <Link
+                                      href={`/news/${article.slug}`}
+                                      className="flex items-start gap-4 p-2 rounded-lg hover:bg-muted transition-colors group/article"
+                                    >
+                                      <div className="w-28 h-20 rounded-md overflow-hidden flex-shrink-0 bg-muted">
+                                        <img
+                                          src={article.image}
+                                          alt={article.title}
+                                          className="w-full h-full object-cover"
+                                        />
                                       </div>
-                                    </div>
-                                  </Link>
-                                </NavigationMenuLink>
-                              ))}
+                                      <div className="flex-1 min-w-0 py-1">
+                                        <p className="text-sm font-medium text-foreground line-clamp-2 group-hover/article:text-primary transition-colors">
+                                          {article.title}
+                                        </p>
+                                        <div className="flex items-center gap-2 mt-2">
+                                          <span className="text-xs text-primary/80 font-medium">{article.category}</span>
+                                          <span className="text-xs text-muted-foreground flex items-center gap-1">
+                                            <Calendar className="w-3 h-3" />
+                                            {new Date(article.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                                          </span>
+                                        </div>
+                                      </div>
+                                    </Link>
+                                  </NavigationMenuLink>
+                                ))}
+                              </div>
                             </div>
                             <div className="mt-4 pt-3 border-t border-border">
                               <Button asChild className="w-full">
