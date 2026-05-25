@@ -173,7 +173,7 @@ export function Header() {
                       News
                     </NavigationMenuTrigger>
                     <NavigationMenuContent>
-                      <div className="w-[600px] p-4">
+                      <div className="w-[450px] p-4">
                         <div className="flex items-center justify-between mb-4 pb-3 border-b border-border">
                           <h3 className="text-sm font-semibold text-foreground">Latest News</h3>
                           <Button asChild variant="ghost" size="sm" className="text-primary hover:text-primary/80">
