@@ -129,9 +129,9 @@ export function Header() {
               <Image 
                 src="/images/logo.png" 
                 alt="Pallet Shuttle Automation, LLC Official logo"
-                width={200}
-                height={60}
-                className="h-12 w-auto"
+                width={240}
+                height={72}
+                className="h-14 w-auto"
                 priority
               />
             </Link>
