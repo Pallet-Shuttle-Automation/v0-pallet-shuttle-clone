@@ -68,13 +68,14 @@ export function Hero() {
           
           {/* Product Image Showcase */}
           <div className="my-3 sm:my-4 md:my-6 flex justify-center">
-            <Link href="/shuttles" className="block group">
+            <Link href="/shuttles" className="block">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="https://robo-camp.org/wp-content/uploads/2026/05/Pallet-Shuttle-Hero-Slider.gif"
                 alt="4D Pallet Shuttle - Automated warehouse shuttle system"
-                className="h-[150px] sm:h-[200px] md:h-[250px] lg:h-[300px] w-auto object-contain drop-shadow-2xl group-hover:scale-[1.02] transition-transform duration-500 ease-out"
+                className="h-[150px] sm:h-[200px] md:h-[250px] lg:h-[300px] w-auto object-contain drop-shadow-2xl lg:hover:scale-[1.02] lg:transition-transform lg:duration-500 lg:ease-out"
                 loading="eager"
+                style={{ imageRendering: 'auto' }}
               />
             </Link>
           </div>
