@@ -46,7 +46,7 @@ export default function MemorialDayBlogPage() {
                 Remembering the brave men and women who made the ultimate sacrifice for our freedom
               </p>
               <div className="flex items-center justify-center gap-4 text-white/70 text-sm">
-                <span>May 2025</span>
+                <span>May 26, 2025</span>
                 <span className="w-1.5 h-1.5 rounded-full bg-white/50" />
                 <span>From the Pallet Shuttle Family</span>
               </div>

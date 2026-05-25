@@ -13,7 +13,7 @@ const articles = [
     slug: "memorial-day-honoring-those-who-served",
     title: "Memorial Day: Honoring Those Who Served",
     excerpt: "On Memorial Day, Pallet Shuttle honors the brave men and women who made the ultimate sacrifice for our freedom. We remember their courage, service, and dedication to our great nation.",
-    date: "2025-05-25",
+    date: "2025-05-26",
     category: "Company News",
     image: "/images/blog/memorial-day-tribute.jpg",
     readTime: "4 min read",
