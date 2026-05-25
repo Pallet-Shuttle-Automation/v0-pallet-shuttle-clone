@@ -30,9 +30,9 @@ import {
 import Link from "next/link"
 
 export const metadata = {
-  title: "CHEP Pallet Replacement | Plastic Pallet Solutions & Alternative",
-  description: "Looking for a CHEP pallet replacement? Our plastic pallets offer longer service life, automation compatibility, and eliminate repair dependency. Compare CHEP vs plastic pallets today.",
-  keywords: "CHEP pallet replacement, CHEP alternative, plastic pallet solutions, CHEP pallet problems, wood pallet replacement, pooled pallet alternative, plastic vs CHEP pallets, automation compatible pallets, pallet rental alternative",
+  title: "Pallet Leasing | Plastic Pallet Rental & CHEP Alternative",
+  description: "Flexible pallet leasing programs with plastic pallets. Better than CHEP - longer service life, automation compatibility, and no repair dependency. Get a quote for pallet leasing today.",
+  keywords: "pallet leasing, pallet rental, plastic pallet leasing, CHEP alternative, pallet lease program, plastic pallet rental, automation compatible pallets, pallet rental alternative",
 }
 
 const smartPalletFeatures = [
@@ -115,10 +115,10 @@ export default function PalletLeasingPage() {
       <Header />
       <main>
         <HeroPalletSlider
-          title="Pallet Solutions"
+          title="Pallet Leasing"
           subtitle="Smart Plastic Pallets for Modern Supply Chains"
           description="Transform your logistics with durable plastic pallets and smart digital infrastructure for complete supply chain visibility."
-          badge="Pallet Solutions"
+          badge="Pallet Leasing"
           ctaText="Get Started"
           ctaHref="/contact"
         />

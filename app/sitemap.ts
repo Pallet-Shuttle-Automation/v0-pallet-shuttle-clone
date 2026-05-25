@@ -12,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/applications',
     '/trak-it',
     '/financing',
+    '/pallet-leasing',
     '/affiliates',
     '/warehouse-storage-calculator',
     '/contact',

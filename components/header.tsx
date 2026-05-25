@@ -3,7 +3,7 @@
 import { useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
-import { Menu, X, Phone, ChevronDown, Globe, Calendar, ArrowRight } from "lucide-react"
+import { Menu, X, Phone, ChevronDown, Globe, ArrowRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { LanguageTranslator } from "@/components/language-translator"
 import {
@@ -15,15 +15,20 @@ import {
   NavigationMenuTrigger,
 } from "@/components/ui/navigation-menu"
 
-const navItems = [
+const navItemsBefore = [
   { label: "About", href: "/about-us" },
   { label: "Shuttles", href: "/shuttles" },
   { label: "AGV", href: "/agv" },
   { label: "TRAK-IT", href: "/trak-it" },
   { label: "Applications", href: "/applications" },
-  { label: "Pallet Solutions", href: "/pallet-solutions" },
+]
+
+const navItemsAfter = [
+  { label: "Pallet Leasing", href: "/pallet-leasing" },
   { label: "Financing", href: "/financing" },
 ]
+
+const allNavItems = [...navItemsBefore, { label: "News", href: "/news" }, ...navItemsAfter]
 
 const recentArticles = [
   {
@@ -125,24 +130,24 @@ export function Header() {
       <nav className="bg-card border-b border-border">
         <div className="container mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
-            <Link href="/" className="flex items-center">
+            <Link href="/" className="flex items-center flex-shrink-0">
               <Image 
                 src="/images/logo.png" 
                 alt="Pallet Shuttle Automation, LLC Official logo"
                 width={200}
                 height={60}
-                className="h-12 w-auto"
+                className="h-11 lg:h-12 xl:h-[52px] w-auto"
                 priority
               />
             </Link>
 
             {/* Desktop Navigation */}
-            <div className="hidden lg:flex items-center gap-4 xl:gap-6 notranslate" translate="no">
-              {navItems.map((item) => (
+            <div className="hidden lg:flex items-center gap-3 xl:gap-5 notranslate" translate="no">
+              {navItemsBefore.map((item) => (
                 <div key={item.label} className="relative group">
                   <Link 
                     href={item.href} 
-                    className="text-xs xl:text-sm font-bold uppercase tracking-wide text-foreground hover:text-primary transition-colors flex items-center gap-1 whitespace-nowrap"
+                    className="text-[11px] lg:text-xs xl:text-sm font-bold uppercase tracking-wide text-foreground hover:text-primary transition-colors flex items-center gap-1 whitespace-nowrap"
                   >
                     {item.label}
                     {item.submenu && <ChevronDown className="w-3 h-3" />}
@@ -165,61 +170,50 @@ export function Header() {
                 </div>
               ))}
               
-              {/* News Mega Menu */}
+              {/* News Mega Menu - After Applications */}
               <NavigationMenu viewport={false}>
                 <NavigationMenuList>
                   <NavigationMenuItem>
                     <Link href="/news" legacyBehavior passHref>
-                      <NavigationMenuTrigger className="text-xs xl:text-sm font-bold uppercase tracking-wide text-foreground hover:text-primary bg-transparent hover:bg-transparent data-[state=open]:bg-transparent px-0 h-auto">
+                      <NavigationMenuTrigger className="text-[11px] lg:text-xs xl:text-sm font-bold uppercase tracking-wide text-foreground hover:text-primary bg-transparent hover:bg-transparent data-[state=open]:bg-transparent px-0 h-auto">
                         News
                       </NavigationMenuTrigger>
                     </Link>
                     <NavigationMenuContent>
-                      <div className="w-[450px] p-4">
-                        <div className="flex items-center justify-between mb-4 pb-3 border-b border-border">
+                      <div className="w-[320px] p-3">
+                        <div className="flex items-center justify-between mb-2 pb-2 border-b border-border">
                           <h3 className="text-sm font-semibold text-foreground">Latest News</h3>
-                          <Button asChild variant="ghost" size="sm" className="text-primary hover:text-primary/80">
+                          <Button asChild variant="ghost" size="sm" className="text-primary hover:text-primary/80 text-xs px-2 h-7">
                             <Link href="/news" className="flex items-center gap-1">
-                              View All News <ArrowRight className="w-3 h-3" />
+                              View All <ArrowRight className="w-3 h-3" />
                             </Link>
                           </Button>
                         </div>
-                        <div className="grid gap-3">
+                        <div className="max-h-[280px] overflow-y-auto pr-1 space-y-2">
                           {recentArticles.map((article) => (
                             <NavigationMenuLink key={article.slug} asChild>
                               <Link
                                 href={`/news/${article.slug}`}
-                                className="flex items-start gap-3 p-2 rounded-lg hover:bg-muted transition-colors group/article"
+                                className="flex flex-col gap-2 p-2 rounded-lg hover:bg-muted transition-colors group/article"
                               >
-                                <div className="w-16 h-12 rounded-md overflow-hidden flex-shrink-0 bg-muted">
+                                <div className="w-full h-24 rounded-md overflow-hidden bg-muted">
                                   <img
                                     src={article.image}
                                     alt={article.title}
                                     className="w-full h-full object-cover"
                                   />
                                 </div>
-                                <div className="flex-1 min-w-0">
-                                  <p className="text-sm font-medium text-foreground line-clamp-1 group-hover/article:text-primary transition-colors">
+                                <div>
+                                  <p className="text-xs font-medium text-foreground line-clamp-2 group-hover/article:text-primary transition-colors">
                                     {article.title}
                                   </p>
-                                  <div className="flex items-center gap-2 mt-1">
-                                    <span className="text-xs text-primary/80 font-medium">{article.category}</span>
-                                    <span className="text-xs text-muted-foreground flex items-center gap-1">
-                                      <Calendar className="w-3 h-3" />
-                                      {new Date(article.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                                    </span>
-                                  </div>
+                                  <span className="text-[10px] text-muted-foreground mt-0.5 block">
+                                    {new Date(article.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                                  </span>
                                 </div>
                               </Link>
                             </NavigationMenuLink>
                           ))}
-                        </div>
-                        <div className="mt-4 pt-3 border-t border-border">
-                          <Button asChild className="w-full">
-                            <Link href="/news">
-                              See All News
-                            </Link>
-                          </Button>
                         </div>
                       </div>
                     </NavigationMenuContent>
@@ -227,19 +221,41 @@ export function Header() {
                 </NavigationMenuList>
               </NavigationMenu>
               
+              {/* Remaining nav items after News */}
+              {navItemsAfter.map((item) => (
+                <div key={item.label} className="relative group">
+                  <Link 
+                    href={item.href} 
+                    className="text-[11px] lg:text-xs xl:text-sm font-bold uppercase tracking-wide text-foreground hover:text-primary transition-colors flex items-center gap-1 whitespace-nowrap"
+                  >
+                    {item.label}
+                    {item.submenu && <ChevronDown className="w-3 h-3" />}
+                  </Link>
+                  {item.submenu && (
+                    <div className="absolute top-full left-0 pt-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all">
+                      <div className="bg-card border border-border rounded-lg shadow-lg py-2 min-w-[200px]">
+                        {item.submenu.map((subitem) => (
+                          <Link
+                            key={subitem.label}
+                            href={subitem.href}
+                            className="block px-4 py-2 text-sm text-foreground hover:bg-muted transition-colors"
+                          >
+                            {subitem.label}
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))}
+              
               {/* Contact Link */}
               <Link 
                 href="/contact" 
-                className="text-xs xl:text-sm font-bold uppercase tracking-wide text-foreground hover:text-primary transition-colors whitespace-nowrap"
+                className="text-[11px] lg:text-xs xl:text-sm font-bold uppercase tracking-wide text-foreground hover:text-primary transition-colors whitespace-nowrap"
               >
                 Contact
               </Link>
-            </div>
-
-            <div className="hidden lg:block notranslate" translate="no">
-              <Button asChild className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs xl:text-sm whitespace-nowrap">
-                <Link href="/warehouse-storage-calculator">Storage Calculator</Link>
-              </Button>
             </div>
 
             {/* Mobile Menu Button */}
@@ -256,7 +272,7 @@ export function Header() {
           {isMenuOpen && (
             <div className="lg:hidden pt-4 pb-2 border-t mt-4">
               <div className="flex flex-col gap-3 notranslate" translate="no">
-                {navItems.map((item) => (
+                {allNavItems.map((item) => (
                   <Link
                     key={item.label}
                     href={item.href}
@@ -266,13 +282,6 @@ export function Header() {
                     {item.label}
                   </Link>
                 ))}
-                <Link
-                  href="/news"
-                  className="text-sm font-bold uppercase tracking-wide text-foreground hover:text-primary transition-colors py-1"
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  News
-                </Link>
                 <Link
                   href="/contact"
                   className="text-sm font-bold uppercase tracking-wide text-foreground hover:text-primary transition-colors py-1"
