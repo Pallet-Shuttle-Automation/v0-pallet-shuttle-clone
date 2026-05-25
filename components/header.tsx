@@ -125,24 +125,24 @@ export function Header() {
       <nav className="bg-card border-b border-border">
         <div className="container mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
-            <Link href="/" className="flex items-center">
+            <Link href="/" className="flex items-center flex-shrink-0">
               <Image 
                 src="/images/logo.png" 
                 alt="Pallet Shuttle Automation, LLC Official logo"
                 width={200}
                 height={60}
-                className="h-12 w-auto"
+                className="h-10 lg:h-11 xl:h-12 w-auto"
                 priority
               />
             </Link>
 
             {/* Desktop Navigation */}
-            <div className="hidden lg:flex items-center gap-4 xl:gap-6 notranslate" translate="no">
+            <div className="hidden lg:flex items-center gap-3 xl:gap-5 notranslate" translate="no">
               {navItems.map((item) => (
                 <div key={item.label} className="relative group">
                   <Link 
                     href={item.href} 
-                    className="text-xs xl:text-sm font-bold uppercase tracking-wide text-foreground hover:text-primary transition-colors flex items-center gap-1 whitespace-nowrap"
+                    className="text-[11px] lg:text-xs xl:text-sm font-bold uppercase tracking-wide text-foreground hover:text-primary transition-colors flex items-center gap-1 whitespace-nowrap"
                   >
                     {item.label}
                     {item.submenu && <ChevronDown className="w-3 h-3" />}
@@ -170,7 +170,7 @@ export function Header() {
                 <NavigationMenuList>
                   <NavigationMenuItem>
                     <Link href="/news" legacyBehavior passHref>
-                      <NavigationMenuTrigger className="text-xs xl:text-sm font-bold uppercase tracking-wide text-foreground hover:text-primary bg-transparent hover:bg-transparent data-[state=open]:bg-transparent px-0 h-auto">
+                      <NavigationMenuTrigger className="text-[11px] lg:text-xs xl:text-sm font-bold uppercase tracking-wide text-foreground hover:text-primary bg-transparent hover:bg-transparent data-[state=open]:bg-transparent px-0 h-auto">
                         News
                       </NavigationMenuTrigger>
                     </Link>
@@ -230,16 +230,10 @@ export function Header() {
               {/* Contact Link */}
               <Link 
                 href="/contact" 
-                className="text-xs xl:text-sm font-bold uppercase tracking-wide text-foreground hover:text-primary transition-colors whitespace-nowrap"
+                className="text-[11px] lg:text-xs xl:text-sm font-bold uppercase tracking-wide text-foreground hover:text-primary transition-colors whitespace-nowrap"
               >
                 Contact
               </Link>
-            </div>
-
-            <div className="hidden lg:block notranslate" translate="no">
-              <Button asChild className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs xl:text-sm whitespace-nowrap">
-                <Link href="/warehouse-storage-calculator">Storage Calculator</Link>
-              </Button>
             </div>
 
             {/* Mobile Menu Button */}
