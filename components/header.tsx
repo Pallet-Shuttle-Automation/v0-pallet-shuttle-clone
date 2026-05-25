@@ -23,7 +23,6 @@ const navItems = [
   { label: "Applications", href: "/applications" },
   { label: "Pallet Solutions", href: "/pallet-solutions" },
   { label: "Financing", href: "/financing" },
-  { label: "Contact", href: "/contact" },
 ]
 
 const recentArticles = [
@@ -225,6 +224,14 @@ export function Header() {
                   </NavigationMenuItem>
                 </NavigationMenuList>
               </NavigationMenu>
+              
+              {/* Contact Link */}
+              <Link 
+                href="/contact" 
+                className="text-xs xl:text-sm font-bold uppercase tracking-wide text-foreground hover:text-primary transition-colors whitespace-nowrap"
+              >
+                Contact
+              </Link>
             </div>
 
             <div className="hidden lg:block notranslate" translate="no">
@@ -263,6 +270,13 @@ export function Header() {
                   onClick={() => setIsMenuOpen(false)}
                 >
                   News
+                </Link>
+                <Link
+                  href="/contact"
+                  className="text-sm font-bold uppercase tracking-wide text-foreground hover:text-primary transition-colors py-1"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  Contact
                 </Link>
                 <Button asChild className="w-full sm:w-fit mt-2 bg-primary hover:bg-primary/90 text-primary-foreground">
                   <Link href="/warehouse-storage-calculator" onClick={() => setIsMenuOpen(false)}>Storage Calculator</Link>
