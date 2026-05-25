@@ -15,15 +15,20 @@ import {
   NavigationMenuTrigger,
 } from "@/components/ui/navigation-menu"
 
-const navItems = [
+const navItemsBefore = [
   { label: "About", href: "/about-us" },
   { label: "Shuttles", href: "/shuttles" },
   { label: "AGV", href: "/agv" },
   { label: "TRAK-IT", href: "/trak-it" },
   { label: "Applications", href: "/applications" },
+]
+
+const navItemsAfter = [
   { label: "Pallet Leasing", href: "/pallet-leasing" },
   { label: "Financing", href: "/financing" },
 ]
+
+const allNavItems = [...navItemsBefore, { label: "News", href: "/news" }, ...navItemsAfter]
 
 const recentArticles = [
   {
@@ -138,7 +143,7 @@ export function Header() {
 
             {/* Desktop Navigation */}
             <div className="hidden lg:flex items-center gap-3 xl:gap-5 notranslate" translate="no">
-              {navItems.map((item) => (
+              {navItemsBefore.map((item) => (
                 <div key={item.label} className="relative group">
                   <Link 
                     href={item.href} 
@@ -165,7 +170,7 @@ export function Header() {
                 </div>
               ))}
               
-              {/* News Mega Menu */}
+              {/* News Mega Menu - After Applications */}
               <NavigationMenu viewport={false}>
                 <NavigationMenuList>
                   <NavigationMenuItem>
@@ -227,6 +232,34 @@ export function Header() {
                 </NavigationMenuList>
               </NavigationMenu>
               
+              {/* Remaining nav items after News */}
+              {navItemsAfter.map((item) => (
+                <div key={item.label} className="relative group">
+                  <Link 
+                    href={item.href} 
+                    className="text-[11px] lg:text-xs xl:text-sm font-bold uppercase tracking-wide text-foreground hover:text-primary transition-colors flex items-center gap-1 whitespace-nowrap"
+                  >
+                    {item.label}
+                    {item.submenu && <ChevronDown className="w-3 h-3" />}
+                  </Link>
+                  {item.submenu && (
+                    <div className="absolute top-full left-0 pt-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all">
+                      <div className="bg-card border border-border rounded-lg shadow-lg py-2 min-w-[200px]">
+                        {item.submenu.map((subitem) => (
+                          <Link
+                            key={subitem.label}
+                            href={subitem.href}
+                            className="block px-4 py-2 text-sm text-foreground hover:bg-muted transition-colors"
+                          >
+                            {subitem.label}
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))}
+              
               {/* Contact Link */}
               <Link 
                 href="/contact" 
@@ -250,7 +283,7 @@ export function Header() {
           {isMenuOpen && (
             <div className="lg:hidden pt-4 pb-2 border-t mt-4">
               <div className="flex flex-col gap-3 notranslate" translate="no">
-                {navItems.map((item) => (
+                {allNavItems.map((item) => (
                   <Link
                     key={item.label}
                     href={item.href}
@@ -260,13 +293,6 @@ export function Header() {
                     {item.label}
                   </Link>
                 ))}
-                <Link
-                  href="/news"
-                  className="text-sm font-bold uppercase tracking-wide text-foreground hover:text-primary transition-colors py-1"
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  News
-                </Link>
                 <Link
                   href="/contact"
                   className="text-sm font-bold uppercase tracking-wide text-foreground hover:text-primary transition-colors py-1"
