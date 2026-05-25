@@ -72,7 +72,7 @@ export function Header() {
       {/* Top Bar - Blue */}
       <div className="bg-primary text-primary-foreground py-1.5 sm:py-2 px-2 sm:px-4">
         <div className="container mx-auto flex items-center justify-between text-xs sm:text-sm">
-          <Link href="/global-services" className="hidden md:flex items-center gap-2 hover:opacity-80 font-semibold notranslate" translate="no">
+          <Link href="/global-services" className="hidden md:flex items-center gap-2 hover:opacity-80 font-semibold notranslate ml-6 lg:ml-10" translate="no">
             <Globe className="h-4 w-4" />
             <span>Global Sourcing</span>
           </Link>
@@ -114,7 +114,7 @@ export function Header() {
               <LanguageTranslator />
             </div>
           </div>
-          <a href="tel:+16154889934" className="flex items-center gap-1.5 hover:opacity-80">
+          <a href="tel:+16154889934" className="flex items-center gap-1.5 hover:opacity-80 mr-6 lg:mr-10">
             <Phone className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">(615)-488-9934</span>
             <span className="sm:hidden">Call</span>
