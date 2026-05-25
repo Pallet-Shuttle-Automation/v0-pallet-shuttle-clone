@@ -3,7 +3,7 @@
 import { useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
-import { Menu, X, Phone, ChevronDown, Globe, Calendar, ArrowRight } from "lucide-react"
+import { Menu, X, Phone, ChevronDown, Globe, ArrowRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { LanguageTranslator } from "@/components/language-translator"
 import {
@@ -180,23 +180,23 @@ export function Header() {
                       </NavigationMenuTrigger>
                     </Link>
                     <NavigationMenuContent>
-                      <div className="w-[450px] p-4">
-                        <div className="flex items-center justify-between mb-4 pb-3 border-b border-border">
+                      <div className="w-[340px] p-3">
+                        <div className="flex items-center justify-between mb-3 pb-2 border-b border-border">
                           <h3 className="text-sm font-semibold text-foreground">Latest News</h3>
-                          <Button asChild variant="ghost" size="sm" className="text-primary hover:text-primary/80">
+                          <Button asChild variant="ghost" size="sm" className="text-primary hover:text-primary/80 text-xs px-2 h-7">
                             <Link href="/news" className="flex items-center gap-1">
-                              View All News <ArrowRight className="w-3 h-3" />
+                              View All <ArrowRight className="w-3 h-3" />
                             </Link>
                           </Button>
                         </div>
-                        <div className="grid gap-3">
-                          {recentArticles.map((article) => (
+                        <div className="grid gap-2">
+                          {recentArticles.slice(0, 3).map((article) => (
                             <NavigationMenuLink key={article.slug} asChild>
                               <Link
                                 href={`/news/${article.slug}`}
-                                className="flex items-start gap-3 p-2 rounded-lg hover:bg-muted transition-colors group/article"
+                                className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted transition-colors group/article"
                               >
-                                <div className="w-16 h-12 rounded-md overflow-hidden flex-shrink-0 bg-muted">
+                                <div className="w-20 h-14 rounded-md overflow-hidden flex-shrink-0 bg-muted">
                                   <img
                                     src={article.image}
                                     alt={article.title}
@@ -204,27 +204,16 @@ export function Header() {
                                   />
                                 </div>
                                 <div className="flex-1 min-w-0">
-                                  <p className="text-sm font-medium text-foreground line-clamp-1 group-hover/article:text-primary transition-colors">
+                                  <p className="text-xs font-medium text-foreground line-clamp-2 group-hover/article:text-primary transition-colors">
                                     {article.title}
                                   </p>
-                                  <div className="flex items-center gap-2 mt-1">
-                                    <span className="text-xs text-primary/80 font-medium">{article.category}</span>
-                                    <span className="text-xs text-muted-foreground flex items-center gap-1">
-                                      <Calendar className="w-3 h-3" />
-                                      {new Date(article.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                                    </span>
-                                  </div>
+                                  <span className="text-[10px] text-muted-foreground mt-1 block">
+                                    {new Date(article.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                                  </span>
                                 </div>
                               </Link>
                             </NavigationMenuLink>
                           ))}
-                        </div>
-                        <div className="mt-4 pt-3 border-t border-border">
-                          <Button asChild className="w-full">
-                            <Link href="/news">
-                              See All News
-                            </Link>
-                          </Button>
                         </div>
                       </div>
                     </NavigationMenuContent>
