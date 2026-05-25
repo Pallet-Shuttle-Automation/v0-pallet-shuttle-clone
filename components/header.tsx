@@ -180,8 +180,8 @@ export function Header() {
                       </NavigationMenuTrigger>
                     </Link>
                     <NavigationMenuContent>
-                      <div className="w-[340px] p-3">
-                        <div className="flex items-center justify-between mb-3 pb-2 border-b border-border">
+                      <div className="w-[320px] p-3">
+                        <div className="flex items-center justify-between mb-2 pb-2 border-b border-border">
                           <h3 className="text-sm font-semibold text-foreground">Latest News</h3>
                           <Button asChild variant="ghost" size="sm" className="text-primary hover:text-primary/80 text-xs px-2 h-7">
                             <Link href="/news" className="flex items-center gap-1">
@@ -189,25 +189,25 @@ export function Header() {
                             </Link>
                           </Button>
                         </div>
-                        <div className="grid gap-2">
-                          {recentArticles.slice(0, 3).map((article) => (
+                        <div className="max-h-[280px] overflow-y-auto pr-1 space-y-2">
+                          {recentArticles.map((article) => (
                             <NavigationMenuLink key={article.slug} asChild>
                               <Link
                                 href={`/news/${article.slug}`}
-                                className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted transition-colors group/article"
+                                className="flex flex-col gap-2 p-2 rounded-lg hover:bg-muted transition-colors group/article"
                               >
-                                <div className="w-20 h-14 rounded-md overflow-hidden flex-shrink-0 bg-muted">
+                                <div className="w-full h-24 rounded-md overflow-hidden bg-muted">
                                   <img
                                     src={article.image}
                                     alt={article.title}
                                     className="w-full h-full object-cover"
                                   />
                                 </div>
-                                <div className="flex-1 min-w-0">
+                                <div>
                                   <p className="text-xs font-medium text-foreground line-clamp-2 group-hover/article:text-primary transition-colors">
                                     {article.title}
                                   </p>
-                                  <span className="text-[10px] text-muted-foreground mt-1 block">
+                                  <span className="text-[10px] text-muted-foreground mt-0.5 block">
                                     {new Date(article.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                                   </span>
                                 </div>
