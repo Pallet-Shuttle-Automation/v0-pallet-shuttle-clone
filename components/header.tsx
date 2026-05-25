@@ -72,7 +72,7 @@ export function Header() {
       {/* Top Bar - Blue */}
       <div className="bg-primary text-primary-foreground py-1.5 sm:py-2 px-2 sm:px-4">
         <div className="container mx-auto flex items-center justify-between text-xs sm:text-sm">
-          <Link href="/global-services" className="hidden md:flex items-center gap-2 hover:opacity-80 font-semibold notranslate ml-2 lg:ml-4" translate="no">
+          <Link href="/global-services" className="hidden md:flex items-center gap-2 hover:opacity-80 font-semibold notranslate ml-6 lg:ml-10" translate="no">
             <Globe className="h-4 w-4" />
             <span>Global Sourcing</span>
           </Link>
