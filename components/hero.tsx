@@ -68,12 +68,12 @@ export function Hero() {
           
           {/* Product Image Showcase */}
           <div className="my-3 sm:my-4 md:my-6 flex justify-center">
-            <Link href="/shuttles" className="block transform hover:scale-[1.02] transition-transform duration-500 ease-out will-change-transform">
+            <Link href="/shuttles" className="block group">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="https://robo-camp.org/wp-content/uploads/2026/05/Pallet-Shuttle-Hero-Slider.gif"
                 alt="4D Pallet Shuttle - Automated warehouse shuttle system"
-                className="h-[120px] sm:h-[160px] md:h-[200px] lg:h-[240px] w-auto object-contain drop-shadow-2xl"
+                className="h-[120px] sm:h-[160px] md:h-[200px] lg:h-[240px] w-auto object-contain drop-shadow-2xl group-hover:scale-[1.02] transition-transform duration-500 ease-out"
                 loading="eager"
               />
             </Link>
