@@ -114,7 +114,7 @@ export function Header() {
               <LanguageTranslator />
             </div>
           </div>
-          <a href="tel:+16154889934" className="flex items-center gap-1.5 hover:opacity-80">
+          <a href="tel:+16154889934" className="flex items-center gap-1.5 hover:opacity-80 mr-6 lg:mr-10">
             <Phone className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">(615)-488-9934</span>
             <span className="sm:hidden">Call</span>
