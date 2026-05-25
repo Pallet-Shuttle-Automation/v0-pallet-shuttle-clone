@@ -55,10 +55,10 @@ export default function MemorialDayBlogPage() {
         </section>
 
         {/* Video Section */}
-        <section className="py-12 sm:py-16 bg-slate-900">
+        <section className="py-12 sm:py-16 bg-slate-100 dark:bg-slate-800">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto">
-              <div className="relative aspect-video rounded-2xl overflow-hidden shadow-2xl border border-white/10">
+              <div className="relative aspect-video rounded-2xl overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-700">
                 <iframe
                   src="https://player.vimeo.com/video/1195355592?h=&title=0&byline=0&portrait=0"
                   className="absolute inset-0 w-full h-full"
@@ -68,7 +68,7 @@ export default function MemorialDayBlogPage() {
                   title="Pallet Shuttle Memorial Day Tribute"
                 />
               </div>
-              <p className="text-center text-white/60 text-sm mt-4 italic">
+              <p className="text-center text-muted-foreground text-sm mt-4 italic">
                 A tribute to those who gave everything for our freedom
               </p>
             </div>
