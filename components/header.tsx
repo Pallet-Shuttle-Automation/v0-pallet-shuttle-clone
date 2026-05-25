@@ -21,7 +21,8 @@ const navItems = [
   { label: "AGV", href: "/agv" },
   { label: "TRAK-IT", href: "/trak-it" },
   { label: "Applications", href: "/applications" },
-  { label: "Pallet Solutions", href: "/pallet-solutions" },
+  { label: "News", href: "/news", isMegaMenu: true },
+  { label: "Pallet Leasing", href: "/pallet-solutions" },
   { label: "Financing", href: "/financing" },
 ]
 
@@ -139,93 +140,97 @@ export function Header() {
             {/* Desktop Navigation */}
             <div className="hidden lg:flex items-center gap-4 xl:gap-6 notranslate" translate="no">
               {navItems.map((item) => (
-                <div key={item.label} className="relative group">
-                  <Link 
-                    href={item.href} 
-                    className="text-xs xl:text-sm font-bold uppercase tracking-wide text-foreground hover:text-primary transition-colors flex items-center gap-1 whitespace-nowrap"
-                  >
-                    {item.label}
-                    {item.submenu && <ChevronDown className="w-3 h-3" />}
-                  </Link>
-                  {item.submenu && (
-                    <div className="absolute top-full left-0 pt-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all">
-                      <div className="bg-card border border-border rounded-lg shadow-lg py-2 min-w-[200px]">
-                        {item.submenu.map((subitem) => (
-                          <Link
-                            key={subitem.label}
-                            href={subitem.href}
-                            className="block px-4 py-2 text-sm text-foreground hover:bg-muted transition-colors"
-                          >
-                            {subitem.label}
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              ))}
-              
-              {/* News Mega Menu */}
-              <NavigationMenu viewport={false}>
-                <NavigationMenuList>
-                  <NavigationMenuItem>
-                    <Link href="/news" legacyBehavior passHref>
-                      <NavigationMenuTrigger className="text-xs xl:text-sm font-bold uppercase tracking-wide text-foreground hover:text-primary bg-transparent hover:bg-transparent data-[state=open]:bg-transparent px-0 h-auto">
-                        News
-                      </NavigationMenuTrigger>
+                item.isMegaMenu ? (
+                  /* News Mega Menu */
+                  <NavigationMenu key={item.label} viewport={false}>
+                    <NavigationMenuList>
+                      <NavigationMenuItem>
+                        <Link href={item.href} legacyBehavior passHref>
+                          <NavigationMenuTrigger className="text-xs xl:text-sm font-bold uppercase tracking-wide text-foreground hover:text-primary bg-transparent hover:bg-transparent data-[state=open]:bg-transparent px-0 h-auto">
+                            {item.label}
+                          </NavigationMenuTrigger>
+                        </Link>
+                        <NavigationMenuContent>
+                          <div className="w-[600px] p-4">
+                            <div className="flex items-center justify-between mb-4 pb-3 border-b border-border">
+                              <h3 className="text-sm font-semibold text-foreground">Latest News</h3>
+                              <Button asChild variant="ghost" size="sm" className="text-primary hover:text-primary/80">
+                                <Link href="/news" className="flex items-center gap-1">
+                                  View All News <ArrowRight className="w-3 h-3" />
+                                </Link>
+                              </Button>
+                            </div>
+                            <div className="max-h-[400px] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-muted-foreground/20 scrollbar-track-transparent">
+                              <div className="grid gap-4">
+                                {recentArticles.map((article) => (
+                                  <NavigationMenuLink key={article.slug} asChild>
+                                    <Link
+                                      href={`/news/${article.slug}`}
+                                      className="flex items-start gap-4 p-2 rounded-lg hover:bg-muted transition-colors group/article"
+                                    >
+                                      <div className="w-56 h-40 rounded-md overflow-hidden flex-shrink-0 bg-muted">
+                                        <img
+                                          src={article.image}
+                                          alt={article.title}
+                                          className="w-full h-full object-cover"
+                                        />
+                                      </div>
+                                      <div className="flex-1 min-w-0 py-2">
+                                        <p className="text-base font-medium text-foreground line-clamp-2 group-hover/article:text-primary transition-colors">
+                                          {article.title}
+                                        </p>
+                                        <div className="flex items-center gap-2 mt-3">
+                                          <span className="text-xs text-primary/80 font-medium">{article.category}</span>
+                                          <span className="text-xs text-muted-foreground flex items-center gap-1">
+                                            <Calendar className="w-3 h-3" />
+                                            {new Date(article.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                                          </span>
+                                        </div>
+                                      </div>
+                                    </Link>
+                                  </NavigationMenuLink>
+                                ))}
+                              </div>
+                            </div>
+                            <div className="mt-4 pt-3 border-t border-border">
+                              <Button asChild className="w-full">
+                                <Link href="/news">
+                                  See All News
+                                </Link>
+                              </Button>
+                            </div>
+                          </div>
+                        </NavigationMenuContent>
+                      </NavigationMenuItem>
+                    </NavigationMenuList>
+                  </NavigationMenu>
+                ) : (
+                  <div key={item.label} className="relative group">
+                    <Link 
+                      href={item.href} 
+                      className="text-xs xl:text-sm font-bold uppercase tracking-wide text-foreground hover:text-primary transition-colors flex items-center gap-1 whitespace-nowrap"
+                    >
+                      {item.label}
+                      {item.submenu && <ChevronDown className="w-3 h-3" />}
                     </Link>
-                    <NavigationMenuContent>
-                      <div className="w-[450px] p-4">
-                        <div className="flex items-center justify-between mb-4 pb-3 border-b border-border">
-                          <h3 className="text-sm font-semibold text-foreground">Latest News</h3>
-                          <Button asChild variant="ghost" size="sm" className="text-primary hover:text-primary/80">
-                            <Link href="/news" className="flex items-center gap-1">
-                              View All News <ArrowRight className="w-3 h-3" />
+                    {item.submenu && (
+                      <div className="absolute top-full left-0 pt-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all">
+                        <div className="bg-card border border-border rounded-lg shadow-lg py-2 min-w-[200px]">
+                          {item.submenu.map((subitem) => (
+                            <Link
+                              key={subitem.label}
+                              href={subitem.href}
+                              className="block px-4 py-2 text-sm text-foreground hover:bg-muted transition-colors"
+                            >
+                              {subitem.label}
                             </Link>
-                          </Button>
-                        </div>
-                        <div className="grid gap-3">
-                          {recentArticles.map((article) => (
-                            <NavigationMenuLink key={article.slug} asChild>
-                              <Link
-                                href={`/news/${article.slug}`}
-                                className="flex items-start gap-3 p-2 rounded-lg hover:bg-muted transition-colors group/article"
-                              >
-                                <div className="w-16 h-12 rounded-md overflow-hidden flex-shrink-0 bg-muted">
-                                  <img
-                                    src={article.image}
-                                    alt={article.title}
-                                    className="w-full h-full object-cover"
-                                  />
-                                </div>
-                                <div className="flex-1 min-w-0">
-                                  <p className="text-sm font-medium text-foreground line-clamp-1 group-hover/article:text-primary transition-colors">
-                                    {article.title}
-                                  </p>
-                                  <div className="flex items-center gap-2 mt-1">
-                                    <span className="text-xs text-primary/80 font-medium">{article.category}</span>
-                                    <span className="text-xs text-muted-foreground flex items-center gap-1">
-                                      <Calendar className="w-3 h-3" />
-                                      {new Date(article.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                                    </span>
-                                  </div>
-                                </div>
-                              </Link>
-                            </NavigationMenuLink>
                           ))}
                         </div>
-                        <div className="mt-4 pt-3 border-t border-border">
-                          <Button asChild className="w-full">
-                            <Link href="/news">
-                              See All News
-                            </Link>
-                          </Button>
-                        </div>
                       </div>
-                    </NavigationMenuContent>
-                  </NavigationMenuItem>
-                </NavigationMenuList>
-              </NavigationMenu>
+                    )}
+                  </div>
+                )
+              ))}
               
               {/* Contact Link */}
               <Link 
