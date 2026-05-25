@@ -131,7 +131,7 @@ export function Header() {
                 alt="Pallet Shuttle Automation, LLC Official logo"
                 width={200}
                 height={60}
-                className="h-12 lg:h-14 xl:h-14 w-auto"
+                className="h-11 lg:h-12 xl:h-[52px] w-auto"
                 priority
               />
             </Link>
