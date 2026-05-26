@@ -138,7 +138,7 @@ export function Header() {
             </Link>
 
             {/* Desktop Navigation */}
-            <div className="hidden lg:flex items-center gap-4 xl:gap-6 notranslate" translate="no">
+            <div className="hidden lg:flex items-center gap-4 xl:gap-6 notranslate mr-4 lg:mr-8" translate="no">
               {navItems.map((item) => (
                 item.isMegaMenu ? (
                   /* News Mega Menu */
