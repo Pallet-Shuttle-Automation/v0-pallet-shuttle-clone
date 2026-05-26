@@ -32,7 +32,7 @@ export function Hero() {
   return (
     <section 
       ref={sectionRef}
-      className="relative text-white py-16 sm:py-20 md:py-32 overflow-hidden min-h-[480px] sm:min-h-[550px] md:min-h-[650px]"
+      className="relative text-white pt-10 pb-16 sm:pt-12 sm:pb-20 md:pt-20 md:pb-32 overflow-hidden min-h-[480px] sm:min-h-[550px] md:min-h-[650px]"
     >
       {/* Background Image */}
       <div className="absolute inset-0">
