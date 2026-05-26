@@ -77,7 +77,7 @@ export function Solutions() {
   }, [])
 
   return (
-    <section ref={sectionRef} id="solutions" className="pt-4 pb-16 sm:pb-20 md:pb-24 bg-background relative -mt-1">
+    <section ref={sectionRef} id="solutions" className="pt-12 sm:pt-16 md:pt-20 pb-16 sm:pb-20 md:pb-24 bg-background relative -mt-1">
       <div className="container mx-auto px-3 sm:px-4">
         {/* Main Solutions */}
         <div className="text-center mb-10 sm:mb-12 md:mb-16">
