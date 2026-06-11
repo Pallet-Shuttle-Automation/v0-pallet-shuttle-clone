@@ -6,7 +6,6 @@ import { useEffect, useRef } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { CalendlyPopup } from "@/components/calendly-popup"
-/* eslint-disable-next-line @next/next/no-img-element */
 
 export function Hero() {
   const sectionRef = useRef<HTMLElement>(null)
@@ -70,12 +69,12 @@ export function Hero() {
           {/* Product Image Showcase */}
           <div className="my-3 sm:my-4 md:my-6 flex justify-center">
             <Link href="/shuttles" className="block">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/pallet-shuttle-hero.gif?cache-bust=1"
+                src="https://robo-camp.org/wp-content/uploads/2026/05/Pallet-Shuttle-Hero-Slider.gif"
                 alt="4D Pallet Shuttle - Automated warehouse shuttle system"
                 className="h-[180px] sm:h-[240px] md:h-[300px] lg:h-[360px] w-auto object-contain"
                 loading="eager"
-                decoding="async"
               />
             </Link>
           </div>
