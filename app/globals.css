@@ -299,16 +299,6 @@
 
 /* Image rendering optimization to prevent flickering and layout shift */
 img {
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-}
-
-/* Specific optimization for GIF images */
-img[src*=".gif"],
-img[src*="Pallet-Shuttle"] {
-  will-change: transform;
-  image-rendering: crisp-edges;
-  image-rendering: pixelated;
 }
