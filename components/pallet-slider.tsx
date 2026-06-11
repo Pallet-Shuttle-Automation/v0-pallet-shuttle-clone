@@ -53,14 +53,21 @@ const palletTypes = [
 export function PalletSlider() {
   const [currentIndex, setCurrentIndex] = useState(0)
   const [isAutoPlaying, setIsAutoPlaying] = useState(true)
+  const [imageCache, setImageCache] = useState<{ [key: string]: boolean }>({})
 
-  // Preload all images on mount
+  // Preload next image
   useEffect(() => {
-    palletTypes.forEach((pallet) => {
-      const img = new Image()
-      img.src = pallet.image
-    })
-  }, [])
+    const nextIndex = (currentIndex + 1) % palletTypes.length
+    const nextImage = palletTypes[nextIndex].image
+    
+    if (!imageCache[nextImage]) {
+      const img = new (typeof window !== 'undefined' ? window.Image : Image)()
+      img.onload = () => {
+        setImageCache(prev => ({ ...prev, [nextImage]: true }))
+      }
+      img.src = nextImage
+    }
+  }, [currentIndex, imageCache])
 
   const nextSlide = useCallback(() => {
     setCurrentIndex((prev) => (prev + 1) % palletTypes.length)
@@ -98,11 +105,12 @@ export function PalletSlider() {
                 src={currentPallet.image}
                 alt={currentPallet.name}
                 fill
-                className="object-contain will-change-auto"
+                className="object-contain"
                 sizes="(max-width: 768px) 100vw, 50vw"
                 priority
                 quality={90}
                 placeholder="empty"
+                loading="eager"
               />
             </div>
             
