@@ -302,3 +302,14 @@ img {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+/* GIF animation smoothing - prevents flickering during rotation */
+img[src*=".gif"],
+img[src*="Pallet-Shuttle"] {
+  image-rendering: smooth;
+  image-rendering: high-quality;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  -webkit-font-smoothing: subpixel-antialiased;
+  will-change: contents;
+}
