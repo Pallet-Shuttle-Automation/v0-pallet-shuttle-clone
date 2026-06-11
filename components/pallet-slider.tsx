@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect, useCallback, useMemo } from "react"
 import Image from "next/image"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -54,6 +54,14 @@ export function PalletSlider() {
   const [currentIndex, setCurrentIndex] = useState(0)
   const [isAutoPlaying, setIsAutoPlaying] = useState(true)
 
+  // Preload all images on mount
+  useEffect(() => {
+    palletTypes.forEach((pallet) => {
+      const img = new Image()
+      img.src = pallet.image
+    })
+  }, [])
+
   const nextSlide = useCallback(() => {
     setCurrentIndex((prev) => (prev + 1) % palletTypes.length)
   }, [])
@@ -77,7 +85,7 @@ export function PalletSlider() {
     return () => clearInterval(interval)
   }, [isAutoPlaying, nextSlide])
 
-  const currentPallet = palletTypes[currentIndex]
+  const currentPallet = useMemo(() => palletTypes[currentIndex], [currentIndex])
 
   return (
     <div className="relative">
@@ -90,10 +98,11 @@ export function PalletSlider() {
                 src={currentPallet.image}
                 alt={currentPallet.name}
                 fill
-                className="object-contain transition-opacity duration-300"
+                className="object-contain will-change-auto"
                 sizes="(max-width: 768px) 100vw, 50vw"
                 priority
                 quality={90}
+                placeholder="empty"
               />
             </div>
             
