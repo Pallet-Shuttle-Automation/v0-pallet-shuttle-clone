@@ -48,11 +48,8 @@ export function Hero() {
         <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/30" />
       </div>
       
-      {/* Animated accent elements - hidden on mobile to prevent GIF flickering */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none hidden md:block">
-        <div className="absolute top-20 left-10 w-72 h-72 bg-accent/20 rounded-full blur-3xl animate-float" />
-        <div className="absolute bottom-32 right-10 w-64 h-64 bg-primary/30 rounded-full blur-3xl animate-float" style={{ animationDelay: "1.5s" }} />
-      </div>
+      {/* Animated accent elements - REMOVED: animations caused GIF flickering */}
+      {/* Keeping elements hidden as they were disabled */}
 
       <div className="container mx-auto px-4 relative z-10">
         <div className="max-w-4xl mx-auto text-center">
