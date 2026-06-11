@@ -84,19 +84,16 @@ export function PalletSlider() {
       <div className="bg-card rounded-2xl border border-border overflow-hidden">
         <div className="grid md:grid-cols-2">
           {/* Image Section */}
-          <div className="relative aspect-square md:aspect-[4/3] flex items-center justify-center p-4">
+          <div className="relative aspect-square md:aspect-[4/3] flex items-center justify-center p-4 bg-muted/30">
             <div className="relative w-full h-full max-w-[400px] max-h-[400px] mx-auto">
               <Image
-                key={currentPallet.image}
                 src={currentPallet.image}
                 alt={currentPallet.name}
                 fill
-                className="object-contain"
+                className="object-contain transition-opacity duration-300"
                 sizes="(max-width: 768px) 100vw, 50vw"
                 priority
-                onLoadingComplete={() => {
-                  // Prevent layout shift on image load
-                }}
+                quality={90}
               />
             </div>
             
@@ -197,6 +194,7 @@ export function PalletSlider() {
               fill
               className="object-cover"
               sizes="(max-width: 768px) 16vw, 8vw"
+              quality={75}
             />
           </button>
         ))}
