@@ -75,13 +75,11 @@ export function Hero() {
                 alt="4D Pallet Shuttle - Automated warehouse shuttle system"
                 className="h-[180px] sm:h-[240px] md:h-[300px] lg:h-[360px] w-auto object-contain"
                 loading="eager"
-                decoding="async"
+                decoding="sync"
                 style={{ 
                   display: 'block',
-                  backfaceVisibility: 'hidden',
-                  WebkitBackfaceVisibility: 'hidden',
-                  WebkitPerspective: 1000,
-                  perspective: 1000
+                  willChange: 'auto',
+                  imageRendering: 'crisp-edges'
                 }}
               />
             </Link>
