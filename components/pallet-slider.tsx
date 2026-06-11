@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect, useCallback, useMemo } from "react"
 import Image from "next/image"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -53,6 +53,21 @@ const palletTypes = [
 export function PalletSlider() {
   const [currentIndex, setCurrentIndex] = useState(0)
   const [isAutoPlaying, setIsAutoPlaying] = useState(true)
+  const [imageCache, setImageCache] = useState<{ [key: string]: boolean }>({})
+
+  // Preload next image
+  useEffect(() => {
+    const nextIndex = (currentIndex + 1) % palletTypes.length
+    const nextImage = palletTypes[nextIndex].image
+    
+    if (!imageCache[nextImage]) {
+      const img = new (typeof window !== 'undefined' ? window.Image : Image)()
+      img.onload = () => {
+        setImageCache(prev => ({ ...prev, [nextImage]: true }))
+      }
+      img.src = nextImage
+    }
+  }, [currentIndex, imageCache])
 
   const nextSlide = useCallback(() => {
     setCurrentIndex((prev) => (prev + 1) % palletTypes.length)
@@ -77,7 +92,7 @@ export function PalletSlider() {
     return () => clearInterval(interval)
   }, [isAutoPlaying, nextSlide])
 
-  const currentPallet = palletTypes[currentIndex]
+  const currentPallet = useMemo(() => palletTypes[currentIndex], [currentIndex])
 
   return (
     <div className="relative">
@@ -90,10 +105,12 @@ export function PalletSlider() {
                 src={currentPallet.image}
                 alt={currentPallet.name}
                 fill
-                className="object-contain transition-opacity duration-300"
+                className="object-contain"
                 sizes="(max-width: 768px) 100vw, 50vw"
                 priority
                 quality={90}
+                placeholder="empty"
+                loading="eager"
               />
             </div>
             
