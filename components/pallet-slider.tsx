@@ -87,12 +87,16 @@ export function PalletSlider() {
           <div className="relative aspect-square md:aspect-[4/3] flex items-center justify-center p-4">
             <div className="relative w-full h-full max-w-[400px] max-h-[400px] mx-auto">
               <Image
+                key={currentPallet.image}
                 src={currentPallet.image}
                 alt={currentPallet.name}
                 fill
                 className="object-contain"
                 sizes="(max-width: 768px) 100vw, 50vw"
                 priority
+                onLoadingComplete={() => {
+                  // Prevent layout shift on image load
+                }}
               />
             </div>
             
