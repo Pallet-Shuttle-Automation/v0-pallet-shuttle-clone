@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { runSpamChecks } from '@/lib/spam-detection'
 
-const WEBHOOK_URL = "https://1bcaf15a01cce09eb5651f6e84cefa.19.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/0e011d3f37754733847e6048aee3649b/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=bLsmKyhFpAWYjohaNqrETtpYFAK-kyyIPpyFopiMXGc"
+const WEBHOOK_URL = "https://8dd3a877e4c7ee18a276355e1468b4.1e.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/fb0da833d23f48d493848a1afd0b6fbd/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=b1N9uXD73o5esYWgx4g4v3xIy1oHyVr0dqBkMuOh70g"
 
 export async function POST(request: NextRequest) {
   try {
