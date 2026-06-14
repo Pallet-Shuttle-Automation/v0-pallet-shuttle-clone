@@ -43,6 +43,8 @@ function Field({
   required,
   className,
   maxLength,
+  numeric,
+  inputClassName,
 }: {
   label: string
   name: string
@@ -51,13 +53,33 @@ function Field({
   required?: boolean
   className?: string
   maxLength?: number
+  numeric?: boolean
+  inputClassName?: string
 }) {
   return (
     <div className={className}>
       <label htmlFor={name} className="block text-sm font-medium text-foreground mb-1.5">
         {label} {required && <span className="text-destructive">*</span>}
       </label>
-      <Input id={name} name={name} type={type} placeholder={placeholder} required={required} maxLength={maxLength} />
+      <Input
+        id={name}
+        name={name}
+        type={type}
+        placeholder={placeholder}
+        required={required}
+        maxLength={maxLength}
+        className={inputClassName}
+        inputMode={numeric ? "numeric" : undefined}
+        pattern={numeric ? "[0-9]*" : undefined}
+        onInput={
+          numeric
+            ? (e) => {
+                const target = e.currentTarget
+                target.value = target.value.replace(/[^0-9]/g, "")
+              }
+            : undefined
+        }
+      />
     </div>
   )
 }
@@ -259,8 +281,20 @@ export function RfiForm() {
       >
         <div className="space-y-5">
           <div className="space-y-4">
-            <Field label="Pallet Locations — Existing" name="palletLocationsExisting" maxLength={9} />
-            <Field label="Pallet Locations — Desired" name="palletLocationsDesired" maxLength={9} />
+            <Field
+              label="Pallet Locations — Existing"
+              name="palletLocationsExisting"
+              maxLength={9}
+              numeric
+              inputClassName="max-w-[160px]"
+            />
+            <Field
+              label="Pallet Locations — Desired"
+              name="palletLocationsDesired"
+              maxLength={9}
+              numeric
+              inputClassName="max-w-[160px]"
+            />
           </div>
           <div className="grid md:grid-cols-2 gap-5">
             <RadioGroup
