@@ -129,35 +129,37 @@ export function PikPodsSlider() {
           </div>
         ))}
 
-        {/* Arrows */}
-        <button
-          onClick={prev}
-          aria-label="Previous slide"
-          className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-20 flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/20 transition-colors"
-        >
-          <ChevronLeft className="h-5 w-5 sm:h-6 sm:w-6" />
-        </button>
-        <button
-          onClick={next}
-          aria-label="Next slide"
-          className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/20 transition-colors"
-        >
-          <ChevronRight className="h-5 w-5 sm:h-6 sm:w-6" />
-        </button>
+        {/* Controls: arrows + dots, below the content */}
+        <div className="absolute bottom-5 sm:bottom-8 left-1/2 -translate-x-1/2 z-20 flex items-center gap-4 sm:gap-6">
+          <button
+            onClick={prev}
+            aria-label="Previous slide"
+            className="flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/20 transition-colors"
+          >
+            <ChevronLeft className="h-5 w-5 sm:h-6 sm:w-6" />
+          </button>
 
-        {/* Dots */}
-        <div className="absolute bottom-5 sm:bottom-8 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 sm:gap-3">
-          {slides.map((slide, index) => (
-            <button
-              key={slide.title}
-              onClick={() => goTo(index)}
-              aria-label={`Go to slide ${index + 1}: ${slide.title}`}
-              aria-current={index === current}
-              className={`h-2 rounded-full transition-all duration-300 ${
-                index === current ? "w-8 bg-accent" : "w-2 bg-white/40 hover:bg-white/60"
-              }`}
-            />
-          ))}
+          <div className="flex items-center gap-2 sm:gap-3">
+            {slides.map((slide, index) => (
+              <button
+                key={slide.title}
+                onClick={() => goTo(index)}
+                aria-label={`Go to slide ${index + 1}: ${slide.title}`}
+                aria-current={index === current}
+                className={`h-2 rounded-full transition-all duration-300 ${
+                  index === current ? "w-8 bg-accent" : "w-2 bg-white/40 hover:bg-white/60"
+                }`}
+              />
+            ))}
+          </div>
+
+          <button
+            onClick={next}
+            aria-label="Next slide"
+            className="flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/20 transition-colors"
+          >
+            <ChevronRight className="h-5 w-5 sm:h-6 sm:w-6" />
+          </button>
         </div>
       </div>
     </section>
