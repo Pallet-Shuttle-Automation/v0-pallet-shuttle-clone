@@ -19,10 +19,10 @@ const navItems = [
   { label: "About", href: "/about-us" },
   { label: "Shuttles", href: "/shuttles" },
   { label: "AGV", href: "/agv" },
+  { label: "PiK-Pods", href: "/pik-pods" },
   { label: "TRAK-IT", href: "/trak-it" },
   { label: "Applications", href: "/applications" },
   { label: "News", href: "/news", isMegaMenu: true },
-  { label: "Pallet Leasing", href: "/pallet-solutions" },
   { label: "Financing", href: "/financing" },
 ]
 

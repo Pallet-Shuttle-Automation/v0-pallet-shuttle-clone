@@ -57,6 +57,9 @@ export function Footer() {
               <Link href="/agv" className="text-background/70 hover:text-accent text-sm transition-colors">
                 AGV
               </Link>
+              <Link href="/pik-pods" className="text-background/70 hover:text-accent text-sm transition-colors">
+                PiK-Pods
+              </Link>
               <Link href="/affiliates" className="text-background/70 hover:text-accent text-sm transition-colors">
                 Affiliates
               </Link>
@@ -74,6 +77,9 @@ export function Footer() {
               </Link>
               <Link href="/warehouse-storage-calculator" className="text-background/70 hover:text-accent text-sm transition-colors">
                 Storage Calculator
+              </Link>
+              <Link href="/rfi" className="text-background/70 hover:text-accent text-sm transition-colors">
+                RFI
               </Link>
               <Link href="/contact" className="text-background/70 hover:text-accent text-sm transition-colors">
                 Contact
