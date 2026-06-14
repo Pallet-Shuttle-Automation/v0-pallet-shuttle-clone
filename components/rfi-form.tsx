@@ -258,28 +258,27 @@ export function RfiForm() {
         </div>
       )}
 
-      {/* Respondent Type */}
-      <SectionCard title="I am a..." description="Select all that apply.">
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          {["End User", "Dealer", "Consultant", "Industrial Broker"].map((option) => (
-            <label
-              key={option}
-              className="flex items-center gap-2.5 rounded-lg border border-border bg-background px-3 py-2.5 cursor-pointer hover:border-primary/50 transition-colors"
-            >
-              <input
-                type="checkbox"
-                name="respondentType"
-                value={option}
-                className="h-4 w-4 rounded border-border text-primary accent-primary"
-              />
-              <span className="text-sm text-foreground">{option}</span>
-            </label>
-          ))}
-        </div>
-      </SectionCard>
-
       {/* Contact Information */}
       <SectionCard title="Contact Information">
+        <div className="mb-5">
+          <span className="block text-sm font-medium text-foreground mb-2">I am a... (select all that apply)</span>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {["End User", "Dealer", "Consultant", "Industrial Broker"].map((option) => (
+              <label
+                key={option}
+                className="flex items-center gap-2.5 rounded-lg border border-border bg-background px-3 py-2.5 cursor-pointer hover:border-primary/50 transition-colors"
+              >
+                <input
+                  type="checkbox"
+                  name="respondentType"
+                  value={option}
+                  className="h-4 w-4 rounded border-border text-primary accent-primary"
+                />
+                <span className="text-sm text-foreground">{option}</span>
+              </label>
+            ))}
+          </div>
+        </div>
         <div className="grid md:grid-cols-2 gap-4">
           <Field label="Main Contact Name" name="contactName" required />
           <Field label="Title" name="title" />
