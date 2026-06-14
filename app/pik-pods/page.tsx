@@ -171,8 +171,7 @@ export default function PikPodsPage() {
                   Intelligent Sorting, In Motion
                 </h2>
                 <p className="text-muted-foreground max-w-2xl mx-auto text-base sm:text-lg">
-                  Watch a fleet of PiK-Pods robots route items in real time — sorting with speed, precision, and the
-                  flexibility to scale on demand.
+                  Intelligent Order Picking using AirRob Pik-Pods
                 </p>
               </div>
               <div className="relative w-full overflow-hidden rounded-xl border border-border bg-muted shadow-lg aspect-video">
