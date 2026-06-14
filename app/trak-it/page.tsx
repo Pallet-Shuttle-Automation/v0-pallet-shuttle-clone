@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Brain, Monitor, Cloud, Link2, Shield, Wrench, CheckCircle, Calendar, ArrowRight } from "lucide-react"
 import Link from "next/link"
+import { JsonLd, productSchema, breadcrumbSchema } from "@/components/json-ld"
 
 const trakItArticles = [
   {
@@ -34,11 +35,30 @@ const trakItArticles = [
 export const metadata = {
   title: "TRAK-IT AI Robotic Control System | Pallet Shuttle",
   description: "TRAK-IT AI Robotic Control System and Turnkey WMS. Dock to Stock and Goods to Person processing with cutting-edge AI driven algorithms.",
+  alternates: { canonical: "/trak-it" },
 }
 
 export default function TrakItPage() {
   return (
     <>
+      <JsonLd
+        id="schema-product-trak-it"
+        data={productSchema({
+          name: "TRAK-iT AI Warehouse Control System & WMS",
+          description:
+            "TRAK-iT is an AI-driven warehouse control system and turnkey WMS that orchestrates Pallet Shuttle systems, FORK-iT AGVs, and PiK-PODS robots, pulling orders from your ERP or WMS for dock-to-stock, goods-to-person processing.",
+          path: "/trak-it",
+          image: "/images/trak-it-logo.png",
+          category: "Warehouse Control Software",
+        })}
+      />
+      <JsonLd
+        id="schema-breadcrumb-trak-it"
+        data={breadcrumbSchema([
+          { name: "Home", path: "/" },
+          { name: "TRAK-IT", path: "/trak-it" },
+        ])}
+      />
       <Header />
       <main>
         <PageHero

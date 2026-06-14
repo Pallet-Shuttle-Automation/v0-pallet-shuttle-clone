@@ -1,0 +1,30 @@
+# Pallet Shuttle Automation, LLC
+
+> Pallet Shuttle Automation designs and integrates fully autonomous, dock-to-stock warehouse automation. Our solutions combine 4D fully and semi automated Pallet Shuttle storage systems, FORK-iT autonomous forklifts (AGVs/AMRs), PiK-PODS goods-to-person picking and sorting robots, and the TRAK-iT AI warehouse control system (WCS/WMS) that orchestrates them as one intelligent fleet.
+
+## What we do
+
+- **4D Pallet Shuttle systems**: High-density automated storage where shuttles travel four directions to store and retrieve pallets without forklift operators. Available as semi-automated (start) and fully automated (convert later) configurations.
+- **FORK-iT autonomous forklifts (AGVs)**: Driverless counterbalance trucks, reach-truck stackers, and tow tractors with intelligent fleet software that automate pallet movement end to end.
+- **PiK-PODS goods-to-person picking**: Autonomous sorting robots, high-density tote handling, and 3D vertical sortation that replace fixed conveyor lines with a flexible, software-defined fleet.
+- **TRAK-iT AI warehouse control system**: A turnkey WMS/WCS that pulls orders from your ERP or WMS and orchestrates Pallet Shuttle systems, FORK-iT AGVs, and PiK-PODS robots for dock-to-stock, goods-to-person processing.
+
+## Key value
+
+The 4D Pallet Shuttle System with FORK-iT AGVs and PiK-PODS, orchestrated by TRAK-iT, provides a fully autonomous Dock to Stock, Goods to Person solution that increases storage capacity, reduces reliance on forklifts and redundant labor, and improves inventory accuracy. Financing is available through Robots as a Service (RaaS) and Software as a Service (SaaS).
+
+## Core pages
+
+- [4D Shuttles](https://palletshuttle.com/shuttles): 4D fully and semi automated Pallet Shuttle storage and transport systems.
+- [TRAK-IT](https://palletshuttle.com/trak-it): AI robotic control system and turnkey WMS.
+- [FORK-iT](https://palletshuttle.com/fork-it): Autonomous forklifts and AGV material-handling robots.
+- [PiK-Pods](https://palletshuttle.com/pik-pods): Goods-to-person picking and intelligent sorting robots.
+- [Applications](https://palletshuttle.com/applications): Industries and use cases.
+- [Warehouse Storage Calculator](https://palletshuttle.com/warehouse-storage-calculator): Pallet position, capacity, and budget estimator.
+- [Financing](https://palletshuttle.com/financing): RaaS and SaaS options.
+- [News](https://palletshuttle.com/news): Warehouse robotics and automation insights.
+- [Contact](https://palletshuttle.com/contact): Talk to our design and budgeting team.
+
+## Resources
+
+- [Sitemap](https://palletshuttle.com/sitemap.xml)

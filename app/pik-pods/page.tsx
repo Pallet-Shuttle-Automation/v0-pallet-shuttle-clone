@@ -19,11 +19,13 @@ import {
   ArrowRight,
 } from "lucide-react"
 import Link from "next/link"
+import { JsonLd, productSchema, breadcrumbSchema } from "@/components/json-ld"
 
 export const metadata = {
   title: "PiK-Pods - Flexible Intelligent Sorting & Tote Handling Robots",
   description:
     "PiK-Pods delivers flexible, intelligent sorting solutions: autonomous sorting robots, high-density tote handling, goods-to-person picking, and 3D vertical sortation that scales with your operation.",
+  alternates: { canonical: "/pik-pods" },
 }
 
 const stats = [
@@ -117,6 +119,23 @@ const industries = [
 export default function PikPodsPage() {
   return (
     <>
+      <JsonLd
+        id="schema-product-pik-pods"
+        data={productSchema({
+          name: "PiK-PODS Goods-to-Person Picking & Sorting Robots",
+          description:
+            "PiK-PODS autonomous sorting and goods-to-person picking robots provide high-density tote handling and 3D vertical sortation, replacing fixed conveyor lines with a flexible, software-defined fleet.",
+          path: "/pik-pods",
+          image: "/images/pik-pods/fleet.jpg",
+        })}
+      />
+      <JsonLd
+        id="schema-breadcrumb-pik-pods"
+        data={breadcrumbSchema([
+          { name: "Home", path: "/" },
+          { name: "PiK-Pods", path: "/pik-pods" },
+        ])}
+      />
       <Header />
       <main>
         {/* Top Slider */}

@@ -2,6 +2,7 @@ import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { ForkItSlider } from "@/components/fork-it-slider"
 import { TrakItSection } from "@/components/trak-it-section"
+import { JsonLd, productSchema, breadcrumbSchema } from "@/components/json-ld"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import {
@@ -29,6 +30,7 @@ export const metadata = {
   title: "FORK-iT - Autonomous Forklifts & AGV Material Handling Robots",
   description:
     "FORK-iT delivers driverless forklift robots and automated guided vehicles: counterbalance AGVs, reach-truck stackers, tow tractors, and intelligent fleet software that automate pallet movement end to end.",
+  alternates: { canonical: "/fork-it" },
 }
 
 const stats = [
@@ -149,6 +151,23 @@ const industries = [
 export default function ForkItPage() {
   return (
     <>
+      <JsonLd
+        id="schema-product-fork-it"
+        data={productSchema({
+          name: "FORK-iT Autonomous Forklifts & AGVs",
+          description:
+            "FORK-iT driverless forklift robots and automated guided vehicles, including counterbalance AGVs, reach-truck stackers, and tow tractors with intelligent fleet software that automates pallet movement end to end.",
+          path: "/fork-it",
+          image: "/images/fork-it/slide-counterbalance.png",
+        })}
+      />
+      <JsonLd
+        id="schema-breadcrumb-fork-it"
+        data={breadcrumbSchema([
+          { name: "Home", path: "/" },
+          { name: "FORK-iT", path: "/fork-it" },
+        ])}
+      />
       <Header />
       <main>
         {/* Top Slider */}
