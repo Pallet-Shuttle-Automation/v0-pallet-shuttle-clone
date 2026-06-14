@@ -45,6 +45,8 @@ export default function ShuttlesPage() {
           title="4D Fully and Semi Automated Storage and Transport Solutions"
           subtitle="Start out with a 4D Semi Automated Solution and Convert to Full Automation."
           badge="Shuttle Systems"
+          secondaryCtaText="Project Information Form"
+          secondaryCtaHref="/rfi"
           ctaText="Request a Quote"
           backgroundImage="/images/shuttle-rack-bg.jpg"
         />
