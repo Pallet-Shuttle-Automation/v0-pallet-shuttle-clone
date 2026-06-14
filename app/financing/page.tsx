@@ -63,7 +63,7 @@ export default function FinancingPage() {
       <main>
         <PageHero
           title="Flexible Financing Options"
-          subtitle="Robots as a Service (RaaS) and Software as a Service (SaaS) - avoid phone tag and schedule a discovery call with our design and budgeting team."
+          subtitle="Robots as a Service (RaaS) and Software as a Service (SaaS) - cash flow your savings and reduce dependence on capex."
           badge="Financing"
           ctaText="Book a Discovery Call"
           ctaHref="https://calendly.com/steve-palletshuttle/30min"
