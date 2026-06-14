@@ -1,6 +1,7 @@
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { PageHero } from "@/components/page-hero"
+import { TrakItSection } from "@/components/trak-it-section"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Brain, Monitor, Cloud, Link2, Shield, Wrench, CheckCircle, Calendar, ArrowRight } from "lucide-react"
@@ -78,8 +79,11 @@ export default function TrakItPage() {
           </div>
         </section>
 
+        {/* TRAK-IT Orchestration (WMS) Section */}
+        <TrakItSection className="bg-muted/50" />
+
         {/* Features Grid */}
-        <section className="py-16 bg-muted/50">
+        <section className="py-16">
           <div className="container mx-auto px-4">
             <div className="max-w-6xl mx-auto">
               <h2 className="text-3xl font-bold text-foreground text-center mb-4">Highlights and Features</h2>
