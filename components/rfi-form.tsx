@@ -42,6 +42,7 @@ function Field({
   placeholder,
   required,
   className,
+  maxLength,
 }: {
   label: string
   name: string
@@ -49,13 +50,14 @@ function Field({
   placeholder?: string
   required?: boolean
   className?: string
+  maxLength?: number
 }) {
   return (
     <div className={className}>
       <label htmlFor={name} className="block text-sm font-medium text-foreground mb-1.5">
         {label} {required && <span className="text-destructive">*</span>}
       </label>
-      <Input id={name} name={name} type={type} placeholder={placeholder} required={required} />
+      <Input id={name} name={name} type={type} placeholder={placeholder} required={required} maxLength={maxLength} />
     </div>
   )
 }
@@ -256,9 +258,9 @@ export function RfiForm() {
         description="Please give us as much information as you can."
       >
         <div className="space-y-5">
-          <div className="grid md:grid-cols-2 gap-4">
-            <Field label="Pallet Locations — Existing" name="palletLocationsExisting" />
-            <Field label="Pallet Locations — Desired" name="palletLocationsDesired" />
+          <div className="space-y-4">
+            <Field label="Pallet Locations — Existing" name="palletLocationsExisting" maxLength={9} />
+            <Field label="Pallet Locations — Desired" name="palletLocationsDesired" maxLength={9} />
           </div>
           <div className="grid md:grid-cols-2 gap-5">
             <RadioGroup
