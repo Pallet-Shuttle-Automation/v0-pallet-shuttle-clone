@@ -1,6 +1,6 @@
 import { Header } from "@/components/header"
 import { Hero } from "@/components/hero"
-
+import { TrakItSection } from "@/components/trak-it-section"
 import { Solutions } from "@/components/solutions"
 import { Services } from "@/components/services"
 import { FAQ } from "@/components/faq"
@@ -12,6 +12,7 @@ export default function Home() {
     <main className="min-h-screen">
       <Header />
       <Hero />
+      <TrakItSection />
       <Solutions />
       <Services />
       <FAQ />
