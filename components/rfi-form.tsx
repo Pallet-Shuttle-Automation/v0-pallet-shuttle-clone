@@ -1,23 +1,11 @@
 "use client"
 
-import { FormEvent, useRef, useState } from "react"
+import { FormEvent, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Download, Loader2, CheckCircle, FileSpreadsheet, UploadCloud, FileText, X } from "lucide-react"
-
-type UploadedFile = {
-  pathname: string
-  name: string
-  size: number
-}
-
-function formatBytes(bytes: number) {
-  if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
-}
+import { Download, Loader2, CheckCircle, FileSpreadsheet } from "lucide-react"
 
 /* ---------- small presentational helpers ---------- */
 
@@ -148,38 +136,6 @@ export function RfiForm() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSubmitted, setIsSubmitted] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [uploads, setUploads] = useState<UploadedFile[]>([])
-  const [isUploading, setIsUploading] = useState(false)
-  const fileInputRef = useRef<HTMLInputElement>(null)
-
-  const handleFiles = async (fileList: FileList | null) => {
-    if (!fileList || fileList.length === 0) return
-    setError(null)
-    setIsUploading(true)
-    try {
-      for (const file of Array.from(fileList)) {
-        const fd = new FormData()
-        fd.append("file", file)
-        const res = await fetch("/api/rfi/upload", { method: "POST", body: fd })
-        if (!res.ok) {
-          const body = await res.json().catch(() => ({}))
-          throw new Error(body.error || `Failed to upload "${file.name}"`)
-        }
-        const uploaded: UploadedFile = await res.json()
-        setUploads((prev) => [...prev, uploaded])
-      }
-    } catch (err) {
-      console.error("[v0] RFI file upload error:", err)
-      setError(err instanceof Error ? err.message : "There was an error uploading your file.")
-    } finally {
-      setIsUploading(false)
-      if (fileInputRef.current) fileInputRef.current.value = ""
-    }
-  }
-
-  const removeUpload = (pathname: string) => {
-    setUploads((prev) => prev.filter((f) => f.pathname !== pathname))
-  }
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -187,12 +143,11 @@ export function RfiForm() {
     setError(null)
 
     const formData = new FormData(e.currentTarget)
-    const data: Record<string, any> = {}
+    const data: Record<string, string> = {}
     formData.forEach((value, key) => {
       data[key] = value.toString()
     })
     data.submittedAt = new Date().toISOString()
-    data.attachments = uploads
 
     try {
       const response = await fetch("/api/rfi", {
@@ -220,7 +175,6 @@ export function RfiForm() {
       a.remove()
       window.URL.revokeObjectURL(url)
 
-      setUploads([])
       setIsSubmitted(true)
     } catch (err) {
       console.error("[v0] RFI submission error:", err)
@@ -474,80 +428,6 @@ export function RfiForm() {
             <TextField label="Movement Data Notes" name="movementNotes" rows={3} />
           </div>
         </div>
-      </SectionCard>
-
-      {/* Attachments */}
-      <SectionCard
-        title="Project Files & Drawings"
-        description="Upload drawings, PDFs, AutoCAD files, photos, spreadsheets, or any other project details."
-      >
-        <div
-          onDragOver={(e) => e.preventDefault()}
-          onDrop={(e) => {
-            e.preventDefault()
-            handleFiles(e.dataTransfer.files)
-          }}
-          className="border-2 border-dashed border-border rounded-xl p-6 sm:p-8 text-center bg-muted/30 transition-colors hover:border-primary/50"
-        >
-          <UploadCloud className="w-8 h-8 text-primary mx-auto mb-3" />
-          <p className="text-sm text-foreground font-medium mb-1">
-            Drag &amp; drop files here, or click to browse
-          </p>
-          <p className="text-xs text-muted-foreground mb-4">
-            PDF, DWG, DXF, images, Word, Excel and more — up to 25 MB each.
-          </p>
-          <input
-            ref={fileInputRef}
-            type="file"
-            multiple
-            className="hidden"
-            onChange={(e) => handleFiles(e.target.files)}
-            accept=".pdf,.dwg,.dxf,.doc,.docx,.xls,.xlsx,.csv,.png,.jpg,.jpeg,.gif,.zip,.rar,.txt"
-          />
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => fileInputRef.current?.click()}
-            disabled={isUploading}
-          >
-            {isUploading ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Uploading...
-              </>
-            ) : (
-              <>
-                <UploadCloud className="mr-2 h-4 w-4" />
-                Choose Files
-              </>
-            )}
-          </Button>
-        </div>
-
-        {uploads.length > 0 && (
-          <ul className="mt-4 space-y-2">
-            {uploads.map((file) => (
-              <li
-                key={file.pathname}
-                className="flex items-center justify-between gap-3 rounded-lg border border-border bg-background px-3 py-2"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <FileText className="w-4 h-4 text-primary flex-shrink-0" />
-                  <span className="text-sm text-foreground truncate">{file.name}</span>
-                  <span className="text-xs text-muted-foreground flex-shrink-0">{formatBytes(file.size)}</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => removeUpload(file.pathname)}
-                  className="text-muted-foreground hover:text-destructive transition-colors flex-shrink-0"
-                  aria-label={`Remove ${file.name}`}
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
       </SectionCard>
 
       {/* Submit */}
