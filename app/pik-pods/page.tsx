@@ -171,7 +171,7 @@ export default function PikPodsPage() {
                   Intelligent Sorting, In Motion
                 </h2>
                 <p className="text-muted-foreground max-w-2xl mx-auto text-base sm:text-lg">
-                  Intelligent Order Picking using AirRob Pik-Pods
+                  High Speed Order Picking using AirRob Pik-Pods
                 </p>
               </div>
               <div className="relative w-full overflow-hidden rounded-xl border border-border bg-muted shadow-lg aspect-video">
