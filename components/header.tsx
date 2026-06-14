@@ -138,7 +138,7 @@ export function Header() {
             </Link>
 
             {/* Desktop Navigation */}
-            <div className="hidden lg:flex items-center gap-4 xl:gap-6 notranslate mr-4 lg:mr-8" translate="no">
+            <div className="hidden xl:flex items-center gap-4 2xl:gap-6 notranslate ml-6 mr-4 xl:mr-8" translate="no">
               {navItems.map((item) => (
                 item.isMegaMenu ? (
                   /* News Mega Menu */
@@ -245,7 +245,7 @@ export function Header() {
 
             {/* Mobile Menu Button */}
             <button
-              className="lg:hidden p-2"
+              className="xl:hidden p-2"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               aria-label="Toggle menu"
             >
@@ -255,7 +255,7 @@ export function Header() {
 
           {/* Mobile Navigation */}
           {isMenuOpen && (
-            <div className="lg:hidden pt-4 pb-2 border-t mt-4">
+            <div className="xl:hidden pt-4 pb-2 border-t mt-4">
               <div className="flex flex-col gap-3 notranslate" translate="no">
                 {navItems.map((item) => (
                   <Link

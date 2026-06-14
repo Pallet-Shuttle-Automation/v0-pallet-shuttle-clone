@@ -5,7 +5,6 @@ import { ArrowRight } from "lucide-react"
 import { useEffect, useRef } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { CalendlyPopup } from "@/components/calendly-popup"
 
 export function Hero() {
   const sectionRef = useRef<HTMLElement>(null)
@@ -32,7 +31,7 @@ export function Hero() {
   return (
     <section 
       ref={sectionRef}
-      className="relative text-white pt-10 pb-16 sm:pt-12 sm:pb-20 md:pt-20 md:pb-32 overflow-hidden min-h-[480px] sm:min-h-[550px] md:min-h-[650px]"
+      className="relative text-white pt-4 pb-16 sm:pt-6 sm:pb-20 md:pt-8 md:pb-32 overflow-hidden min-h-[480px] sm:min-h-[550px] md:min-h-[650px]"
     >
       {/* Background Image */}
       <div className="absolute inset-0">
@@ -64,7 +63,7 @@ export function Hero() {
           </p>
           
           {/* Product Image Showcase */}
-          <div className="my-3 sm:my-4 md:my-6 flex justify-center">
+          <div className="mt-1 mb-2 sm:mt-2 sm:mb-3 md:mt-2 md:mb-4 flex justify-center">
             <Link href="/shuttles" className="block flex-shrink-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -88,10 +87,12 @@ export function Hero() {
           </p>
           
           <div className="animate-on-scroll opacity-0 flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center px-4 sm:px-0" style={{ animationDelay: "0.4s" }}>
-            <CalendlyPopup 
-              text="Schedule a Discovery Call"
-              className="inline-flex items-center justify-center gap-2 text-sm sm:text-base md:text-lg px-4 sm:px-6 md:px-8 h-12 sm:h-14 md:h-[60px] bg-accent hover:bg-accent/90 text-accent-foreground hover-lift rounded-md font-medium transition-colors cursor-pointer"
-            />
+            <Button size="lg" className="gap-2 text-sm sm:text-base md:text-lg px-4 sm:px-6 md:px-8 h-12 sm:h-14 md:h-[60px] bg-accent hover:bg-accent/90 text-accent-foreground hover-lift" asChild>
+              <Link href="/rfi">
+                Project Information Form
+                <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5" />
+              </Link>
+            </Button>
             <Button size="lg" className="gap-2 text-sm sm:text-base md:text-lg px-4 sm:px-6 md:px-8 h-12 sm:h-14 md:h-[60px] bg-accent hover:bg-accent/90 text-accent-foreground hover-lift" asChild>
               <a href="/warehouse-storage-calculator">
                 Warehouse Storage Calculator

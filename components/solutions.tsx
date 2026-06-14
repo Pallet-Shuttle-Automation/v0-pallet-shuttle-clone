@@ -146,25 +146,25 @@ export function Solutions() {
               <div className="grid grid-cols-2 gap-2 sm:gap-4 flex-1">
                 <div className="flex flex-col items-center">
                   <div className="w-full aspect-square max-w-[140px] sm:max-w-[180px] md:max-w-[210px] rounded-lg overflow-hidden mb-1 sm:mb-2 shadow-lg">
-                    <Image src="/images/no-chains.jpg" alt="No Chains" width={210} height={210} className="w-full h-full object-cover" />
+                    <Image src="/images/no-chains.png" alt="No Chains" width={210} height={210} className="w-full h-full object-cover" />
                   </div>
                   <span className="text-primary-foreground text-xs sm:text-sm font-medium">No Chains</span>
                 </div>
                 <div className="flex flex-col items-center">
                   <div className="w-full aspect-square max-w-[140px] sm:max-w-[180px] md:max-w-[210px] rounded-lg overflow-hidden mb-1 sm:mb-2 shadow-lg">
-                    <Image src="/images/no-sprockets.jpg" alt="No Sprockets" width={210} height={210} className="w-full h-full object-cover" />
+                    <Image src="/images/no-sprockets.png" alt="No Sprockets" width={210} height={210} className="w-full h-full object-cover" />
                   </div>
                   <span className="text-primary-foreground text-xs sm:text-sm font-medium">No Sprockets</span>
                 </div>
                 <div className="flex flex-col items-center">
                   <div className="w-full aspect-square max-w-[140px] sm:max-w-[180px] md:max-w-[210px] rounded-lg overflow-hidden mb-1 sm:mb-2 shadow-lg">
-                    <Image src="/images/no-belts.jpg" alt="No Belts" width={210} height={210} className="w-full h-full object-cover" />
+                    <Image src="/images/no-belts.png" alt="No Belts" width={210} height={210} className="w-full h-full object-cover" />
                   </div>
                   <span className="text-primary-foreground text-xs sm:text-sm font-medium">No Belts</span>
                 </div>
                 <div className="flex flex-col items-center">
                   <div className="w-full aspect-square max-w-[140px] sm:max-w-[180px] md:max-w-[210px] rounded-lg overflow-hidden mb-1 sm:mb-2 shadow-lg">
-                    <Image src="/images/no-pulleys.jpg" alt="No Pulleys" width={210} height={210} className="w-full h-full object-cover" />
+                    <Image src="/images/no-pulleys.png" alt="No Pulleys" width={210} height={210} className="w-full h-full object-cover" />
                   </div>
                   <span className="text-primary-foreground text-xs sm:text-sm font-medium">No Pulleys</span>
                 </div>

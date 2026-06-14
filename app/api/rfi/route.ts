@@ -1,0 +1,266 @@
+import { NextRequest, NextResponse } from "next/server"
+import ExcelJS from "exceljs"
+
+export const runtime = "nodejs"
+
+// Optional webhook to forward submissions (set in project env vars)
+const RFI_WEBHOOK_URL = process.env.RFI_WEBHOOK_URL
+
+type RfiData = Record<string, any>
+
+const BRAND = "FF1E3A8A" // primary blue
+const LIGHT = "FFEFF4FF" // light blue tint
+const HEADER = "FFF59E0B" // accent amber
+
+export async function POST(request: NextRequest) {
+  try {
+    const data: RfiData = await request.json()
+
+    const workbook = new ExcelJS.Workbook()
+    workbook.creator = "Pallet Shuttle Automation, LLC"
+    workbook.created = new Date()
+
+    const ws = workbook.addWorksheet("RFI", {
+      properties: { defaultColWidth: 22 },
+      pageSetup: { fitToPage: true, fitToWidth: 1, orientation: "portrait" },
+    })
+
+    ws.columns = [
+      { width: 34 },
+      { width: 28 },
+      { width: 22 },
+      { width: 22 },
+      { width: 22 },
+      { width: 16 },
+    ]
+
+    // ---- Title ----
+    const titleRow = ws.addRow(["REQUEST FOR INFORMATION"])
+    ws.mergeCells(`A${titleRow.number}:F${titleRow.number}`)
+    titleRow.height = 28
+    titleRow.font = { name: "Arial", size: 16, bold: true, color: { argb: "FFFFFFFF" } }
+    titleRow.alignment = { vertical: "middle", horizontal: "center" }
+    titleRow.eachCell((c) => (c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: BRAND } }))
+
+    const subRow = ws.addRow(["Pallet Shuttle Automation, LLC  •  695 Shady Lane, Pulaski, TN 38478  •  (800) 346-5088"])
+    ws.mergeCells(`A${subRow.number}:F${subRow.number}`)
+    subRow.font = { name: "Arial", size: 9, italic: true, color: { argb: "FF555555" } }
+    subRow.alignment = { horizontal: "center" }
+    if (data.submittedAt) {
+      const tsRow = ws.addRow([`Submitted: ${new Date(data.submittedAt).toLocaleString("en-US")}`])
+      ws.mergeCells(`A${tsRow.number}:F${tsRow.number}`)
+      tsRow.font = { name: "Arial", size: 9, color: { argb: "FF888888" } }
+      tsRow.alignment = { horizontal: "center" }
+    }
+    ws.addRow([])
+
+    // ---- helpers ----
+    const sectionHeader = (text: string) => {
+      const r = ws.addRow([text])
+      ws.mergeCells(`A${r.number}:F${r.number}`)
+      r.height = 22
+      r.font = { name: "Arial", size: 12, bold: true, color: { argb: "FFFFFFFF" } }
+      r.alignment = { vertical: "middle", horizontal: "left", indent: 1 }
+      r.eachCell((c) => (c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: HEADER } }))
+    }
+
+    const field = (label: string, value: any) => {
+      const r = ws.addRow([label, value ?? ""])
+      ws.mergeCells(`B${r.number}:F${r.number}`)
+      r.getCell(1).font = { name: "Arial", size: 10, bold: true }
+      r.getCell(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: LIGHT } }
+      r.getCell(1).alignment = { vertical: "top", wrapText: true }
+      r.getCell(2).font = { name: "Arial", size: 10 }
+      r.getCell(2).alignment = { vertical: "top", wrapText: true }
+      for (let i = 1; i <= 6; i++) {
+        r.getCell(i).border = {
+          top: { style: "thin", color: { argb: "FFDDDDDD" } },
+          bottom: { style: "thin", color: { argb: "FFDDDDDD" } },
+          left: { style: "thin", color: { argb: "FFDDDDDD" } },
+          right: { style: "thin", color: { argb: "FFDDDDDD" } },
+        }
+      }
+    }
+
+    const tableHeader = (cells: string[]) => {
+      const r = ws.addRow(cells)
+      r.font = { name: "Arial", size: 10, bold: true, color: { argb: "FFFFFFFF" } }
+      r.alignment = { horizontal: "center", vertical: "middle", wrapText: true }
+      r.eachCell((c) => {
+        c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: BRAND } }
+        c.border = {
+          top: { style: "thin" },
+          bottom: { style: "thin" },
+          left: { style: "thin" },
+          right: { style: "thin" },
+        }
+      })
+    }
+
+    const tableRow = (cells: any[]) => {
+      const r = ws.addRow(cells.map((c) => c ?? ""))
+      r.font = { name: "Arial", size: 10 }
+      r.alignment = { horizontal: "center", vertical: "middle" }
+      r.getCell(1).alignment = { horizontal: "left", vertical: "middle" }
+      r.getCell(1).font = { name: "Arial", size: 10, bold: true }
+      r.eachCell({ includeEmpty: true }, (c) => {
+        c.border = {
+          top: { style: "thin", color: { argb: "FFDDDDDD" } },
+          bottom: { style: "thin", color: { argb: "FFDDDDDD" } },
+          left: { style: "thin", color: { argb: "FFDDDDDD" } },
+          right: { style: "thin", color: { argb: "FFDDDDDD" } },
+        }
+      })
+    }
+
+    const spacer = () => ws.addRow([])
+
+    // ---- Contact Information ----
+    sectionHeader("CONTACT INFORMATION")
+    field("Respondent Type", data.respondentType)
+    field("Main Contact Name", data.contactName)
+    field("Title", data.title)
+    field("Company Name", data.companyName)
+    field("Business Phone #", data.businessPhone)
+    field("Cell No.", data.cellPhone)
+    field("Street Address", data.streetAddress)
+    field("City", data.city)
+    field("State / Country", data.stateCountry)
+    field("ZIP Code", data.zipCode)
+    field("E-Mail", data.email)
+    field("Project Goals", data.projectGoals)
+    spacer()
+
+    // ---- Storage / Building Information ----
+    sectionHeader("STORAGE & BUILDING INFORMATION")
+    field("Pallet Locations — Existing", data.palletLocationsExisting)
+    field("Pallet Locations — Desired", data.palletLocationsDesired)
+    field("Existing Warehouse", data.existingWarehouse)
+    field("System To Be Installed In", data.installLocation)
+    field("Environment", data.environment)
+    field("Temperature Range", data.temperatureRange)
+    field("Storage Space Available for Installation?", data.spaceAvailable)
+    field("How Much Space", data.spaceAmount)
+    field("Minimum Clear Height (ft)", data.minClearHeight)
+    field("Maximum Clear Height (ft)", data.maxClearHeight)
+    field("Hard Copy Drawing Available?", data.hardCopyDrawing)
+    field("AutoCAD Copy Available?", data.autoCadCopy)
+    field("Installation Equipment Access (trucks/cranes/staging)", data.installAccess)
+    field("Needs or Other Issues", data.otherIssues)
+    field("Union Installation Labor Required?", data.unionLabor)
+    spacer()
+
+    // ---- Product Information ----
+    sectionHeader("PRODUCT INFORMATION — DURING PEAK OPERATION")
+    field("Special Rotation Rules (FIFO/LIFO)", data.rotationRules)
+    field("Seasonal Peak Inventory — From", data.peakFrom)
+    field("Seasonal Peak Inventory — To", data.peakTo)
+    field("Avg # of Pallets / SKU", data.avgPalletsPerSku)
+    field("High Movers", data.highMovers)
+    field("Low Movers", data.lowMovers)
+    field("Number of SKUs Stored", data.numSkus)
+    field("Minimum Pallets Produced / SKU", data.minPalletsPerSku)
+    field("Estimated % High Movers (of total SKUs)", data.percentHighMovers)
+    field("Unit Load Type / Description", data.unitLoadType)
+    field("Unit Load Wrapping", data.unitLoadWrapping)
+    field("Pallet Type", data.palletType)
+    field("% Manually Picked / Mixed Pallets", data.percentManualPicked)
+    field("% Manually Palletized", data.percentManualPalletized)
+    field("% Automatic Palletized", data.percentAutoPalletized)
+    spacer()
+
+    // ---- Unit Load Dimensions ----
+    sectionHeader("UNIT LOAD DIMENSIONS")
+    tableHeader(["", "Length", "Width", "Height", "Weight", "% / Type"])
+    const dims: Array<[string, string]> = [
+      ["Heaviest Pallet", "heaviest"],
+      ["Lightest Pallet", "lightest"],
+      ["Average Pallet", "average"],
+      ["Pallet 1", "pallet1"],
+      ["Pallet 2", "pallet2"],
+      ["Pallet 3", "pallet3"],
+      ["Pallet 4", "pallet4"],
+      ["Pallet 5", "pallet5"],
+    ]
+    for (const [label, key] of dims) {
+      tableRow([
+        label,
+        data[`${key}Length`],
+        data[`${key}Width`],
+        data[`${key}Height`],
+        data[`${key}Weight`],
+        data[`${key}Type`],
+      ])
+    }
+    spacer()
+
+    // ---- WMS / ERP ----
+    sectionHeader("WMS / ERP")
+    field("Software Type / Functionality", data.wmsSoftware)
+    field("Software Interface Requirements", data.softwareInterface)
+    spacer()
+
+    // ---- Description of Operation ----
+    sectionHeader("DESCRIPTION OF OPERATION & RATES")
+    field("Brief Description of Operation", data.operationDescription)
+    spacer()
+
+    // ---- Operational Information ----
+    sectionHeader("OPERATIONAL INFORMATION — PEAK THROUGHPUT & MOVE TIME BY AREA")
+    tableHeader(["Area", "Scheduling (hrs/day)", "Peak Pallets/hr", "Pallets per Day", "", ""])
+    tableRow([
+      "Production",
+      data.productionHrs,
+      data.productionPeak,
+      data.productionPerDay,
+      "",
+      "",
+    ])
+    tableRow(["Shipping", data.shippingHrs, data.shippingPeak, data.shippingPerDay, "", ""])
+    tableRow([
+      "Receiving (other than production)",
+      data.receivingHrs,
+      data.receivingPeak,
+      data.receivingPerDay,
+      "",
+      "",
+    ])
+    spacer()
+    field("Movement Data Notes", data.movementNotes)
+    spacer()
+
+    // ---- Attached Files ----
+    sectionHeader("ATTACHED PROJECT FILES")
+    field("Files", data.attachmentNames || "No files attached")
+
+    const buffer = await workbook.xlsx.writeBuffer()
+
+    // Optional: forward to webhook (fire-and-forget)
+    if (RFI_WEBHOOK_URL) {
+      try {
+        await fetch(RFI_WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...data, formType: "RFI" }),
+        })
+      } catch (err) {
+        console.error("[RFI] Webhook forward failed:", err)
+      }
+    }
+
+    const company = (data.companyName || "RFI").toString().replace(/[^a-z0-9]/gi, "-").slice(0, 40)
+    const dateStr = new Date().toISOString().slice(0, 10)
+    const fileName = `RFI-${company}-${dateStr}.xlsx`
+
+    return new NextResponse(buffer, {
+      status: 200,
+      headers: {
+        "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "Content-Disposition": `attachment; filename="${fileName}"`,
+      },
+    })
+  } catch (error) {
+    console.error("[RFI] Error generating Excel:", error)
+    return NextResponse.json({ error: "Failed to generate RFI Excel file." }, { status: 500 })
+  }
+}
