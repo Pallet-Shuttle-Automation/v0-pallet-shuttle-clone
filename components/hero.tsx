@@ -54,16 +54,12 @@ export function Hero() {
         <div className="max-w-4xl mx-auto text-center">
           <h1 className="animate-on-scroll opacity-0 text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-bold leading-tight mb-4 sm:mb-6 text-balance" style={{ animationDelay: "0.1s" }}>
             MAYBE IT&apos;S TIME FOR A{" "}
-            <span className="text-white">PALLET SHUTTLE</span>{" "}
+            <span className="text-white">DOCK TO STOCK</span>{" "}
             SOLUTION!
           </h1>
           
-          <p className="animate-on-scroll opacity-0 text-base sm:text-lg md:text-2xl mb-3 sm:mb-4 text-white/90" style={{ animationDelay: "0.2s" }}>
-            Increase your storage space and reduce redundant labor costs!
-          </p>
-          
           {/* Product Image Showcase */}
-          <div className="mt-1 mb-2 sm:mt-2 sm:mb-3 md:mt-2 md:mb-4 flex justify-center">
+          <div className="mt-0 mb-2 sm:mt-0 sm:mb-3 md:mt-0 md:mb-4 flex justify-center">
             <Link href="/shuttles" className="block flex-shrink-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
