@@ -55,9 +55,9 @@ export function Hero() {
         href="/trak-it"
         translate="no"
         aria-label="Powered by TRAK-iT Warehouse Control System"
-        className="notranslate group absolute top-4 right-4 sm:top-6 sm:right-6 z-30 flex items-center gap-3 sm:gap-4 rounded-full bg-black/40 backdrop-blur-md border border-white/20 pl-4 pr-3 py-2 sm:pl-6 sm:pr-4 sm:py-3 shadow-lg transition-colors hover:bg-black/60"
+        className="notranslate group absolute top-3 right-3 sm:top-5 sm:right-5 z-30 flex items-center gap-1.5 sm:gap-2.5 rounded-full bg-black/40 backdrop-blur-md border border-white/20 pl-2.5 pr-1.5 py-1 sm:pl-4 sm:pr-2.5 sm:py-2 shadow-lg transition-colors hover:bg-black/60"
       >
-        <span className="text-[11px] sm:text-sm font-semibold uppercase tracking-widest text-white/80 leading-none">
+        <span className="text-[8px] sm:text-[10px] md:text-xs font-semibold uppercase tracking-widest text-white/80 leading-none">
           Powered by
         </span>
         <Image
@@ -65,12 +65,12 @@ export function Hero() {
           alt="TRAK-iT Warehouse Control System"
           width={260}
           height={173}
-          className="h-16 sm:h-20 w-auto rounded transition-transform group-hover:scale-105"
+          className="h-8 sm:h-11 md:h-12 w-auto rounded transition-transform group-hover:scale-105"
         />
       </Link>
 
       <div className="container mx-auto px-4 relative z-10">
-        <div className="max-w-4xl mx-auto text-center">
+        <div className="max-w-4xl mx-auto text-center pt-8 sm:pt-14 md:pt-16">
           <h1 className="animate-on-scroll opacity-0 text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-bold leading-tight mt-4 sm:mt-6 mb-0 text-balance" style={{ animationDelay: "0.1s" }}>
             MAYBE IT&apos;S TIME FOR A{" "}
             <span className="text-white">DOCK TO STOCK</span>{" "}

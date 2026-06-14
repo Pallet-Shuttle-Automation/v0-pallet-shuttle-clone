@@ -1,7 +1,8 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { FloatingCTA } from '@/components/floating-cta'
+import { JsonLd, organizationSchema, websiteSchema } from '@/components/json-ld'
 import './globals.css'
 
 const _geist = Geist({ subsets: ["latin"] });
@@ -59,6 +60,22 @@ export const metadata: Metadata = {
     shortcut: '/favicon.webp',
     apple: '/favicon.webp',
   },
+  category: 'Warehouse Automation',
+  formatDetection: {
+    telephone: true,
+    address: true,
+    email: true,
+  },
+}
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#0a0a0a' },
+  ],
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 5,
 }
 
 export default function RootLayout({
@@ -69,6 +86,8 @@ export default function RootLayout({
   return (
     <html lang="en" className="bg-background">
       <body className="font-sans antialiased">
+        <JsonLd id="schema-organization" data={organizationSchema} />
+        <JsonLd id="schema-website" data={websiteSchema} />
         {children}
         <FloatingCTA />
         {process.env.NODE_ENV === 'production' && <Analytics />}
