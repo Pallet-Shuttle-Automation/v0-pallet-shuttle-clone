@@ -52,7 +52,7 @@ export function Hero() {
 
       <div className="container mx-auto px-4 relative z-10">
         <div className="max-w-4xl mx-auto text-center">
-          <h1 className="animate-on-scroll opacity-0 text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-bold leading-tight mb-4 sm:mb-6 text-balance" style={{ animationDelay: "0.1s" }}>
+          <h1 className="animate-on-scroll opacity-0 text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-bold leading-tight mt-4 sm:mt-6 mb-0 text-balance" style={{ animationDelay: "0.1s" }}>
             MAYBE IT&apos;S TIME FOR A{" "}
             <span className="text-white">DOCK TO STOCK</span>{" "}
             SOLUTION!
