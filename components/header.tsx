@@ -18,9 +18,9 @@ import {
 const navItems = [
   { label: "About", href: "/about-us" },
   { label: "4D Shuttles", href: "/shuttles" },
+  { label: "TRAK-IT", href: "/trak-it" },
   { label: "PiK-Pods", href: "/pik-pods" },
   { label: "FORK-iT", href: "/fork-it" },
-  { label: "TRAK-IT", href: "/trak-it" },
   { label: "Applications", href: "/applications" },
   { label: "News", href: "/news", isMegaMenu: true },
   { label: "Financing", href: "/financing" },
