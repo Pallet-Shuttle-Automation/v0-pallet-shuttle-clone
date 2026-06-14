@@ -1,6 +1,5 @@
 import { Header } from "@/components/header"
 import { Hero } from "@/components/hero"
-
 import { Solutions } from "@/components/solutions"
 import { Services } from "@/components/services"
 import { FAQ } from "@/components/faq"

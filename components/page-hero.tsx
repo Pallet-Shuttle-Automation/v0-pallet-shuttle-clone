@@ -21,6 +21,7 @@ interface PageHeroProps {
   backgroundImage?: string
   backgroundContain?: boolean
   backgroundScale?: number
+  showTrakItBadge?: boolean
   quadrantImages?: {
     topLeft: string
     topRight: string
@@ -43,6 +44,7 @@ export function PageHero({
   backgroundImage = "/images/hero-warehouse.jpg",
   backgroundContain = false,
   backgroundScale = 1,
+  showTrakItBadge = false,
   quadrantImages
 }: PageHeroProps) {
   const sectionRef = useRef<HTMLElement>(null)
@@ -108,6 +110,27 @@ export function PageHero({
         <div className="absolute top-10 left-5 w-48 h-48 bg-accent/15 rounded-full blur-3xl animate-float" />
         <div className="absolute bottom-20 right-10 w-56 h-56 bg-primary/20 rounded-full blur-3xl animate-float" style={{ animationDelay: "1.5s" }} />
       </div>
+
+      {/* Persistent "Powered by TRAK-iT" lockup */}
+      {showTrakItBadge && (
+        <Link
+          href="/trak-it"
+          translate="no"
+          aria-label="Powered by TRAK-iT Warehouse Control System"
+          className="notranslate group absolute top-4 right-4 sm:top-6 sm:right-6 z-30 flex items-center gap-3 sm:gap-4 rounded-full bg-black/40 backdrop-blur-md border border-white/20 pl-4 pr-3 py-2 sm:pl-6 sm:pr-4 sm:py-3 shadow-lg transition-colors hover:bg-black/60"
+        >
+          <span className="text-[11px] sm:text-sm font-semibold uppercase tracking-widest text-white/80 leading-none">
+            Powered by
+          </span>
+          <Image
+            src="/images/trak-it-logo.png"
+            alt="TRAK-iT Warehouse Control System"
+            width={260}
+            height={173}
+            className="h-16 sm:h-20 w-auto rounded transition-transform group-hover:scale-105"
+          />
+        </Link>
+      )}
 
       <div className="container mx-auto px-3 sm:px-4 relative z-10">
         <div className="max-w-4xl mx-auto text-center">

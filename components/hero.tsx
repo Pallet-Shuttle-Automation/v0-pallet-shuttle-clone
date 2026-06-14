@@ -50,20 +50,35 @@ export function Hero() {
       {/* Animated accent elements - REMOVED: animations caused GIF flickering */}
       {/* Keeping elements hidden as they were disabled */}
 
+      {/* Persistent "Powered by TRAK-iT" lockup */}
+      <Link
+        href="/trak-it"
+        translate="no"
+        aria-label="Powered by TRAK-iT Warehouse Control System"
+        className="notranslate group absolute top-4 right-4 sm:top-6 sm:right-6 z-30 flex items-center gap-3 sm:gap-4 rounded-full bg-black/40 backdrop-blur-md border border-white/20 pl-4 pr-3 py-2 sm:pl-6 sm:pr-4 sm:py-3 shadow-lg transition-colors hover:bg-black/60"
+      >
+        <span className="text-[11px] sm:text-sm font-semibold uppercase tracking-widest text-white/80 leading-none">
+          Powered by
+        </span>
+        <Image
+          src="/images/trak-it-logo.png"
+          alt="TRAK-iT Warehouse Control System"
+          width={260}
+          height={173}
+          className="h-16 sm:h-20 w-auto rounded transition-transform group-hover:scale-105"
+        />
+      </Link>
+
       <div className="container mx-auto px-4 relative z-10">
         <div className="max-w-4xl mx-auto text-center">
-          <h1 className="animate-on-scroll opacity-0 text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-bold leading-tight mb-4 sm:mb-6 text-balance" style={{ animationDelay: "0.1s" }}>
+          <h1 className="animate-on-scroll opacity-0 text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-bold leading-tight mt-4 sm:mt-6 mb-0 text-balance" style={{ animationDelay: "0.1s" }}>
             MAYBE IT&apos;S TIME FOR A{" "}
-            <span className="text-white">PALLET SHUTTLE</span>{" "}
+            <span className="text-white">DOCK TO STOCK</span>{" "}
             SOLUTION!
           </h1>
           
-          <p className="animate-on-scroll opacity-0 text-base sm:text-lg md:text-2xl mb-3 sm:mb-4 text-white/90" style={{ animationDelay: "0.2s" }}>
-            Increase your storage space and reduce redundant labor costs!
-          </p>
-          
           {/* Product Image Showcase */}
-          <div className="mt-1 mb-2 sm:mt-2 sm:mb-3 md:mt-2 md:mb-4 flex justify-center">
+          <div className="mt-0 mb-2 sm:mt-0 sm:mb-3 md:mt-0 md:mb-4 flex justify-center">
             <Link href="/shuttles" className="block flex-shrink-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -83,7 +98,7 @@ export function Hero() {
           </div>
           
           <p className="animate-on-scroll opacity-0 text-sm sm:text-base md:text-xl mb-6 sm:mb-8 max-w-3xl mx-auto text-white/70 leading-relaxed px-2" style={{ animationDelay: "0.3s" }}>
-            The 4D Fully and Semi Automated Pallet Shuttle System increases storage capacity, reduces reliance on forklifts and helps enhance inventory accuracy.
+            The 4D Pallet Shuttle System with FORK-iT AGVs and PiK-PODS provides a fully autonomous Dock to Stock Goods to Person solution.
           </p>
           
           <div className="animate-on-scroll opacity-0 flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center px-4 sm:px-0" style={{ animationDelay: "0.4s" }}>

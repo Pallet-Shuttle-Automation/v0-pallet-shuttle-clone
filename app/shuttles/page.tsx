@@ -44,11 +44,12 @@ export default function ShuttlesPage() {
         <PageHero
           title="4D Fully and Semi Automated Storage and Transport Solutions"
           subtitle="Start out with a 4D Semi Automated Solution and Convert to Full Automation."
-          badge="Shuttle Systems"
+          badge="4D Shuttles"
           secondaryCtaText="Project Information Form"
           secondaryCtaHref="/rfi"
           ctaText="Request a Quote"
           backgroundImage="/images/shuttle-rack-bg.jpg"
+          showTrakItBadge
         />
 
         {/* 2D System Section */}

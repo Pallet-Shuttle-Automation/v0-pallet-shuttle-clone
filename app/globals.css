@@ -235,6 +235,95 @@
   }
 }
 
+/* AI data-flow pipeline animations */
+@keyframes flow-right {
+  0% {
+    left: -12%;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes flow-down {
+  0% {
+    top: -12%;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes node-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 1px var(--ai-ring), 0 0 18px -4px var(--ai-ring);
+  }
+  50% {
+    box-shadow: 0 0 0 1px var(--ai-ring), 0 0 34px 2px var(--ai-ring);
+  }
+}
+
+@keyframes grid-drift {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 40px 40px;
+  }
+}
+
+.ai-grid {
+  background-image:
+    linear-gradient(to right, oklch(1 0 0 / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, oklch(1 0 0 / 0.06) 1px, transparent 1px);
+  background-size: 40px 40px;
+  animation: grid-drift 6s linear infinite;
+}
+
+.ai-node {
+  --ai-ring: oklch(0.68 0.2 45 / 0.55);
+  animation: node-glow 3s ease-in-out infinite;
+}
+
+.ai-node-brand {
+  --ai-ring: oklch(0.62 0.22 250 / 0.7);
+  animation: node-glow 2.4s ease-in-out infinite;
+}
+
+.ai-pulse-h {
+  animation: flow-right 2.6s linear infinite;
+}
+
+.ai-pulse-v {
+  animation: flow-down 2.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-grid,
+  .ai-node,
+  .ai-node-brand,
+  .ai-pulse-h,
+  .ai-pulse-v {
+    animation: none;
+  }
+}
+
 .animate-rotate-y {
   animation: rotate-y 8s linear infinite;
   transform-style: preserve-3d;
