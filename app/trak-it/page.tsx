@@ -21,6 +21,13 @@ const trakItArticles = [
     slug: "take-this-job-and-fork-it-embracing-innovation",
     date: "Jan 15, 2024",
     image: "/images/news/fork-it-agv.png"
+  },
+  {
+    title: "10 Clear Signs It's Time to Automate Your Warehouse",
+    excerpt: "Warehouse operations are at the heart of supply chain efficiency. Here are the key indicators that AI-driven automation is your next step...",
+    slug: "10-clear-signs-its-time-to-automate-your-warehouse",
+    date: "Mar 5, 2024",
+    image: "/images/news/10-signs-automate-thumb.png"
   }
 ]
 
