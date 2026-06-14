@@ -98,7 +98,7 @@ export function Hero() {
           </div>
           
           <p className="animate-on-scroll opacity-0 text-sm sm:text-base md:text-xl mb-6 sm:mb-8 max-w-3xl mx-auto text-white/70 leading-relaxed px-2" style={{ animationDelay: "0.3s" }}>
-            The 4D Fully and Semi Automated Pallet Shuttle System increases storage capacity, reduces reliance on forklifts and helps enhance inventory accuracy.
+            The 4D Fully and Semi Automated Pallet Shuttle System combined with FORK-iT Autonomous Forklifts and Goods to Person Picking creates a true Dock to Stock solution.
           </p>
           
           <div className="animate-on-scroll opacity-0 flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center px-4 sm:px-0" style={{ animationDelay: "0.4s" }}>
