@@ -175,20 +175,14 @@ export default function PikPodsPage() {
                   flexibility to scale on demand.
                 </p>
               </div>
-              <div className="rounded-xl overflow-hidden border border-border bg-muted shadow-lg">
-                <video
-                  className="w-full h-auto"
-                  controls
-                  muted
-                  loop
-                  playsInline
-                  autoPlay
-                  preload="metadata"
-                  poster="/images/pik-pods/fleet.jpg"
-                >
-                  <source src="/videos/sorting-overview.mp4" type="video/mp4" />
-                  Your browser does not support the video tag.
-                </video>
+              <div className="relative w-full overflow-hidden rounded-xl border border-border bg-muted shadow-lg aspect-video">
+                <iframe
+                  src="https://player.vimeo.com/video/1201230519?title=0&byline=0&portrait=0"
+                  className="absolute inset-0 h-full w-full"
+                  title="PiK-Pods intelligent sorting in motion"
+                  allow="autoplay; fullscreen; picture-in-picture"
+                  allowFullScreen
+                />
               </div>
             </div>
           </div>
