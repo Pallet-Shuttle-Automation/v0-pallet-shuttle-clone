@@ -49,6 +49,7 @@ export default function ShuttlesPage() {
           secondaryCtaHref="/rfi"
           ctaText="Request a Quote"
           backgroundImage="/images/shuttle-rack-bg.jpg"
+          showTrakItBadge
         />
 
         {/* 2D System Section */}
