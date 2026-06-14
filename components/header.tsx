@@ -232,14 +232,6 @@ export function Header() {
                 )
               ))}
               
-              {/* RFI Link */}
-              <Link 
-                href="/rfi" 
-                className="text-xs xl:text-sm font-bold uppercase tracking-wide text-foreground hover:text-primary transition-colors whitespace-nowrap"
-              >
-                RFI
-              </Link>
-
               {/* Contact Link */}
               <Link 
                 href="/contact" 
@@ -281,13 +273,6 @@ export function Header() {
                   onClick={() => setIsMenuOpen(false)}
                 >
                   News
-                </Link>
-                <Link
-                  href="/rfi"
-                  className="text-sm font-bold uppercase tracking-wide text-foreground hover:text-primary transition-colors py-1"
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  RFI
                 </Link>
                 <Link
                   href="/contact"
