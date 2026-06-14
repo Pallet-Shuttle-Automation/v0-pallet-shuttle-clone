@@ -12,8 +12,8 @@ export default function Home() {
     <main className="min-h-screen">
       <Header />
       <Hero />
-      <TrakItSection />
       <Solutions />
+      <TrakItSection />
       <Services />
       <FAQ />
       <News />
