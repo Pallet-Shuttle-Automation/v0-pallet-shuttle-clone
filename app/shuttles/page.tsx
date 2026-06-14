@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { CheckCircle, ArrowRight, Cog, Gauge, Calendar } from "lucide-react"
 import Link from "next/link"
 import { CalendlyPopup } from "@/components/calendly-popup"
+import { JsonLd, productSchema, breadcrumbSchema } from "@/components/json-ld"
 
 const shuttleArticles = [
   {
@@ -34,11 +35,29 @@ const shuttleArticles = [
 export const metadata = {
   title: "4D Fully and Semi Automated Systems | Pallet Shuttle Automation",
   description: "Start out with a 4D Semi Automated Solution and Convert to Full Automation. High-density storage and transport solutions for warehouses.",
+  alternates: { canonical: "/shuttles" },
 }
 
 export default function ShuttlesPage() {
   return (
     <>
+      <JsonLd
+        id="schema-product-shuttles"
+        data={productSchema({
+          name: "4D Fully and Semi Automated Pallet Shuttle System",
+          description:
+            "High-density 4D Pallet Shuttle storage and transport system. Start with a semi-automated solution and convert to full automation, with shuttles that travel four directions to store and retrieve pallets without forklift operators.",
+          path: "/shuttles",
+          image: "/images/4d-pallet-shuttle-new.png",
+        })}
+      />
+      <JsonLd
+        id="schema-breadcrumb-shuttles"
+        data={breadcrumbSchema([
+          { name: "Home", path: "/" },
+          { name: "4D Shuttles", path: "/shuttles" },
+        ])}
+      />
       <Header />
       <main>
         <PageHero
