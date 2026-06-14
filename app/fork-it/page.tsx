@@ -213,11 +213,6 @@ export default function ForkItPage() {
                 <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-4 text-balance">
                   The Intelligence That Connects Every Robot
                 </h2>
-                <p className="text-muted-foreground max-w-2xl text-base sm:text-lg leading-relaxed">
-                  TRAK-iT is the AI-driven warehouse control system at the center of it all. It pulls orders straight
-                  from your ERP or WMS, decides what moves where, and orchestrates FORK-iT, Pallet Shuttle, and PiK-Pods
-                  as one coordinated fleet — so your entire operation runs as a single, intelligent system.
-                </p>
               </div>
 
               <TrakItFlow />
