@@ -220,7 +220,7 @@ export default function ForkItPage() {
               <div className="mt-8 sm:mt-10 flex items-center justify-center gap-3 rounded-full border border-accent/30 bg-accent/10 px-6 py-4 text-center">
                 <Sparkles className="h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
                 <p className="text-base sm:text-lg font-semibold text-foreground text-balance">
-                  One intelligent system, from <span className="text-accent">Dock to Stock</span>.
+                  A beautiful concert orchestrated by <span className="text-accent">TRAK-iT</span>.
                 </p>
               </div>
             </div>
