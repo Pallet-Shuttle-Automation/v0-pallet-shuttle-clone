@@ -16,8 +16,8 @@ export default function RfiPage() {
       <Header />
       <main>
         <PageHero
-          title="Request for Information"
-          subtitle="Tell us about your storage project so our design team can prepare the right solution."
+          title="Project Information"
+          subtitle="Tell us about your Dock to Stock project details."
           badge="RFI"
           ctaText="Book a Discovery Call"
           ctaHref="https://calendly.com/steve-palletshuttle/30min"
