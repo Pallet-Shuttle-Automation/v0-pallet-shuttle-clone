@@ -117,7 +117,7 @@ export function Solutions() {
       {/* TRAK-iT Orchestration */}
       <TrakItSection />
 
-      <div className="container mx-auto px-3 sm:px-4">
+      <div className="container mx-auto px-3 sm:px-4 pt-12 sm:pt-16 md:pt-20">
         {/* Built to Last Section */}
         <div className="text-center mb-8 sm:mb-10 md:mb-12">
           <span className="animate-on-scroll opacity-0 inline-block text-accent font-semibold text-xs sm:text-sm tracking-wide uppercase mb-2 sm:mb-3">
