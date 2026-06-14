@@ -71,6 +71,25 @@ export function ForkItSlider() {
   return (
     <section className="relative w-full overflow-hidden bg-section-dark text-white" aria-label="FORK-iT featured solutions">
       <div className="relative h-[460px] sm:h-[560px] md:h-[640px]">
+        {/* Persistent "Powered by TRAK-iT" lockup */}
+        <Link
+          href="/trak-it"
+          translate="no"
+          aria-label="Powered by TRAK-iT Warehouse Control System"
+          className="notranslate group absolute top-4 right-4 sm:top-6 sm:right-6 z-30 flex items-center gap-2 sm:gap-3 rounded-full bg-black/40 backdrop-blur-md border border-white/15 pl-3 pr-2 py-1.5 sm:pl-4 sm:pr-2.5 sm:py-2 transition-colors hover:bg-black/60"
+        >
+          <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-widest text-white/70 leading-none">
+            Powered by
+          </span>
+          <Image
+            src="/images/trak-it-logo.png"
+            alt="TRAK-iT Warehouse Control System"
+            width={120}
+            height={80}
+            className="h-7 sm:h-8 w-auto rounded transition-transform group-hover:scale-105"
+          />
+        </Link>
+
         {slides.map((slide, index) => (
           <div
             key={slide.title}
