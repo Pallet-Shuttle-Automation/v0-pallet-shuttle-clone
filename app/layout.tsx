@@ -30,10 +30,10 @@ export const metadata: Metadata = {
     description: 'Increase your storage space and reduce redundant labor costs with 4D Fully and Semi Automated Pallet Shuttle Systems.',
     images: [
       {
-        url: '/images/og-image.jpg',
+        url: '/images/4d-pallet-shuttle-new.png',
         width: 1200,
-        height: 630,
-        alt: 'Pallet Shuttle Automation - High Density Storage Solutions',
+        height: 675,
+        alt: '4D Pallet Shuttle - Automated High Density Storage System',
       },
     ],
   },
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Pallet Shuttle Official Site | ASRS & Automated Racking Solutions',
     description: 'Increase your storage space and reduce redundant labor costs with 4D Fully and Semi Automated Pallet Shuttle Systems.',
-    images: ['/images/og-image.jpg'],
+    images: ['/images/4d-pallet-shuttle-new.png'],
   },
   robots: {
     index: true,
