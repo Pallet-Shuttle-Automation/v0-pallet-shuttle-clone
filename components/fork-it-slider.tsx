@@ -76,17 +76,17 @@ export function ForkItSlider() {
           href="/trak-it"
           translate="no"
           aria-label="Powered by TRAK-iT Warehouse Control System"
-          className="notranslate group absolute top-4 right-4 sm:top-6 sm:right-6 z-30 flex items-center gap-2 sm:gap-3 rounded-full bg-black/40 backdrop-blur-md border border-white/15 pl-3 pr-2 py-1.5 sm:pl-4 sm:pr-2.5 sm:py-2 transition-colors hover:bg-black/60"
+          className="notranslate group absolute top-4 right-4 sm:top-6 sm:right-6 z-30 flex items-center gap-3 sm:gap-4 rounded-full bg-black/40 backdrop-blur-md border border-white/20 pl-4 pr-3 py-2 sm:pl-6 sm:pr-4 sm:py-3 shadow-lg transition-colors hover:bg-black/60"
         >
-          <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-widest text-white/70 leading-none">
+          <span className="text-[11px] sm:text-sm font-semibold uppercase tracking-widest text-white/80 leading-none">
             Powered by
           </span>
           <Image
             src="/images/trak-it-logo.png"
             alt="TRAK-iT Warehouse Control System"
-            width={120}
-            height={80}
-            className="h-7 sm:h-8 w-auto rounded transition-transform group-hover:scale-105"
+            width={180}
+            height={120}
+            className="h-11 sm:h-14 w-auto rounded transition-transform group-hover:scale-105"
           />
         </Link>
 
