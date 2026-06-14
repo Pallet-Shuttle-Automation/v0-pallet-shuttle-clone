@@ -126,16 +126,35 @@ export function Header() {
       <nav className="bg-card border-b border-border">
         <div className="container mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
-            <Link href="/" className="flex items-center">
-              <Image 
-                src="/images/logo.png" 
-                alt="Pallet Shuttle Automation, LLC Official logo"
-                width={240}
-                height={72}
-                className="h-14 w-auto"
-                priority
-              />
-            </Link>
+            <div className="flex items-center gap-3 lg:gap-4">
+              <Link href="/" className="flex items-center">
+                <Image 
+                  src="/images/logo.png" 
+                  alt="Pallet Shuttle Automation, LLC Official logo"
+                  width={240}
+                  height={72}
+                  className="h-14 w-auto"
+                  priority
+                />
+              </Link>
+              <Link
+                href="/trak-it"
+                className="hidden md:flex items-center gap-2 pl-3 lg:pl-4 border-l border-border group notranslate"
+                translate="no"
+                aria-label="Powered by TRAK-iT Warehouse Control System"
+              >
+                <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground leading-none">
+                  Powered by
+                </span>
+                <Image
+                  src="/images/trak-it-logo.png"
+                  alt="TRAK-iT Warehouse Control System"
+                  width={120}
+                  height={80}
+                  className="h-9 w-auto rounded transition-transform group-hover:scale-105"
+                />
+              </Link>
+            </div>
 
             {/* Desktop Navigation */}
             <div className="hidden xl:flex items-center gap-4 2xl:gap-6 notranslate ml-6 mr-4 xl:mr-8" translate="no">

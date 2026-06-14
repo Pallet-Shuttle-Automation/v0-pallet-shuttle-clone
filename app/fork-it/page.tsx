@@ -1,6 +1,8 @@
+import Image from "next/image"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { ForkItSlider } from "@/components/fork-it-slider"
+import { TrakItFlow } from "@/components/trak-it-flow"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import {
@@ -186,6 +188,38 @@ export default function ForkItPage() {
                   <div className="text-sm sm:text-base text-white/70">{stat.label}</div>
                 </div>
               ))}
+            </div>
+          </div>
+        </section>
+
+        {/* TRAK-iT Orchestration */}
+        <section id="trak-it" className="py-12 sm:py-16 md:py-24 bg-muted/50">
+          <div className="container mx-auto px-4">
+            <div className="max-w-6xl mx-auto">
+              <div className="flex flex-col items-center text-center mb-10 sm:mb-14">
+                <div className="mb-6 rounded-xl overflow-hidden border border-border shadow-sm">
+                  <Image
+                    src="/images/trak-it-logo.png"
+                    alt="TRAK-iT Warehouse Control System logo"
+                    width={220}
+                    height={147}
+                    className="h-24 w-auto"
+                  />
+                </div>
+                <span className="inline-block text-accent font-semibold text-sm tracking-wide uppercase mb-3">
+                  Powered by TRAK-iT
+                </span>
+                <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-4 text-balance">
+                  The Intelligence That Connects Every Robot
+                </h2>
+                <p className="text-muted-foreground max-w-2xl text-base sm:text-lg leading-relaxed">
+                  TRAK-iT is the AI-driven warehouse control system at the center of it all. It pulls orders straight
+                  from your ERP or WMS, decides what moves where, and orchestrates FORK-iT, Pallet Shuttle, and PiK-Pods
+                  as one coordinated fleet — so your entire operation runs as a single, intelligent system.
+                </p>
+              </div>
+
+              <TrakItFlow />
             </div>
           </div>
         </section>
