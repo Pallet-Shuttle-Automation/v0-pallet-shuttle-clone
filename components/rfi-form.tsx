@@ -1,11 +1,17 @@
 "use client"
 
-import { FormEvent, useState } from "react"
+import { FormEvent, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Download, Loader2, CheckCircle, FileSpreadsheet } from "lucide-react"
+import { Loader2, CheckCircle, ShieldCheck, UploadCloud, FileText, X } from "lucide-react"
+
+function formatBytes(bytes: number) {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+}
 
 /* ---------- small presentational helpers ---------- */
 
@@ -136,49 +142,45 @@ export function RfiForm() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSubmitted, setIsSubmitted] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [files, setFiles] = useState<File[]>([])
+  const fileInputRef = useRef<HTMLInputElement>(null)
+
+  const addFiles = (fileList: FileList | null) => {
+    if (!fileList || fileList.length === 0) return
+    setFiles((prev) => [...prev, ...Array.from(fileList)])
+    if (fileInputRef.current) fileInputRef.current.value = ""
+  }
+
+  const removeFile = (index: number) => {
+    setFiles((prev) => prev.filter((_, i) => i !== index))
+  }
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setIsSubmitting(true)
     setError(null)
 
-    const formData = new FormData(e.currentTarget)
-    const data: Record<string, string> = {}
-    formData.forEach((value, key) => {
-      data[key] = value.toString()
-    })
-    data.submittedAt = new Date().toISOString()
+    // Build a multipart payload so our PowerAutomate flow can pick up both
+    // the field data and any uploaded files (drawings, PDFs, etc.).
+    const payload = new FormData(e.currentTarget)
+    payload.set("submittedAt", new Date().toISOString())
+    files.forEach((file) => payload.append("attachments", file, file.name))
 
     try {
       const response = await fetch("/api/rfi", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: payload,
       })
 
       if (!response.ok) {
-        throw new Error("Failed to generate file")
+        throw new Error("Failed to submit")
       }
 
-      // Download the returned Excel file
-      const blob = await response.blob()
-      const disposition = response.headers.get("Content-Disposition") || ""
-      const match = disposition.match(/filename="(.+)"/)
-      const fileName = match ? match[1] : "RFI.xlsx"
-
-      const url = window.URL.createObjectURL(blob)
-      const a = document.createElement("a")
-      a.href = url
-      a.download = fileName
-      document.body.appendChild(a)
-      a.click()
-      a.remove()
-      window.URL.revokeObjectURL(url)
-
+      setFiles([])
       setIsSubmitted(true)
     } catch (err) {
       console.error("[v0] RFI submission error:", err)
-      setError("There was an error generating your RFI file. Please try again or contact us directly.")
+      setError("There was an error submitting your information. Please try again or contact us directly.")
     } finally {
       setIsSubmitting(false)
     }
@@ -190,13 +192,13 @@ export function RfiForm() {
         <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
           <CheckCircle className="w-8 h-8 text-green-600" />
         </div>
-        <h3 className="text-2xl font-bold text-foreground mb-2">RFI Submitted</h3>
+        <h3 className="text-2xl font-bold text-foreground mb-2">Information Submitted</h3>
         <p className="text-muted-foreground mb-6">
-          Your Request for Information has been generated as an Excel file and downloaded to your device. Our team
-          will review your details and follow up shortly.
+          Thank you — your project information has been received. Our team will review your details and follow up
+          shortly.
         </p>
         <Button variant="outline" onClick={() => setIsSubmitted(false)}>
-          Submit Another RFI
+          Submit Another Response
         </Button>
       </div>
     )
