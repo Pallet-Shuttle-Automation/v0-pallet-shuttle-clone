@@ -159,6 +159,41 @@ export default function PikPodsPage() {
           </div>
         </section>
 
+        {/* Video */}
+        <section className="py-12 sm:py-16 md:py-24">
+          <div className="container mx-auto px-4">
+            <div className="max-w-5xl mx-auto">
+              <div className="text-center mb-8 sm:mb-10">
+                <span className="inline-block text-accent font-semibold text-sm tracking-wide uppercase mb-3">
+                  See It In Action
+                </span>
+                <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-4">
+                  Intelligent Sorting, In Motion
+                </h2>
+                <p className="text-muted-foreground max-w-2xl mx-auto text-base sm:text-lg">
+                  Watch a fleet of PiK-Pods robots route items in real time — sorting with speed, precision, and the
+                  flexibility to scale on demand.
+                </p>
+              </div>
+              <div className="rounded-xl overflow-hidden border border-border bg-muted shadow-lg">
+                <video
+                  className="w-full h-auto"
+                  controls
+                  muted
+                  loop
+                  playsInline
+                  autoPlay
+                  preload="metadata"
+                  poster="/images/pik-pods/fleet.jpg"
+                >
+                  <source src="/videos/sorting-overview.mp4" type="video/mp4" />
+                  Your browser does not support the video tag.
+                </video>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* Solutions */}
         <section id="solutions" className="py-12 sm:py-16 md:py-24">
           <div className="container mx-auto px-4">
