@@ -40,7 +40,7 @@ function NodeCard({ node }: { node: FlowNode }) {
         {node.tag}
       </span>
       <div
-        className={`relative flex w-full flex-col items-center gap-3 rounded-2xl border px-4 py-6 backdrop-blur-sm ${
+        className={`relative flex w-full flex-col items-center gap-2.5 rounded-2xl border px-3 py-4 backdrop-blur-sm ${
           node.brand ? "ai-node-brand border-primary/40 bg-primary/15" : "ai-node border-white/10 bg-white/5"
         }`}
       >
@@ -51,16 +51,16 @@ function NodeCard({ node }: { node: FlowNode }) {
         )}
         <div
           className={`flex items-center justify-center rounded-xl ${
-            node.brand ? "h-16 w-16 bg-accent/20" : "h-14 w-14 bg-accent/10"
+            node.brand ? "h-14 w-14 bg-accent/20" : "h-11 w-11 bg-accent/10"
           }`}
         >
-          <node.icon className={`${node.brand ? "h-8 w-8" : "h-7 w-7"} text-accent`} />
+          <node.icon className={`${node.brand ? "h-7 w-7" : "h-6 w-6"} text-accent`} />
         </div>
         <div>
-          <div className={`font-bold text-white ${node.brand ? "text-base sm:text-lg" : "text-sm sm:text-base"}`}>
+          <div className={`font-bold text-white ${node.brand ? "text-base sm:text-lg" : "text-sm"}`}>
             {node.label}
           </div>
-          <div className="mt-1 text-xs text-white/60">{node.sub}</div>
+          <div className="mt-0.5 text-xs text-white/60">{node.sub}</div>
         </div>
       </div>
     </div>
@@ -69,11 +69,15 @@ function NodeCard({ node }: { node: FlowNode }) {
 
 function VerticalConnector({ delay = 0 }: { delay?: number }) {
   return (
-    <div className="flex h-9 items-center justify-center" aria-hidden="true">
-      <div className="relative h-full w-px overflow-hidden bg-gradient-to-b from-accent/70 to-primary/70">
+    <div className="flex h-8 items-center justify-center" aria-hidden="true">
+      <div className="relative h-full w-0.5 overflow-hidden rounded-full bg-gradient-to-b from-accent/40 via-accent/70 to-primary/60">
         <span
-          className="ai-pulse-v absolute left-1/2 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-accent shadow-[0_0_12px_2px] shadow-accent"
+          className="ai-pulse-v absolute left-1/2 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-accent shadow-[0_0_12px_3px] shadow-accent"
           style={{ animationDelay: `${delay}s` }}
+        />
+        <span
+          className="ai-pulse-v absolute left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-white shadow-[0_0_10px_2px] shadow-accent"
+          style={{ animationDelay: `${delay + 1.1}s` }}
         />
       </div>
     </div>
@@ -82,7 +86,7 @@ function VerticalConnector({ delay = 0 }: { delay?: number }) {
 
 export function TrakItFlow() {
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-section-dark p-6 sm:p-10">
+    <div className="relative mx-auto max-w-4xl overflow-hidden rounded-2xl border border-white/10 bg-section-dark p-5 sm:p-8">
       {/* Animated grid backdrop */}
       <div className="ai-grid pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
       <div
@@ -115,11 +119,23 @@ export function TrakItFlow() {
         </div>
         <div className="relative mb-2 hidden h-6 sm:block" aria-hidden="true">
           {/* Horizontal bus connecting the three columns */}
-          <div className="absolute left-1/6 right-1/6 top-0 h-px bg-gradient-to-r from-primary/70 via-accent/70 to-primary/70" />
-          {/* Drop lines into each column */}
-          <div className="absolute left-1/6 top-0 h-6 w-px bg-accent/70" />
-          <div className="absolute left-1/2 top-0 h-6 w-px -translate-x-1/2 bg-accent/70" />
-          <div className="absolute right-1/6 top-0 h-6 w-px bg-accent/70" />
+          <div className="absolute left-1/6 right-1/6 top-0 h-0.5 overflow-hidden rounded-full bg-gradient-to-r from-primary/70 via-accent/70 to-primary/70">
+            <span className="ai-pulse-h absolute top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-accent shadow-[0_0_10px_2px] shadow-accent" />
+            <span
+              className="ai-pulse-h absolute top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_10px_2px] shadow-accent"
+              style={{ animationDelay: "1.3s" }}
+            />
+          </div>
+          {/* Drop lines into each column with traveling pulses */}
+          <div className="absolute left-1/6 top-0 h-6 w-0.5 overflow-hidden bg-accent/60">
+            <span className="ai-pulse-v absolute left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-accent shadow-[0_0_8px_2px] shadow-accent" style={{ animationDelay: "0.2s" }} />
+          </div>
+          <div className="absolute left-1/2 top-0 h-6 w-0.5 -translate-x-1/2 overflow-hidden bg-accent/60">
+            <span className="ai-pulse-v absolute left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-accent shadow-[0_0_8px_2px] shadow-accent" style={{ animationDelay: "0.5s" }} />
+          </div>
+          <div className="absolute right-1/6 top-0 h-6 w-0.5 overflow-hidden bg-accent/60">
+            <span className="ai-pulse-v absolute left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-accent shadow-[0_0_8px_2px] shadow-accent" style={{ animationDelay: "0.8s" }} />
+          </div>
         </div>
 
         {/* Execution nodes: side-by-side on desktop, stacked on mobile */}

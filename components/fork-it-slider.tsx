@@ -84,9 +84,9 @@ export function ForkItSlider() {
           <Image
             src="/images/trak-it-logo.png"
             alt="TRAK-iT Warehouse Control System"
-            width={180}
-            height={120}
-            className="h-11 sm:h-14 w-auto rounded transition-transform group-hover:scale-105"
+            width={260}
+            height={173}
+            className="h-16 sm:h-20 w-auto rounded transition-transform group-hover:scale-105"
           />
         </Link>
 
