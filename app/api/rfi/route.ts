@@ -225,38 +225,6 @@ export async function POST(request: NextRequest) {
     ])
     spacer()
     field("Movement Data Notes", data.movementNotes)
-    spacer()
-
-    // ---- Attachments ----
-    const attachments: Array<{ pathname: string; name: string; size?: number }> = Array.isArray(
-      data.attachments,
-    )
-      ? data.attachments
-      : []
-    sectionHeader("UPLOADED PROJECT FILES")
-    if (attachments.length === 0) {
-      field("Files", "No files uploaded")
-    } else {
-      const origin = request.nextUrl.origin
-      tableHeader(["File Name", "Secure Download Link", "", "", "", ""])
-      for (const att of attachments) {
-        const link = `${origin}/api/rfi/file?pathname=${encodeURIComponent(att.pathname)}`
-        const r = ws.addRow([att.name, link])
-        ws.mergeCells(`B${r.number}:F${r.number}`)
-        r.getCell(1).font = { name: "Arial", size: 10, bold: true }
-        r.getCell(2).font = { name: "Arial", size: 10, color: { argb: "FF1E3A8A" }, underline: true }
-        r.getCell(2).value = { text: link, hyperlink: link }
-        r.getCell(2).alignment = { vertical: "top", wrapText: true }
-        for (let i = 1; i <= 6; i++) {
-          r.getCell(i).border = {
-            top: { style: "thin", color: { argb: "FFDDDDDD" } },
-            bottom: { style: "thin", color: { argb: "FFDDDDDD" } },
-            left: { style: "thin", color: { argb: "FFDDDDDD" } },
-            right: { style: "thin", color: { argb: "FFDDDDDD" } },
-          }
-        }
-      }
-    }
 
     const buffer = await workbook.xlsx.writeBuffer()
 
