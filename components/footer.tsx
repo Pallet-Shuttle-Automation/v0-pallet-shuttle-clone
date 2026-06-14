@@ -57,6 +57,9 @@ export function Footer() {
               <Link href="/pik-pods" className="text-background/70 hover:text-accent text-sm transition-colors">
                 PiK-Pods
               </Link>
+              <Link href="/fork-it" className="text-background/70 hover:text-accent text-sm transition-colors">
+                FORK-iT
+              </Link>
               <Link href="/affiliates" className="text-background/70 hover:text-accent text-sm transition-colors">
                 Affiliates
               </Link>

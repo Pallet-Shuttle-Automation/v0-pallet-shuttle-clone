@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '',
     '/about-us',
     '/shuttles',
+    '/fork-it',
     '/applications',
     '/trak-it',
     '/pallet-solutions',
