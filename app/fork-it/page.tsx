@@ -23,6 +23,7 @@ import {
   PencilRuler,
   Handshake,
   Rocket,
+  Sparkles,
 } from "lucide-react"
 import Link from "next/link"
 
@@ -201,9 +202,9 @@ export default function ForkItPage() {
                   <Image
                     src="/images/trak-it-logo.png"
                     alt="TRAK-iT Warehouse Control System logo"
-                    width={220}
-                    height={147}
-                    className="h-24 w-auto"
+                    width={440}
+                    height={293}
+                    className="h-48 w-auto"
                   />
                 </div>
                 <span className="inline-block text-accent font-semibold text-sm tracking-wide uppercase mb-3">
@@ -220,6 +221,13 @@ export default function ForkItPage() {
               </div>
 
               <TrakItFlow />
+
+              <div className="mt-8 sm:mt-10 flex items-center justify-center gap-3 rounded-full border border-accent/30 bg-accent/10 px-6 py-4 text-center">
+                <Sparkles className="h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
+                <p className="text-base sm:text-lg font-semibold text-foreground text-balance">
+                  One intelligent system, from <span className="text-accent">Dock to Stock</span>.
+                </p>
+              </div>
             </div>
           </div>
         </section>
