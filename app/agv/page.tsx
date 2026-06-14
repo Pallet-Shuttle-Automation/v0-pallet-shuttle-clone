@@ -3,48 +3,125 @@ import { Footer } from "@/components/footer"
 import { PageHero } from "@/components/page-hero"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { CheckCircle, Navigation, Eye, Truck, Cpu, Settings, Zap, Calendar, ArrowRight } from "lucide-react"
+import {
+  CheckCircle,
+  Navigation,
+  Eye,
+  Truck,
+  Cpu,
+  Settings,
+  Zap,
+  Calendar,
+  ArrowRight,
+  PackageSearch,
+  Warehouse,
+  Workflow,
+  Boxes,
+  Search,
+  PencilRuler,
+  Handshake,
+  Rocket,
+} from "lucide-react"
 import Link from "next/link"
 
-const agvArticles = [
+const forkItArticles = [
   {
     title: "Take This Job and Fork-IT: Embracing Innovation in the Workplace",
     excerpt: "Pallet Shuttle's Fork-IT AMRs and Automated storage helps reduce hazardous forklift traffic...",
     slug: "take-this-job-and-fork-it-embracing-innovation",
     date: "Jan 15, 2024",
-    image: "/images/news/fork-it-agv.png"
+    image: "/images/news/fork-it-agv.png",
   },
   {
     title: "Reduce Redundant Forklift Costs with AMRs and AGVs",
     excerpt: "Warehouse automation is no longer a futuristic concept; it's a present-day necessity for businesses...",
     slug: "reduce-redundant-forklift-costs-with-amrs-and-agvs",
     date: "Jan 10, 2024",
-    image: "/images/news/equipment-lineup.png"
+    image: "/images/news/equipment-lineup.png",
   },
   {
     title: "Lowering Labor Costs with Vision Based AGVs",
     excerpt: "Efficiency and flexibility are crucial in today's fast-paced logistics and manufacturing sectors...",
     slug: "lowering-labor-costs-for-the-modern-warehouse-with-vision-based-agvs",
     date: "Dec 10, 2023",
-    image: "/images/news/reach-truck-moveit.png"
-  }
+    image: "/images/news/reach-truck-moveit.png",
+  },
+]
+
+const agvSolutions = [
+  {
+    icon: PackageSearch,
+    title: "Intelligent Rapid Sorting",
+    description:
+      "High-throughput automated sorting that routes goods to the right destination with speed and accuracy, removing bottlenecks from fast-moving operations.",
+  },
+  {
+    icon: Warehouse,
+    title: "Unmanned Warehouse",
+    description:
+      "Fully automated storage and retrieval that keeps product moving around the clock with minimal manual intervention and maximum density.",
+  },
+  {
+    icon: Workflow,
+    title: "Production Line Material Distribution",
+    description:
+      "Intelligent delivery of materials to production lines exactly when and where they are needed, keeping manufacturing flowing without idle time.",
+  },
+  {
+    icon: Boxes,
+    title: "Flexible Line Process Transfer",
+    description:
+      "Adaptive transfer between flexible process lines, letting your facility reconfigure workflows quickly as demand and product mix change.",
+  },
+]
+
+const cooperationSteps = [
+  {
+    number: "01",
+    icon: Search,
+    title: "Demand Research",
+    description:
+      "We survey and analyze your operational requirements, processes, and modes, then exchange preliminary program concepts.",
+  },
+  {
+    number: "02",
+    icon: PencilRuler,
+    title: "Schematic Design",
+    description:
+      "Detailed system design covering process, path, load calculation, site modification, cost, and project duration.",
+  },
+  {
+    number: "03",
+    icon: Handshake,
+    title: "Reach Agreement",
+    description:
+      "Commercial proposal, sign-off on the technical approach, and contract execution so everyone is aligned before build.",
+  },
+  {
+    number: "04",
+    icon: Rocket,
+    title: "Project Implementation",
+    description:
+      "Vehicle manufacturing, software development, site and network construction, intermodulation testing, training, and acceptance.",
+  },
 ]
 
 export const metadata = {
-  title: "AGVs & AMRs - Fork-IT Autonomous Solutions | Pallet Shuttle",
-  description: "Dock to Stock Autonomous Mobile Robot (AMR) and AGV Solutions. Vision-based navigation, smart lifts, and transfer bots for complete warehouse automation.",
+  title: "FORK-IT AGVs & AMRs - Autonomous Material Handling | Pallet Shuttle",
+  description:
+    "FORK-IT autonomous forklifts and AGVs for intelligent logistics. Backed by decades of lift-truck engineering, delivering dock-to-stock automation, vision navigation, and unmanned warehouse solutions.",
 }
 
-export default function AGVsPage() {
+export default function ForkItPage() {
   return (
     <>
       <Header />
       <main>
         <PageHero
-          title="Take This Job and Fork-IT"
-          subtitle="4D Pallet Shuttling Dock to Stock Solutions"
-          description="Dock to Stock Autonomous Mobile Robot (AMR) and AGV Solutions"
-          badge="Dock to Stock Solutions"
+          title="Take This Job and FORK-IT"
+          subtitle="Intelligent Logistics, Autonomous Material Handling"
+          description="FORK-IT autonomous forklifts and AGVs that move your operation from dock to stock"
+          badge="FORK-IT Autonomous Solutions"
           ctaText="Request a Demo"
           backgroundImage="/images/agv-lineup.png"
           backgroundContain={false}
@@ -57,15 +134,22 @@ export default function AGVsPage() {
             <div className="max-w-6xl mx-auto">
               <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center">
                 <div>
-                  <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-4 sm:mb-6">Redefining Material Handling</h2>
+                  <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-4 sm:mb-6">
+                    Built on Decades of Lift-Truck Engineering
+                  </h2>
                   <p className="text-muted-foreground text-base sm:text-lg mb-4 sm:mb-6">
-                    Redefining material handling with state-of-the-art Automated Guided Vehicles (AGVs) and cutting-edge Vision Navigation technology.
+                    FORK-IT is engineered by a heritage of industrial material handling spanning more than six decades.
+                    That depth of forklift and warehouse-equipment expertise is now applied to a full lineup of
+                    autonomous vehicles built for modern, high-volume facilities.
                   </p>
                   <p className="text-muted-foreground text-base sm:text-lg mb-4 sm:mb-6">
-                    By integrating Smart Lifts, Transfer Bots, and semi- or fully automated Pallet Shuttle ASRS systems, these solutions deliver end-to-end logistics capabilities that simplify Dock-to-Stock and Goods-to-Person workflows in factories and warehouses.
+                    With thousands of proven truck configurations behind it, FORK-IT brings intelligent logistics to the
+                    factory and warehouse floor &mdash; automating dock-to-stock and goods-to-person workflows from end
+                    to end.
                   </p>
                   <p className="text-muted-foreground text-base sm:text-lg">
-                    Equipped with Vision Navigation, AGVs provide precise mapping, seamless navigation, and efficient obstacle avoidance, ensuring safe operations in dynamic environments.
+                    Equipped with vision navigation, FORK-IT vehicles deliver precise mapping, seamless travel, and
+                    reliable obstacle avoidance for safe operation in dynamic, ever-changing environments.
                   </p>
                 </div>
                 <div className="flex flex-col items-center">
@@ -78,7 +162,8 @@ export default function AGVsPage() {
                   </div>
                   <h3 className="text-xl font-semibold text-foreground mb-2 text-center">Move IT 4K</h3>
                   <p className="text-muted-foreground text-center">
-                    Autonomous Pallet Transport Vehicle designed for efficient material handling in warehouses and manufacturing facilities.
+                    Autonomous pallet transport vehicle designed for efficient material handling in warehouses and
+                    manufacturing facilities.
                   </p>
                 </div>
               </div>
@@ -86,8 +171,39 @@ export default function AGVsPage() {
           </div>
         </section>
 
-        {/* Fork-IT Section */}
+        {/* AGV Solutions Section */}
         <section className="py-12 sm:py-16 bg-muted/50">
+          <div className="container mx-auto px-4">
+            <div className="max-w-6xl mx-auto">
+              <div className="text-center mb-8 sm:mb-12">
+                <span className="inline-block text-accent font-semibold text-sm tracking-wide uppercase mb-3">
+                  Intelligence Logistics
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-3 sm:mb-4">
+                  Solutions FORK-IT Can Offer
+                </h2>
+                <p className="text-muted-foreground max-w-3xl mx-auto text-sm sm:text-base px-2">
+                  FORK-IT autonomous fleets adapt to the way your facility actually runs, from rapid sorting to fully
+                  unmanned storage.
+                </p>
+              </div>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+                {agvSolutions.map((solution, index) => (
+                  <div key={index} className="bg-card rounded-xl p-5 sm:p-6 border border-border">
+                    <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mb-4 sm:mb-6">
+                      <solution.icon className="w-6 h-6 text-primary" />
+                    </div>
+                    <h3 className="text-base sm:text-lg font-semibold text-foreground mb-2">{solution.title}</h3>
+                    <p className="text-muted-foreground text-sm">{solution.description}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Fork-IT Section */}
+        <section className="py-12 sm:py-16">
           <div className="container mx-auto px-4">
             <div className="max-w-6xl mx-auto">
               <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center">
@@ -99,20 +215,25 @@ export default function AGVsPage() {
                       className="w-full max-w-xl object-contain"
                     />
                   </div>
-                  <h3 className="text-xl font-semibold text-foreground mb-2 text-center">Fork-IT</h3>
+                  <h3 className="text-xl font-semibold text-foreground mb-2 text-center">FORK-IT</h3>
                   <p className="text-muted-foreground text-center">
-                    Autonomous Counterbalance with advanced sensor array and integrated display for dock to stock processing.
+                    Autonomous counterbalance with advanced sensor array and integrated display for dock-to-stock
+                    processing.
                   </p>
                 </div>
                 <div>
-                  <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-4 sm:mb-6">Fork-IT Autonomous Counterbalance</h2>
+                  <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-4 sm:mb-6">
+                    FORK-IT Autonomous Counterbalance
+                  </h2>
                   <p className="text-muted-foreground text-base sm:text-lg mb-4 sm:mb-6">
-                    The Fork-IT is our autonomous counterbalance designed for seamless dock to stock processing with 4D Shuttle systems. Featuring an integrated display system and advanced vision sensors, it delivers precise pallet handling from receiving to storage.
+                    The FORK-IT is our autonomous counterbalance designed for seamless dock-to-stock processing with 4D
+                    Shuttle systems. Featuring an integrated display and advanced vision sensors, it delivers precise
+                    pallet handling from receiving to storage.
                   </p>
                   <ul className="space-y-2 sm:space-y-3 mb-4 sm:mb-6">
                     <li className="flex gap-3 text-muted-foreground">
                       <CheckCircle className="w-5 h-5 text-accent flex-shrink-0" />
-                      <span>Dock to stock automation for efficient material flow</span>
+                      <span>Dock-to-stock automation for efficient material flow</span>
                     </li>
                     <li className="flex gap-3 text-muted-foreground">
                       <CheckCircle className="w-5 h-5 text-accent flex-shrink-0" />
@@ -137,9 +258,12 @@ export default function AGVsPage() {
         <section className="py-12 sm:py-16 bg-muted/50">
           <div className="container mx-auto px-4">
             <div className="max-w-6xl mx-auto">
-              <h2 className="text-2xl sm:text-3xl font-bold text-foreground text-center mb-3 sm:mb-4">Advanced Navigation Technologies</h2>
+              <h2 className="text-2xl sm:text-3xl font-bold text-foreground text-center mb-3 sm:mb-4">
+                Advanced Navigation Technologies
+              </h2>
               <p className="text-muted-foreground text-center max-w-3xl mx-auto mb-8 sm:mb-12 text-sm sm:text-base px-2">
-                These systems utilize advanced technologies for enhanced flexibility and adaptability to meet specific operational requirements.
+                FORK-IT vehicles use advanced navigation technologies for enhanced flexibility and adaptability to meet
+                specific operational requirements.
               </p>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
                 <div className="bg-card rounded-xl p-4 sm:p-6 border border-border text-center">
@@ -187,7 +311,9 @@ export default function AGVsPage() {
         <section className="py-12 sm:py-16 md:py-24">
           <div className="container mx-auto px-4">
             <div className="max-w-6xl mx-auto">
-              <h2 className="text-2xl sm:text-3xl font-bold text-foreground text-center mb-8 sm:mb-12">Key Features and Benefits</h2>
+              <h2 className="text-2xl sm:text-3xl font-bold text-foreground text-center mb-8 sm:mb-12">
+                Key Features and Benefits
+              </h2>
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 md:gap-8">
                 <div className="bg-card rounded-xl p-5 sm:p-6 md:p-8 border border-border">
                   <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mb-6">
@@ -195,7 +321,8 @@ export default function AGVsPage() {
                   </div>
                   <h3 className="text-xl font-semibold text-foreground mb-4">Flexible Navigation Options</h3>
                   <p className="text-muted-foreground">
-                    Configurable with SLAM, LIDAR, QR Code, or NFL technologies, allowing AGVs to adapt to different operational needs and environments.
+                    Configurable with SLAM, LiDAR, QR Code, or NFL technologies, allowing FORK-IT vehicles to adapt to
+                    different operational needs and environments.
                   </p>
                 </div>
                 <div className="bg-card rounded-xl p-8 border border-border">
@@ -204,7 +331,8 @@ export default function AGVsPage() {
                   </div>
                   <h3 className="text-xl font-semibold text-foreground mb-4">Multi-Pallet Compatibility</h3>
                   <p className="text-muted-foreground">
-                    Works with both closed and open pallets, ensuring versatility for various pallet types in your facility.
+                    Works with both closed and open pallets, ensuring versatility for various pallet types in your
+                    facility.
                   </p>
                 </div>
                 <div className="bg-card rounded-xl p-8 border border-border">
@@ -213,7 +341,8 @@ export default function AGVsPage() {
                   </div>
                   <h3 className="text-xl font-semibold text-foreground mb-4">Advanced Performance</h3>
                   <p className="text-muted-foreground">
-                    Capable of navigating complex environments, including slopes and obstacles, while performing redundant transport tasks.
+                    Capable of navigating complex environments, including slopes and obstacles, while performing
+                    redundant transport tasks.
                   </p>
                 </div>
                 <div className="bg-card rounded-xl p-8 border border-border">
@@ -222,7 +351,8 @@ export default function AGVsPage() {
                   </div>
                   <h3 className="text-xl font-semibold text-foreground mb-4">Optimized Automation</h3>
                   <p className="text-muted-foreground">
-                    Reduces manual handling, improves productivity, and enhances workflow efficiency, ideal for labor-intensive processes.
+                    Reduces manual handling, improves productivity, and enhances workflow efficiency, ideal for
+                    labor-intensive processes.
                   </p>
                 </div>
                 <div className="bg-card rounded-xl p-8 border border-border">
@@ -231,7 +361,8 @@ export default function AGVsPage() {
                   </div>
                   <h3 className="text-xl font-semibold text-foreground mb-4">Integrated Systems</h3>
                   <p className="text-muted-foreground">
-                    Seamlessly integrates with leading MES and WMS solutions, providing real-time data for better decision-making.
+                    Seamlessly integrates with leading MES and WMS solutions, providing real-time data for better
+                    decision-making.
                   </p>
                 </div>
                 <div className="bg-card rounded-xl p-8 border border-border">
@@ -240,7 +371,8 @@ export default function AGVsPage() {
                   </div>
                   <h3 className="text-xl font-semibold text-foreground mb-4">Customizable Payload</h3>
                   <p className="text-muted-foreground">
-                    Tailored to meet specific weight and size requirements, offering flexibility for diverse operational demands.
+                    Tailored to meet specific weight and size requirements, offering flexibility for diverse operational
+                    demands.
                   </p>
                 </div>
               </div>
@@ -248,15 +380,46 @@ export default function AGVsPage() {
           </div>
         </section>
 
+        {/* Cooperation Process */}
+        <section className="py-12 sm:py-16 bg-muted/50">
+          <div className="container mx-auto px-4">
+            <div className="max-w-6xl mx-auto">
+              <div className="text-center mb-8 sm:mb-12">
+                <span className="inline-block text-accent font-semibold text-sm tracking-wide uppercase mb-3">
+                  How We Work
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-3 sm:mb-4">Cooperation Process</h2>
+                <p className="text-muted-foreground max-w-3xl mx-auto text-sm sm:text-base px-2">
+                  From first conversation to final acceptance, FORK-IT projects follow a clear, proven path.
+                </p>
+              </div>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+                {cooperationSteps.map((step, index) => (
+                  <div key={index} className="relative bg-card rounded-xl p-5 sm:p-6 border border-border">
+                    <span className="absolute top-4 right-5 text-4xl font-bold text-primary/10">{step.number}</span>
+                    <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mb-4 sm:mb-6">
+                      <step.icon className="w-6 h-6 text-primary" />
+                    </div>
+                    <h3 className="text-base sm:text-lg font-semibold text-foreground mb-2">{step.title}</h3>
+                    <p className="text-muted-foreground text-sm">{step.description}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* Integration Section */}
-        <section className="py-16 bg-muted/50">
+        <section className="py-16">
           <div className="container mx-auto px-4">
             <div className="max-w-6xl mx-auto">
               <div className="grid md:grid-cols-2 gap-12 items-center">
                 <div className="bg-card rounded-xl p-8 border border-border">
                   <h3 className="text-2xl font-bold text-foreground mb-4">System Integration</h3>
                   <p className="text-muted-foreground mb-6">
-                    This commitment to innovation extends beyond hardware. These solutions integrate seamlessly with systems like MES and WMS to optimize material flow, reduce downtime, and deliver real-time data for better decision-making across logistics operations.
+                    FORK-IT extends beyond hardware. The platform integrates seamlessly with systems like MES and WMS to
+                    optimize material flow, reduce downtime, and deliver real-time data for better decision-making across
+                    logistics operations.
                   </p>
                   <div className="flex gap-8 items-center">
                     <ul className="space-y-3 flex-1">
@@ -289,10 +452,12 @@ export default function AGVsPage() {
                 <div>
                   <h2 className="text-3xl font-bold text-foreground mb-6">Reliability, Sustainability, Excellence</h2>
                   <p className="text-muted-foreground text-lg mb-6">
-                    With a focus on reliability, sustainability, and operational excellence, these technologies empower businesses to achieve new levels of efficiency and productivity.
+                    With a focus on reliability, sustainability, and operational excellence, FORK-IT empowers businesses
+                    to reach new levels of efficiency and productivity.
                   </p>
                   <p className="text-muted-foreground text-lg mb-8">
-                    Free employees for higher-value functions while AGVs handle redundant transport tasks safely and efficiently.
+                    Free your team for higher-value work while FORK-IT handles redundant transport tasks safely and
+                    efficiently.
                   </p>
                   <Link href="/contact">
                     <Button size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground">
@@ -306,30 +471,28 @@ export default function AGVsPage() {
         </section>
 
         {/* Related Articles Section */}
-        <section className="py-16 md:py-24 bg-background">
+        <section className="py-16 md:py-24 bg-muted/50">
           <div className="container mx-auto px-4">
             <div className="max-w-6xl mx-auto">
               <div className="text-center mb-12">
                 <span className="inline-block text-accent font-semibold text-sm tracking-wide uppercase mb-3">
                   Learn More
                 </span>
-                <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
-                  Related Articles
-                </h2>
+                <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">Related Articles</h2>
                 <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
-                  Explore insights on AGVs, AMRs, and autonomous material handling solutions.
+                  Explore insights on FORK-IT AGVs, AMRs, and autonomous material handling solutions.
                 </p>
               </div>
 
               <div className="grid md:grid-cols-3 gap-8">
-                {agvArticles.map((article, index) => (
-                  <Card 
-                    key={index} 
+                {forkItArticles.map((article, index) => (
+                  <Card
+                    key={index}
                     className="group hover:shadow-lg transition-shadow bg-card border-border overflow-hidden"
                   >
                     <Link href={`/news/${article.slug}`} className="block h-40 bg-muted relative overflow-hidden">
-                      <img 
-                        src={article.image} 
+                      <img
+                        src={article.image || "/placeholder.svg"}
                         alt={article.title}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
@@ -347,11 +510,11 @@ export default function AGVsPage() {
                       <CardDescription className="text-muted-foreground line-clamp-2 mb-4">
                         {article.excerpt}
                       </CardDescription>
-                      <Link 
-                        href={`/news/${article.slug}`} 
+                      <Link
+                        href={`/news/${article.slug}`}
                         className="text-accent text-sm font-semibold inline-flex items-center gap-1 hover:gap-2 transition-all"
                       >
-                        Read More 
+                        Read More
                         <ArrowRight className="h-4 w-4" />
                       </Link>
                     </CardContent>
