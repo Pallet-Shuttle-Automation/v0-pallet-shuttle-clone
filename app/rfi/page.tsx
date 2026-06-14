@@ -21,7 +21,7 @@ export default function RfiPage() {
           badge="RFI"
           ctaText="Book a Discovery Call"
           ctaHref="https://calendly.com/steve-palletshuttle/30min"
-          backgroundImage="/images/rfi-engineering-bg.png"
+          backgroundImage="/images/rfi-engineering-team.png"
         />
 
         <section className="py-12 sm:py-16 md:py-20">
