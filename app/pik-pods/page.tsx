@@ -160,7 +160,7 @@ export default function PikPodsPage() {
         </section>
 
         {/* Video */}
-        <section className="py-12 sm:py-16 md:py-24">
+        <section className="pt-12 sm:pt-16 md:pt-24 pb-4 sm:pb-6 md:pb-8">
           <div className="container mx-auto px-4">
             <div className="max-w-5xl mx-auto">
               <div className="text-center mb-8 sm:mb-10">
