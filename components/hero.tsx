@@ -31,7 +31,7 @@ export function Hero() {
   return (
     <section 
       ref={sectionRef}
-      className="relative text-white pt-10 pb-16 sm:pt-12 sm:pb-20 md:pt-20 md:pb-32 overflow-hidden min-h-[480px] sm:min-h-[550px] md:min-h-[650px]"
+      className="relative text-white pt-4 pb-16 sm:pt-6 sm:pb-20 md:pt-8 md:pb-32 overflow-hidden min-h-[480px] sm:min-h-[550px] md:min-h-[650px]"
     >
       {/* Background Image */}
       <div className="absolute inset-0">
@@ -63,7 +63,7 @@ export function Hero() {
           </p>
           
           {/* Product Image Showcase */}
-          <div className="my-3 sm:my-4 md:my-6 flex justify-center">
+          <div className="mt-1 mb-2 sm:mt-2 sm:mb-3 md:mt-2 md:mb-4 flex justify-center">
             <Link href="/shuttles" className="block flex-shrink-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
