@@ -434,7 +434,7 @@ export function RfiForm() {
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-muted/40 border border-border rounded-xl p-6">
         <div className="flex items-center gap-3 text-sm text-muted-foreground">
           <FileSpreadsheet className="w-5 h-5 text-primary flex-shrink-0" />
-          <span>On submit, your responses are compiled into an editable Excel (.xlsx) file.</span>
+          <span>Your data is encrypted and kept confidential, and is for design use only.</span>
         </div>
         <Button
           type="submit"
