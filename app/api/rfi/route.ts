@@ -128,6 +128,7 @@ export async function POST(request: NextRequest) {
     field("State / Country", data.stateCountry)
     field("ZIP Code", data.zipCode)
     field("E-Mail", data.email)
+    field("Project Goals", data.projectGoals)
     spacer()
 
     // ---- Storage / Building Information ----

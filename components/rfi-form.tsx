@@ -258,8 +258,8 @@ export function RfiForm() {
         </div>
       )}
 
-      {/* Contact Information */}
-      <SectionCard title="Contact Information">
+      {/* Contact and Project Information */}
+      <SectionCard title="Contact and Project Information">
         <div className="mb-5">
           <span className="block text-sm font-medium text-foreground mb-2">I am a... (select all that apply)</span>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -283,15 +283,27 @@ export function RfiForm() {
           <Field label="Main Contact Name" name="contactName" required />
           <Field label="Title" name="title" />
           <Field label="Company Name" name="companyName" required />
-          <Field label="Business Phone #" name="businessPhone" type="tel" />
+          <Field label="Business Phone #" name="businessPhone" type="tel" required />
           <Field label="Cell No." name="cellPhone" type="tel" />
           <Field label="E-Mail" name="email" type="email" required />
           <Field label="Street Address" name="streetAddress" className="md:col-span-2" />
-          <Field label="City" name="city" />
+          <Field label="City" name="city" required />
           <div className="grid grid-cols-2 gap-4">
-            <Field label="State / Country" name="stateCountry" />
-            <Field label="ZIP Code" name="zipCode" />
+            <Field label="State / Country" name="stateCountry" required />
+            <Field label="ZIP Code" name="zipCode" required />
           </div>
+        </div>
+        <div className="mt-5">
+          <label htmlFor="projectGoals" className="block text-sm font-medium text-foreground mb-1.5">
+            Project Goals
+          </label>
+          <p className="text-sm text-muted-foreground mb-2">Briefly describe the goals for your project.</p>
+          <Textarea
+            id="projectGoals"
+            name="projectGoals"
+            rows={4}
+            placeholder="Tell us what you're trying to achieve..."
+          />
         </div>
       </SectionCard>
 
