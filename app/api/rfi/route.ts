@@ -117,6 +117,7 @@ export async function POST(request: NextRequest) {
 
     // ---- Contact Information ----
     sectionHeader("CONTACT INFORMATION")
+    field("Respondent Type", data.respondentType)
     field("Main Contact Name", data.contactName)
     field("Title", data.title)
     field("Company Name", data.companyName)
