@@ -78,6 +78,9 @@ export function Footer() {
               <Link href="/warehouse-storage-calculator" className="text-background/70 hover:text-accent text-sm transition-colors">
                 Storage Calculator
               </Link>
+              <Link href="/rfi" className="text-background/70 hover:text-accent text-sm transition-colors">
+                RFI
+              </Link>
               <Link href="/contact" className="text-background/70 hover:text-accent text-sm transition-colors">
                 Contact
               </Link>
