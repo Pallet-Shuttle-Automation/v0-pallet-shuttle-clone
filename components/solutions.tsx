@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Warehouse, Truck, Cpu, Factory, Package, Utensils, BarChart3, Zap, BatteryCharging, CheckCircle, Shield } from "lucide-react"
 import Image from "next/image"
 import { useEffect, useRef } from "react"
+import { TrakItSection } from "@/components/trak-it-section"
 
 const solutions = [
   {
@@ -111,7 +112,12 @@ export function Solutions() {
             </Card>
           ))}
         </div>
+      </div>
 
+      {/* TRAK-iT Orchestration */}
+      <TrakItSection />
+
+      <div className="container mx-auto px-3 sm:px-4">
         {/* Built to Last Section */}
         <div className="text-center mb-8 sm:mb-10 md:mb-12">
           <span className="animate-on-scroll opacity-0 inline-block text-accent font-semibold text-xs sm:text-sm tracking-wide uppercase mb-2 sm:mb-3">

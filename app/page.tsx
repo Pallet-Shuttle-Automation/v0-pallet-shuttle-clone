@@ -1,6 +1,5 @@
 import { Header } from "@/components/header"
 import { Hero } from "@/components/hero"
-import { TrakItSection } from "@/components/trak-it-section"
 import { Solutions } from "@/components/solutions"
 import { Services } from "@/components/services"
 import { FAQ } from "@/components/faq"
@@ -13,7 +12,6 @@ export default function Home() {
       <Header />
       <Hero />
       <Solutions />
-      <TrakItSection />
       <Services />
       <FAQ />
       <News />
