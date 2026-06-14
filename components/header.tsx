@@ -18,7 +18,6 @@ import {
 const navItems = [
   { label: "About", href: "/about-us" },
   { label: "Shuttles", href: "/shuttles" },
-  { label: "AGV", href: "/agv" },
   { label: "PiK-Pods", href: "/pik-pods" },
   { label: "TRAK-IT", href: "/trak-it" },
   { label: "Applications", href: "/applications" },
