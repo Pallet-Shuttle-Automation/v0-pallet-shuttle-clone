@@ -18,6 +18,8 @@ export default function RfiPage() {
         <PageHero
           title="Project Information"
           subtitle="Tell us about your Dock to Stock project details."
+          secondaryCtaText="Warehouse Storage Calculator"
+          secondaryCtaHref="/warehouse-storage-calculator"
           ctaText="Book a Discovery Call"
           ctaHref="https://calendly.com/steve-palletshuttle/30min"
           backgroundImage="/images/rfi-engineering-team.png"

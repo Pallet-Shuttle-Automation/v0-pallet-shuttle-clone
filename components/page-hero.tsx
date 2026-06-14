@@ -14,6 +14,8 @@ interface PageHeroProps {
   badge?: string
   ctaText?: string
   ctaHref?: string
+  secondaryCtaText?: string
+  secondaryCtaHref?: string
   heroImage?: string
   heroImageAlt?: string
   backgroundImage?: string
@@ -34,6 +36,8 @@ export function PageHero({
   badge,
   ctaText = "Schedule a Discovery Call",
   ctaHref = "/contact",
+  secondaryCtaText,
+  secondaryCtaHref,
   heroImage,
   heroImageAlt = "Hero image",
   backgroundImage = "/images/hero-warehouse.jpg",
@@ -143,9 +147,17 @@ export function PageHero({
             </p>
           )}
           
-          {ctaText && (
-            <div className="animate-on-scroll opacity-0" style={{ animationDelay: "0.4s" }}>
-              {ctaHref.includes('calendly.com') ? (
+          {(ctaText || secondaryCtaText) && (
+            <div className="animate-on-scroll opacity-0 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4" style={{ animationDelay: "0.4s" }}>
+              {secondaryCtaText && secondaryCtaHref && (
+                <Button size="lg" className="gap-2 bg-accent hover:bg-accent/90 text-accent-foreground hover-lift text-sm sm:text-base px-4 sm:px-6 w-full sm:w-auto" asChild>
+                  <Link href={secondaryCtaHref}>
+                    {secondaryCtaText}
+                    <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5" />
+                  </Link>
+                </Button>
+              )}
+              {ctaText && (ctaHref.includes('calendly.com') ? (
                 <CalendlyPopup 
                   text={ctaText}
                   className="inline-flex items-center justify-center gap-2 bg-accent hover:bg-accent/90 text-accent-foreground hover-lift text-sm sm:text-base px-4 sm:px-6 h-11 rounded-md font-medium transition-colors cursor-pointer"
@@ -164,7 +176,7 @@ export function PageHero({
                     <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5" />
                   </Link>
                 </Button>
-              )}
+              ))}
             </div>
           )}
         </div>
