@@ -165,7 +165,7 @@ export default function PikPodsPage() {
             <div className="max-w-5xl mx-auto">
               <div className="text-center mb-8 sm:mb-10">
                 <span className="inline-block text-accent font-semibold text-sm tracking-wide uppercase mb-3">
-                  See It In Action
+                  AirRob in Action
                 </span>
                 <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-4">
                   Intelligent Sorting, In Motion
