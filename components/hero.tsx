@@ -67,8 +67,8 @@ export function Hero() {
             <Link href="/shuttles" className="block flex-shrink-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="https://robo-camp.org/wp-content/uploads/2026/05/Pallet-Shuttle-Hero-Slider.gif"
-                alt="4D Pallet Shuttle - Automated warehouse shuttle system"
+                src="/images/ai-engineering-shuttle.png"
+                alt="AI-powered, engineered automated pallet shuttle system"
                 className="h-[180px] sm:h-[240px] md:h-[300px] lg:h-[360px] w-auto object-contain"
                 loading="eager"
                 decoding="async"
