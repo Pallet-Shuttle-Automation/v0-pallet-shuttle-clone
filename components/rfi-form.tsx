@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Loader2, CheckCircle, ShieldCheck, UploadCloud, FileText, X } from "lucide-react"
+import { Loader2, CheckCircle, FileSpreadsheet, UploadCloud, FileText, X } from "lucide-react"
 
 function formatBytes(bytes: number) {
   if (bytes < 1024) return `${bytes} B`
@@ -160,21 +160,41 @@ export function RfiForm() {
     setIsSubmitting(true)
     setError(null)
 
-    // Build a multipart payload so our PowerAutomate flow can pick up both
-    // the field data and any uploaded files (drawings, PDFs, etc.).
-    const payload = new FormData(e.currentTarget)
-    payload.set("submittedAt", new Date().toISOString())
-    files.forEach((file) => payload.append("attachments", file, file.name))
+    const formData = new FormData(e.currentTarget)
+    const data: Record<string, string> = {}
+    formData.forEach((value, key) => {
+      data[key] = value.toString()
+    })
+    data.submittedAt = new Date().toISOString()
+    // Include attached file names so they're listed in the generated Excel.
+    // The actual file transfer is handled by our PowerAutomate flow.
+    data.attachmentNames = files.map((f) => f.name).join(", ")
 
     try {
       const response = await fetch("/api/rfi", {
         method: "POST",
-        body: payload,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
       })
 
       if (!response.ok) {
-        throw new Error("Failed to submit")
+        throw new Error("Failed to generate file")
       }
+
+      // Download the returned Excel file (this is the file sent to our CRM).
+      const blob = await response.blob()
+      const disposition = response.headers.get("Content-Disposition") || ""
+      const match = disposition.match(/filename="(.+)"/)
+      const fileName = match ? match[1] : "RFI.xlsx"
+
+      const url = window.URL.createObjectURL(blob)
+      const a = document.createElement("a")
+      a.href = url
+      a.download = fileName
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      window.URL.revokeObjectURL(url)
 
       setFiles([])
       setIsSubmitted(true)
@@ -432,6 +452,62 @@ export function RfiForm() {
         </div>
       </SectionCard>
 
+      {/* Project Files & Drawings */}
+      <SectionCard
+        title="Project Files & Drawings"
+        description="Upload drawings, PDFs, AutoCAD files, photos, spreadsheets, or any other project details."
+      >
+        <div
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault()
+            addFiles(e.dataTransfer.files)
+          }}
+          className="border-2 border-dashed border-border rounded-xl p-6 sm:p-8 text-center bg-muted/30 transition-colors hover:border-primary/50"
+        >
+          <UploadCloud className="w-8 h-8 text-primary mx-auto mb-3" />
+          <p className="text-sm text-foreground font-medium mb-1">Drag &amp; drop files here, or click to browse</p>
+          <p className="text-xs text-muted-foreground mb-4">PDF, DWG, DXF, images, Word, Excel and more.</p>
+          <input
+            ref={fileInputRef}
+            type="file"
+            multiple
+            className="hidden"
+            onChange={(e) => addFiles(e.target.files)}
+            accept=".pdf,.dwg,.dxf,.doc,.docx,.xls,.xlsx,.csv,.png,.jpg,.jpeg,.gif,.zip,.rar,.txt"
+          />
+          <Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()}>
+            <UploadCloud className="mr-2 h-4 w-4" />
+            Choose Files
+          </Button>
+        </div>
+
+        {files.length > 0 && (
+          <ul className="mt-4 space-y-2">
+            {files.map((file, index) => (
+              <li
+                key={`${file.name}-${index}`}
+                className="flex items-center justify-between gap-3 rounded-lg border border-border bg-background px-3 py-2"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <FileText className="w-4 h-4 text-primary flex-shrink-0" />
+                  <span className="text-sm text-foreground truncate">{file.name}</span>
+                  <span className="text-xs text-muted-foreground flex-shrink-0">{formatBytes(file.size)}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => removeFile(index)}
+                  className="text-muted-foreground hover:text-destructive transition-colors flex-shrink-0"
+                  aria-label={`Remove ${file.name}`}
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </SectionCard>
+
       {/* Submit */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-muted/40 border border-border rounded-xl p-6">
         <div className="flex items-center gap-3 text-sm text-muted-foreground">
@@ -447,13 +523,10 @@ export function RfiForm() {
           {isSubmitting ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Generating Excel...
+              Submitting...
             </>
           ) : (
-            <>
-              <Download className="mr-2 h-4 w-4" />
-              Submit & Download Excel
-            </>
+            "Submit"
           )}
         </Button>
       </div>

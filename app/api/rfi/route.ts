@@ -225,6 +225,11 @@ export async function POST(request: NextRequest) {
     ])
     spacer()
     field("Movement Data Notes", data.movementNotes)
+    spacer()
+
+    // ---- Attached Files ----
+    sectionHeader("ATTACHED PROJECT FILES")
+    field("Files", data.attachmentNames || "No files attached")
 
     const buffer = await workbook.xlsx.writeBuffer()
 
