@@ -273,9 +273,21 @@
 .stagger-children > *:nth-child(5) { animation-delay: 0.5s; }
 .stagger-children > *:nth-child(6) { animation-delay: 0.6s; }
 
-/* Initial hidden state for animated elements */
+/* Animated elements are ALWAYS visible by default (opacity: 1, unlayered so it
+   beats the .opacity-0 utility). The fade-in is a progressive enhancement that
+   runs on load, and the IntersectionObserver still adds .animate-fade-in-up for
+   the on-scroll effect. This guarantees content is never stuck invisible if the
+   observer never fires (e.g. inside preview iframes) or animations are disabled. */
 .animate-on-scroll {
-  opacity: 0;
+  opacity: 1;
+  animation: fade-in-up 0.6s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-on-scroll {
+    opacity: 1;
+    animation: none;
+  }
 }
 
 /* Smooth hover transitions */
