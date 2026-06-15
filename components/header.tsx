@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/navigation-menu"
 
 const navItems = [
+  { label: "Home", href: "/" },
   { label: "About", href: "/about-us" },
   { label: "4D Shuttles", href: "/shuttles" },
   { label: "TRAK-IT", href: "/trak-it" },
