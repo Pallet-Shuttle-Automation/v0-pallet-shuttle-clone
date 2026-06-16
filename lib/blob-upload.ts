@@ -22,7 +22,6 @@ export async function uploadToBlobStorage(
     }
 
     const result = await put(uniqueFileName, fileData, {
-      access: 'public',
       contentType: mimeType,
     })
 
