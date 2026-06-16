@@ -46,24 +46,31 @@ export async function POST(request: NextRequest) {
 
     // Upload files to Blob Storage
     let attachmentUrls: Array<{ url: string; filename: string }> = []
-    for (const file of files) {
-      try {
-        const buffer = await file.arrayBuffer()
-        const result = await uploadToBlobStorage(
-          buffer,
-          file.name,
-          file.type || 'application/octet-stream'
-        )
-        attachmentUrls.push({
-          url: result.url,
-          filename: result.filename,
-        })
-        console.log('[RFI API] Uploaded file:', result.url)
-      } catch (err) {
-        console.error('[RFI API] Failed to upload file:', file.name, err)
-        // Don't throw - continue without this file
-        // This prevents a single file upload failure from breaking the entire submission
+    if (files.length > 0) {
+      console.log('[RFI API] Starting file uploads for', files.length, 'files')
+      for (const file of files) {
+        try {
+          const buffer = await file.arrayBuffer()
+          console.log('[RFI API] Uploading file:', file.name, 'Size:', buffer.byteLength)
+          
+          const result = await uploadToBlobStorage(
+            buffer,
+            file.name,
+            file.type || 'application/octet-stream'
+          )
+          
+          attachmentUrls.push({
+            url: result.url,
+            filename: result.filename,
+          })
+          console.log('[RFI API] File uploaded successfully:', result.url)
+        } catch (err) {
+          console.error('[RFI API] Failed to upload file:', file.name, 'Error:', err)
+          // Don't throw - continue without this file
+          // This prevents a single file upload failure from breaking the entire submission
+        }
       }
+      console.log('[RFI API] File upload complete. URLs collected:', attachmentUrls.length)
     }
 
     data.attachmentNames = files.map((f) => f.name).join(", ")
@@ -295,15 +302,17 @@ export async function POST(request: NextRequest) {
       const dateStr = new Date().toISOString().slice(0, 10)
       const fileName = `RFI-${company}-${dateStr}.xlsx`
 
+      console.log('[RFI API] Uploading Excel file to Blob:', fileName, 'Size:', buffer.byteLength)
+
       const uploadResult = await uploadToBlobStorage(
         buffer,
         fileName,
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
       )
       excelFileUrl = uploadResult.url
-      console.log("[RFI] Excel file uploaded to Blob:", excelFileUrl)
+      console.log("[RFI API] Excel file uploaded successfully to Blob:", excelFileUrl)
     } catch (err) {
-      console.error("[RFI] Failed to upload Excel to Blob:", err)
+      console.error("[RFI API] Failed to upload Excel to Blob:", err)
       // Continue anyway - we'll still download the file
     }
 
@@ -316,14 +325,15 @@ export async function POST(request: NextRequest) {
           excelFileUrl: excelFileUrl,
           attachmentUrls: data.attachmentUrls || [],
         }
+        console.log('[RFI API] Sending webhook with excelFileUrl:', excelFileUrl, 'attachmentUrls count:', data.attachmentUrls?.length || 0)
         await fetch(RFI_WEBHOOK_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(webhookData),
         })
-        console.log("[RFI] Webhook sent successfully")
+        console.log("[RFI API] Webhook sent successfully")
       } catch (err) {
-        console.error("[RFI] Webhook forward failed:", err)
+        console.error("[RFI API] Webhook forward failed:", err)
       }
     }
 

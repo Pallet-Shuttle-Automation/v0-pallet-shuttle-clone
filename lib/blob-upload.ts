@@ -7,7 +7,7 @@ export async function uploadToBlobStorage(
 ): Promise<{ url: string; filename: string }> {
   try {
     const timestamp = Date.now()
-    const uniqueFileName = `${timestamp}-${fileName}`
+    const uniqueFileName = `rfi-${timestamp}-${fileName}`.replace(/[^a-z0-9.-]/gi, '-').toLowerCase()
 
     // Convert different file types to the format put() expects
     let fileData: any = file
@@ -21,16 +21,20 @@ export async function uploadToBlobStorage(
       fileData = new Uint8Array(file)
     }
 
+    console.log('[Blob Upload] Uploading file:', uniqueFileName, 'Type:', mimeType)
+
     const result = await put(uniqueFileName, fileData, {
       contentType: mimeType,
     })
+
+    console.log('[Blob Upload] Successfully uploaded:', result.url)
 
     return {
       url: result.url,
       filename: fileName,
     }
   } catch (error) {
-    console.error('[Blob Upload] Error uploading file:', error)
-    throw new Error(`Failed to upload file: ${fileName}`)
+    console.error('[Blob Upload] Error uploading file:', fileName, 'Error:', error)
+    throw error
   }
 }
