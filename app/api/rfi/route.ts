@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import ExcelJS from "exceljs"
+import { uploadToBlobStorage } from "@/lib/blob-upload"
 
 export const runtime = "nodejs"
 
@@ -235,14 +236,40 @@ export async function POST(request: NextRequest) {
 
     const buffer = await workbook.xlsx.writeBuffer()
 
-    // Optional: forward to webhook (fire-and-forget)
+    // Upload Excel file to Vercel Blob
+    let excelFileUrl = ""
+    try {
+      const company = (data.companyName || "RFI").toString().replace(/[^a-z0-9]/gi, "-").slice(0, 40)
+      const dateStr = new Date().toISOString().slice(0, 10)
+      const fileName = `RFI-${company}-${dateStr}.xlsx`
+
+      const uploadResult = await uploadToBlobStorage(
+        buffer,
+        fileName,
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      )
+      excelFileUrl = uploadResult.url
+      console.log("[RFI] Excel file uploaded to Blob:", excelFileUrl)
+    } catch (err) {
+      console.error("[RFI] Failed to upload Excel to Blob:", err)
+      // Continue anyway - we'll still download the file
+    }
+
+    // Optional: forward to webhook with file URLs (fire-and-forget)
     if (RFI_WEBHOOK_URL) {
       try {
+        const webhookData = {
+          ...data,
+          formType: "RFI",
+          excelFileUrl: excelFileUrl,
+          attachmentUrls: data.attachmentUrls || [],
+        }
         await fetch(RFI_WEBHOOK_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ...data, formType: "RFI" }),
+          body: JSON.stringify(webhookData),
         })
+        console.log("[RFI] Webhook sent successfully")
       } catch (err) {
         console.error("[RFI] Webhook forward failed:", err)
       }

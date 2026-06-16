@@ -185,16 +185,50 @@ export function RfiForm() {
     setError(null)
 
     const formData = new FormData(e.currentTarget)
-    const data: Record<string, string> = {}
+    const data: Record<string, any> = {}
     formData.forEach((value, key) => {
       const str = value.toString()
-      // Combine multiple values that share a name (e.g. respondentType checkboxes)
+      // Combine multiple values that share a name (e.g. respondent Type checkboxes)
       data[key] = data[key] ? `${data[key]}, ${str}` : str
     })
     data.submittedAt = new Date().toISOString()
-    // Include attached file names so they're listed in the generated Excel.
-    // The actual file transfer is handled by our PowerAutomate flow.
-    data.attachmentNames = files.map((f) => f.name).join(", ")
+
+    // Upload attached files to Blob Storage
+    let attachmentUrls: Array<{ url: string; filename: string }> = []
+    if (files.length > 0) {
+      try {
+        for (const file of files) {
+          const fileBuffer = await file.arrayBuffer()
+          const formDataFile = new FormData()
+          formDataFile.append('file', new Blob([fileBuffer], { type: file.type }), file.name)
+
+          const uploadResponse = await fetch('/api/upload', {
+            method: 'POST',
+            body: formDataFile,
+          })
+
+          if (!uploadResponse.ok) {
+            throw new Error(`Failed to upload ${file.name}`)
+          }
+
+          const uploadedData = await uploadResponse.json()
+          attachmentUrls.push({
+            url: uploadedData.url,
+            filename: file.name,
+          })
+        }
+        data.attachmentNames = files.map((f) => f.name).join(", ")
+        data.attachmentUrls = attachmentUrls
+      } catch (err) {
+        console.error("[v0] File upload error:", err)
+        setError("Failed to upload project files. Please try again.")
+        setIsSubmitting(false)
+        return
+      }
+    } else {
+      data.attachmentNames = ""
+      data.attachmentUrls = []
+    }
 
     try {
       const response = await fetch("/api/rfi", {
