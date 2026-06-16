@@ -7,6 +7,12 @@ export const runtime = "nodejs"
 // Optional webhook to forward submissions (set in project env vars)
 const RFI_WEBHOOK_URL = process.env.RFI_WEBHOOK_URL
 
+// Debug: Check if Blob token is available
+console.log('[RFI API] BLOB_READ_WRITE_TOKEN available:', !!process.env.BLOB_READ_WRITE_TOKEN)
+if (!process.env.BLOB_READ_WRITE_TOKEN) {
+  console.warn('[RFI API] ⚠️ BLOB_READ_WRITE_TOKEN is NOT set! File uploads will fail.')
+}
+
 type RfiData = Record<string, any>
 
 const BRAND = "FF1E3A8A" // primary blue
@@ -319,13 +325,24 @@ export async function POST(request: NextRequest) {
     // Optional: forward to webhook with file URLs (fire-and-forget)
     if (RFI_WEBHOOK_URL) {
       try {
+        // Format attachment URLs for Power Automate - include both formats
+        const attachmentUrlStrings = data.attachmentUrls?.map((item: any) => item.url) || []
+        const attachmentFilenames = data.attachmentUrls?.map((item: any) => item.filename) || []
+        
         const webhookData = {
           ...data,
           formType: "RFI",
           excelFileUrl: excelFileUrl,
+          // Send URLs as simple array of strings for Power Automate
+          fileUrls: attachmentUrlStrings,
+          fileNames: attachmentFilenames,
+          // Also include the full objects for compatibility
           attachmentUrls: data.attachmentUrls || [],
+          filesCount: attachmentUrlStrings.length,
         }
-        console.log('[RFI API] Sending webhook with excelFileUrl:', excelFileUrl, 'attachmentUrls count:', data.attachmentUrls?.length || 0)
+        console.log('[RFI API] Sending webhook with excelFileUrl:', excelFileUrl, 'fileUrls count:', attachmentUrlStrings.length)
+        console.log('[RFI API] File URLs:', attachmentUrlStrings)
+        console.log('[RFI API] File Names:', attachmentFilenames)
         await fetch(RFI_WEBHOOK_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
