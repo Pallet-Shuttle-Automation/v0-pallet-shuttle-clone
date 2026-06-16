@@ -61,7 +61,8 @@ export async function POST(request: NextRequest) {
         console.log('[RFI API] Uploaded file:', result.url)
       } catch (err) {
         console.error('[RFI API] Failed to upload file:', file.name, err)
-        throw new Error(`Failed to upload file: ${file.name}`)
+        // Don't throw - continue without this file
+        // This prevents a single file upload failure from breaking the entire submission
       }
     }
 
