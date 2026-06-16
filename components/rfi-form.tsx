@@ -71,6 +71,14 @@ function Field({
         className={inputClassName}
         inputMode={numeric ? "numeric" : undefined}
         pattern={numeric ? "[0-9]*" : undefined}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault()
+          }
+          if (numeric && isNaN(parseInt(e.key)) && !["Backspace", "Tab", "ArrowLeft", "ArrowRight", "Delete"].includes(e.key)) {
+            e.preventDefault()
+          }
+        }}
         onInput={
           numeric
             ? (e) => {
@@ -100,7 +108,17 @@ function TextField({
       <label htmlFor={name} className="block text-sm font-medium text-foreground mb-1.5">
         {label}
       </label>
-      <Textarea id={name} name={name} placeholder={placeholder} rows={rows} />
+      <Textarea 
+        id={name} 
+        name={name} 
+        placeholder={placeholder} 
+        rows={rows}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault()
+          }
+        }}
+      />
     </div>
   )
 }
