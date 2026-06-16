@@ -12,12 +12,18 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "No file provided" }, { status: 400 })
     }
 
+    console.log("[Upload API] Processing file:", file.name, "Type:", file.type, "Size:", file.size)
+
     const buffer = await file.arrayBuffer()
+    console.log("[Upload API] File buffer created, size:", buffer.byteLength)
+
     const result = await uploadToBlobStorage(
       buffer,
       file.name,
       file.type
     )
+
+    console.log("[Upload API] File uploaded successfully:", result.url)
 
     return NextResponse.json({
       url: result.url,
@@ -25,8 +31,9 @@ export async function POST(request: NextRequest) {
     })
   } catch (error) {
     console.error("[Upload API] Error:", error)
+    const errorMessage = error instanceof Error ? error.message : "Unknown error"
     return NextResponse.json(
-      { error: "Failed to upload file" },
+      { error: "Failed to upload file", details: errorMessage },
       { status: 500 }
     )
   }
