@@ -24,6 +24,7 @@ export async function uploadToBlobStorage(
     console.log('[Blob Upload] Uploading file:', uniqueFileName, 'Type:', mimeType)
 
     const result = await put(uniqueFileName, fileData, {
+      access: 'private',
       contentType: mimeType,
     })
 
