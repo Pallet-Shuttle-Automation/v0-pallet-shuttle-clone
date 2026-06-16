@@ -6,11 +6,16 @@ export async function uploadToBlobStorage(
   mimeType: string
 ): Promise<{ url: string; filename: string }> {
   try {
-    const blob = new Blob([file], { type: mimeType })
     const timestamp = Date.now()
     const uniqueFileName = `${timestamp}-${fileName}`
 
-    const result = await put(uniqueFileName, blob, {
+    // Convert Buffer to Uint8Array for put()
+    let fileData = file
+    if (file instanceof Buffer) {
+      fileData = new Uint8Array(file)
+    }
+
+    const result = await put(uniqueFileName, fileData, {
       access: 'public',
       contentType: mimeType,
     })
