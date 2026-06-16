@@ -7,6 +7,12 @@ export const runtime = "nodejs"
 // Optional webhook to forward submissions (set in project env vars)
 const RFI_WEBHOOK_URL = process.env.RFI_WEBHOOK_URL
 
+// Debug: Check if Blob token is available
+console.log('[RFI API] BLOB_READ_WRITE_TOKEN available:', !!process.env.BLOB_READ_WRITE_TOKEN)
+if (!process.env.BLOB_READ_WRITE_TOKEN) {
+  console.warn('[RFI API] ⚠️ BLOB_READ_WRITE_TOKEN is NOT set! File uploads will fail.')
+}
+
 type RfiData = Record<string, any>
 
 const BRAND = "FF1E3A8A" // primary blue
@@ -46,24 +52,31 @@ export async function POST(request: NextRequest) {
 
     // Upload files to Blob Storage
     let attachmentUrls: Array<{ url: string; filename: string }> = []
-    for (const file of files) {
-      try {
-        const buffer = await file.arrayBuffer()
-        const result = await uploadToBlobStorage(
-          buffer,
-          file.name,
-          file.type || 'application/octet-stream'
-        )
-        attachmentUrls.push({
-          url: result.url,
-          filename: result.filename,
-        })
-        console.log('[RFI API] Uploaded file:', result.url)
-      } catch (err) {
-        console.error('[RFI API] Failed to upload file:', file.name, err)
-        // Don't throw - continue without this file
-        // This prevents a single file upload failure from breaking the entire submission
+    if (files.length > 0) {
+      console.log('[RFI API] Starting file uploads for', files.length, 'files')
+      for (const file of files) {
+        try {
+          const buffer = await file.arrayBuffer()
+          console.log('[RFI API] Uploading file:', file.name, 'Size:', buffer.byteLength)
+          
+          const result = await uploadToBlobStorage(
+            buffer,
+            file.name,
+            file.type || 'application/octet-stream'
+          )
+          
+          attachmentUrls.push({
+            url: result.url,
+            filename: result.filename,
+          })
+          console.log('[RFI API] File uploaded successfully:', result.url)
+        } catch (err) {
+          console.error('[RFI API] Failed to upload file:', file.name, 'Error:', err)
+          // Don't throw - continue without this file
+          // This prevents a single file upload failure from breaking the entire submission
+        }
       }
+      console.log('[RFI API] File upload complete. URLs collected:', attachmentUrls.length)
     }
 
     data.attachmentNames = files.map((f) => f.name).join(", ")
@@ -295,35 +308,49 @@ export async function POST(request: NextRequest) {
       const dateStr = new Date().toISOString().slice(0, 10)
       const fileName = `RFI-${company}-${dateStr}.xlsx`
 
+      console.log('[RFI API] Uploading Excel file to Blob:', fileName, 'Size:', buffer.byteLength)
+
       const uploadResult = await uploadToBlobStorage(
         buffer,
         fileName,
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
       )
       excelFileUrl = uploadResult.url
-      console.log("[RFI] Excel file uploaded to Blob:", excelFileUrl)
+      console.log("[RFI API] Excel file uploaded successfully to Blob:", excelFileUrl)
     } catch (err) {
-      console.error("[RFI] Failed to upload Excel to Blob:", err)
+      console.error("[RFI API] Failed to upload Excel to Blob:", err)
       // Continue anyway - we'll still download the file
     }
 
     // Optional: forward to webhook with file URLs (fire-and-forget)
     if (RFI_WEBHOOK_URL) {
       try {
+        // Format attachment URLs for Power Automate - include both formats
+        const attachmentUrlStrings = data.attachmentUrls?.map((item: any) => item.url) || []
+        const attachmentFilenames = data.attachmentUrls?.map((item: any) => item.filename) || []
+        
         const webhookData = {
           ...data,
           formType: "RFI",
           excelFileUrl: excelFileUrl,
+          // Send URLs as simple array of strings for Power Automate
+          fileUrls: attachmentUrlStrings,
+          fileNames: attachmentFilenames,
+          // Also include the full objects for compatibility
           attachmentUrls: data.attachmentUrls || [],
+          filesCount: attachmentUrlStrings.length,
         }
+        console.log('[RFI API] Sending webhook with excelFileUrl:', excelFileUrl, 'fileUrls count:', attachmentUrlStrings.length)
+        console.log('[RFI API] File URLs:', attachmentUrlStrings)
+        console.log('[RFI API] File Names:', attachmentFilenames)
         await fetch(RFI_WEBHOOK_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(webhookData),
         })
-        console.log("[RFI] Webhook sent successfully")
+        console.log("[RFI API] Webhook sent successfully")
       } catch (err) {
-        console.error("[RFI] Webhook forward failed:", err)
+        console.error("[RFI API] Webhook forward failed:", err)
       }
     }
 
