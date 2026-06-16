@@ -1,7 +1,7 @@
 import { put } from '@vercel/blob'
 
 export async function uploadToBlobStorage(
-  file: File | Buffer,
+  file: File | Buffer | Blob | ArrayBuffer,
   fileName: string,
   mimeType: string
 ): Promise<{ url: string; filename: string }> {
@@ -9,9 +9,15 @@ export async function uploadToBlobStorage(
     const timestamp = Date.now()
     const uniqueFileName = `${timestamp}-${fileName}`
 
-    // Convert Buffer to Uint8Array for put()
-    let fileData = file
-    if (file instanceof Buffer) {
+    // Convert different file types to the format put() expects
+    let fileData: any = file
+    
+    if (file instanceof ArrayBuffer) {
+      fileData = new Uint8Array(file)
+    } else if (file instanceof Blob && !(file instanceof File)) {
+      // Blob but not File - read as array buffer
+      fileData = await file.arrayBuffer()
+    } else if (file instanceof Buffer) {
       fileData = new Uint8Array(file)
     }
 

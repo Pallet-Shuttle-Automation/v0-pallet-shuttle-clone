@@ -202,71 +202,45 @@ export function RfiForm() {
     setIsSubmitting(true)
     setError(null)
 
-    const formData = new FormData(e.currentTarget)
-    const data: Record<string, any> = {}
-    formData.forEach((value, key) => {
-      const str = value.toString()
-      // Combine multiple values that share a name (e.g. respondent Type checkboxes)
-      data[key] = data[key] ? `${data[key]}, ${str}` : str
-    })
-    data.submittedAt = new Date().toISOString()
-
-    // Upload attached files to Blob Storage
-    let attachmentUrls: Array<{ url: string; filename: string }> = []
-    if (files.length > 0) {
-      try {
-        for (const file of files) {
-          const fileBuffer = await file.arrayBuffer()
-          const formDataFile = new FormData()
-          formDataFile.append('file', new Blob([fileBuffer], { type: file.type }), file.name)
-
-          const uploadResponse = await fetch('/api/upload', {
-            method: 'POST',
-            body: formDataFile,
-          })
-
-          if (!uploadResponse.ok) {
-            throw new Error(`Failed to upload ${file.name}`)
-          }
-
-          const uploadedData = await uploadResponse.json()
-          attachmentUrls.push({
-            url: uploadedData.url,
-            filename: file.name,
-          })
-        }
-        data.attachmentNames = files.map((f) => f.name).join(", ")
-        data.attachmentUrls = attachmentUrls
-      } catch (err) {
-        console.error("[v0] File upload error:", err)
-        setError("Failed to upload project files. Please try again.")
-        setIsSubmitting(false)
-        return
-      }
-    } else {
-      data.attachmentNames = ""
-      data.attachmentUrls = []
-    }
-
     try {
-      const response = await fetch("/api/rfi", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+      // Prepare form data
+      const formData = new FormData(e.currentTarget)
+      const data: Record<string, any> = {}
+      formData.forEach((value, key) => {
+        const str = value.toString()
+        data[key] = data[key] ? `${data[key]}, ${str}` : str
+      })
+      data.submittedAt = new Date().toISOString()
+
+      // Add files to FormData for the API to handle
+      const submitFormData = new FormData()
+      submitFormData.append('json', JSON.stringify(data))
+      
+      // Add file objects to FormData
+      for (let i = 0; i < files.length; i++) {
+        submitFormData.append(`file_${i}`, files[i])
+      }
+
+      console.log('[v0] Submitting RFI with', files.length, 'files')
+
+      const response = await fetch('/api/rfi', {
+        method: 'POST',
+        body: submitFormData,
       })
 
       if (!response.ok) {
-        throw new Error("Failed to generate file")
+        const errorData = await response.json()
+        throw new Error(errorData.details || 'Failed to submit form')
       }
 
-      // Download the returned Excel file (this is the file sent to our CRM).
+      // Download the returned Excel file
       const blob = await response.blob()
-      const disposition = response.headers.get("Content-Disposition") || ""
+      const disposition = response.headers.get('Content-Disposition') || ''
       const match = disposition.match(/filename="(.+)"/)
-      const fileName = match ? match[1] : "RFI.xlsx"
+      const fileName = match ? match[1] : 'RFI.xlsx'
 
       const url = window.URL.createObjectURL(blob)
-      const a = document.createElement("a")
+      const a = document.createElement('a')
       a.href = url
       a.download = fileName
       document.body.appendChild(a)
@@ -277,8 +251,12 @@ export function RfiForm() {
       setFiles([])
       setIsSubmitted(true)
     } catch (err) {
-      console.error("[v0] RFI submission error:", err)
-      setError("There was an error submitting your information. Please try again or contact us directly.")
+      console.error('[v0] RFI submission error:', err)
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'There was an error submitting your information. Please try again or contact us directly.'
+      )
     } finally {
       setIsSubmitting(false)
     }

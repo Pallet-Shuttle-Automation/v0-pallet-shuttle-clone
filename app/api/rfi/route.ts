@@ -15,7 +15,58 @@ const HEADER = "FFF59E0B" // accent amber
 
 export async function POST(request: NextRequest) {
   try {
-    const data: RfiData = await request.json()
+    // Handle FormData (files) or JSON (direct calls)
+    let data: RfiData = {}
+    let files: File[] = []
+
+    const contentType = request.headers.get('content-type') || ''
+    
+    if (contentType.includes('application/json')) {
+      data = await request.json()
+    } else if (contentType.includes('multipart/form-data')) {
+      const formData = await request.formData()
+      
+      // Extract JSON data
+      const jsonStr = formData.get('json') as string
+      if (jsonStr) {
+        data = JSON.parse(jsonStr)
+      }
+      
+      // Extract files
+      let fileIndex = 0
+      while (true) {
+        const file = formData.get(`file_${fileIndex}`) as File | null
+        if (!file) break
+        files.push(file)
+        fileIndex++
+      }
+    }
+
+    console.log('[RFI API] Received', files.length, 'files')
+
+    // Upload files to Blob Storage
+    let attachmentUrls: Array<{ url: string; filename: string }> = []
+    for (const file of files) {
+      try {
+        const buffer = await file.arrayBuffer()
+        const result = await uploadToBlobStorage(
+          buffer,
+          file.name,
+          file.type || 'application/octet-stream'
+        )
+        attachmentUrls.push({
+          url: result.url,
+          filename: result.filename,
+        })
+        console.log('[RFI API] Uploaded file:', result.url)
+      } catch (err) {
+        console.error('[RFI API] Failed to upload file:', file.name, err)
+        throw new Error(`Failed to upload file: ${file.name}`)
+      }
+    }
+
+    data.attachmentNames = files.map((f) => f.name).join(", ")
+    data.attachmentUrls = attachmentUrls
 
     const workbook = new ExcelJS.Workbook()
     workbook.creator = "Pallet Shuttle Automation, LLC"
