@@ -1,6 +1,7 @@
 "use client"
 
 import { FormEvent, useRef, useState } from "react"
+import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -181,6 +182,7 @@ function ThroughputRow({ label, prefix }: { label: string; prefix: string }) {
 /* ---------- main form ---------- */
 
 export function RfiForm() {
+  const router = useRouter()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSubmitted, setIsSubmitted] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -254,7 +256,7 @@ export function RfiForm() {
       window.URL.revokeObjectURL(url)
 
       setFiles([])
-      setIsSubmitted(true)
+      router.push('/thank-you')
     } catch (err) {
       console.error('[v0] RFI submission error:', err)
       setError(

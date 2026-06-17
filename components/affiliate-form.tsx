@@ -1,15 +1,16 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Loader2, CheckCircle } from "lucide-react"
+import { Loader2 } from "lucide-react"
 import { useGoogleReCaptcha } from "react-google-recaptcha-v3"
 
 export function AffiliateForm() {
+  const router = useRouter()
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [isSuccess, setIsSuccess] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [formLoadTimestamp, setFormLoadTimestamp] = useState<number>(0)
   const { executeRecaptcha } = useGoogleReCaptcha()
@@ -64,9 +65,7 @@ export function AffiliateForm() {
       const result = await response.json()
 
       if (response.ok) {
-        setIsSuccess(true)
-        e.currentTarget.reset()
-        setFormLoadTimestamp(Date.now()) // Reset timestamp for potential resubmission
+        router.push('/thank-you')
       } else if (response.status === 403) {
         // Spam detected
         setError(result.error || "Your submission was flagged. Please contact us directly at info@palletshuttle.com.")
@@ -79,29 +78,6 @@ export function AffiliateForm() {
     } finally {
       setIsSubmitting(false)
     }
-  }
-
-  if (isSuccess) {
-    return (
-      <div className="bg-card rounded-xl p-6 sm:p-8 border border-border shadow-sm text-center">
-        <div className="w-16 h-16 bg-accent/10 rounded-full flex items-center justify-center mx-auto mb-6">
-          <CheckCircle className="w-8 h-8 text-accent" />
-        </div>
-        <h3 className="text-2xl font-bold text-foreground mb-4">Application Submitted!</h3>
-        <p className="text-muted-foreground mb-6">
-          Thank you for your interest in our affiliate program. Our team will review your application and get back to you within 48 hours.
-        </p>
-        <Button 
-          onClick={() => {
-            setIsSuccess(false)
-            setFormLoadTimestamp(Date.now())
-          }} 
-          variant="outline"
-        >
-          Submit Another Application
-        </Button>
-      </div>
-    )
   }
 
   return (
