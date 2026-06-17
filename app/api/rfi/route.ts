@@ -26,11 +26,14 @@ export async function POST(request: NextRequest) {
     let files: File[] = []
 
     const contentType = request.headers.get('content-type') || ''
+    console.log('[RFI API] Received POST request with content-type:', contentType)
     
     if (contentType.includes('application/json')) {
       data = await request.json()
+      console.log('[RFI API] Processing JSON request')
     } else if (contentType.includes('multipart/form-data')) {
       const formData = await request.formData()
+      console.log('[RFI API] Processing FormData request')
       
       // Extract JSON data
       const jsonStr = formData.get('json') as string
@@ -44,11 +47,12 @@ export async function POST(request: NextRequest) {
         const file = formData.get(`file_${fileIndex}`) as File | null
         if (!file) break
         files.push(file)
+        console.log(`[RFI API] Found file at index ${fileIndex}:`, file.name, `(${file.size} bytes, type: ${file.type})`)
         fileIndex++
       }
     }
 
-    console.log('[RFI API] Received', files.length, 'files')
+    console.log('[RFI API] Received', files.length, 'files, Form data has', Object.keys(data).length, 'fields')
 
     // Upload files to Blob Storage
     let attachmentUrls: Array<{ url: string; filename: string }> = []
@@ -57,7 +61,7 @@ export async function POST(request: NextRequest) {
       for (const file of files) {
         try {
           const buffer = await file.arrayBuffer()
-          console.log('[RFI API] Uploading file:', file.name, 'Size:', buffer.byteLength)
+          console.log('[RFI API] Uploading file:', file.name, 'Size:', buffer.byteLength, 'Type:', file.type)
           
           const result = await uploadToBlobStorage(
             buffer,
@@ -69,14 +73,14 @@ export async function POST(request: NextRequest) {
             url: result.url,
             filename: result.filename,
           })
-          console.log('[RFI API] File uploaded successfully:', result.url)
+          console.log('[RFI API] ✅ File uploaded successfully:', result.url)
         } catch (err) {
-          console.error('[RFI API] Failed to upload file:', file.name, 'Error:', err)
+          console.error('[RFI API] ❌ Failed to upload file:', file.name, 'Error:', String(err))
           // Don't throw - continue without this file
           // This prevents a single file upload failure from breaking the entire submission
         }
       }
-      console.log('[RFI API] File upload complete. URLs collected:', attachmentUrls.length)
+      console.log('[RFI API] File upload complete. URLs collected:', attachmentUrls.length, 'out of', files.length)
     }
 
     data.attachmentNames = files.map((f) => f.name).join(", ")
