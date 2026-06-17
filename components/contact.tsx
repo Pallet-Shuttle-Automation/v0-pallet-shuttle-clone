@@ -3,14 +3,15 @@
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
-import { Calendar, Mail, Phone, MapPin, ArrowRight, Loader2, CheckCircle } from "lucide-react"
+import { Calendar, Mail, Phone, MapPin, ArrowRight, Loader2 } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
+import { useRouter } from "next/navigation"
 import { useGoogleReCaptcha } from "react-google-recaptcha-v3"
 
 export function Contact() {
+  const router = useRouter()
   const sectionRef = useRef<HTMLElement>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [isSuccess, setIsSuccess] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [formLoadTimestamp, setFormLoadTimestamp] = useState<number>(0)
   const { executeRecaptcha } = useGoogleReCaptcha()
@@ -84,9 +85,7 @@ export function Contact() {
       const result = await response.json()
 
       if (response.ok) {
-        setIsSuccess(true)
-        e.currentTarget.reset()
-        setFormLoadTimestamp(Date.now())
+        router.push('/thank-you')
       } else if (response.status === 403) {
         setError(result.error || "Your submission was flagged. Please contact us directly at info@palletshuttle.com.")
       } else {
@@ -172,28 +171,8 @@ export function Contact() {
 
           {/* Right Side - Form */}
           <div className="animate-on-scroll opacity-0 bg-card text-card-foreground rounded-xl sm:rounded-2xl p-4 sm:p-6 md:p-8 shadow-2xl hover-lift" style={{ animationDelay: "0.3s" }}>
-            {isSuccess ? (
-              <div className="text-center py-8">
-                <div className="w-16 h-16 bg-accent/10 rounded-full flex items-center justify-center mx-auto mb-6">
-                  <CheckCircle className="w-8 h-8 text-accent" />
-                </div>
-                <h3 className="text-2xl font-bold text-foreground mb-4">Request Submitted!</h3>
-                <p className="text-muted-foreground mb-6">
-                  Thank you for your interest. Our team will get back to you within 24 hours.
-                </p>
-                <Button 
-                  onClick={() => {
-                    setIsSuccess(false)
-                    setFormLoadTimestamp(Date.now())
-                  }} 
-                  variant="outline"
-                >
-                  Submit Another Request
-                </Button>
-              </div>
-            ) : (
-              <>
-                <h3 className="text-xl sm:text-2xl font-bold mb-2">Request a Consultation</h3>
+            <>
+              <h3 className="text-xl sm:text-2xl font-bold mb-2">Request a Consultation</h3>
                 <p className="text-muted-foreground mb-4 sm:mb-6 text-sm sm:text-base">Fill out the form and we&apos;ll get back to you within 24 hours.</p>
                 <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
                   {/* Honeypot fields - hidden from real users but visible to bots */}
@@ -347,8 +326,7 @@ export function Contact() {
                     apply.
                   </p>
                 </form>
-              </>
-            )}
+            </>
           </div>
         </div>
       </div>

@@ -1,11 +1,12 @@
 "use client"
 
 import { FormEvent, useRef, useState } from "react"
+import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Loader2, CheckCircle, FileSpreadsheet, UploadCloud, FileText, X } from "lucide-react"
+import { Loader2, FileSpreadsheet, UploadCloud, FileText, X } from "lucide-react"
 
 function formatBytes(bytes: number) {
   if (bytes < 1024) return `${bytes} B`
@@ -181,8 +182,8 @@ function ThroughputRow({ label, prefix }: { label: string; prefix: string }) {
 /* ---------- main form ---------- */
 
 export function RfiForm() {
+  const router = useRouter()
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [isSubmitted, setIsSubmitted] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [files, setFiles] = useState<File[]>([])
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -254,7 +255,7 @@ export function RfiForm() {
       window.URL.revokeObjectURL(url)
 
       setFiles([])
-      setIsSubmitted(true)
+      router.push('/thank-you')
     } catch (err) {
       console.error('[v0] RFI submission error:', err)
       setError(
@@ -265,24 +266,6 @@ export function RfiForm() {
     } finally {
       setIsSubmitting(false)
     }
-  }
-
-  if (isSubmitted) {
-    return (
-      <div className="max-w-2xl mx-auto text-center py-16">
-        <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-          <CheckCircle className="w-8 h-8 text-green-600" />
-        </div>
-        <h3 className="text-2xl font-bold text-foreground mb-2">Information Submitted</h3>
-        <p className="text-muted-foreground mb-6">
-          Thank you — your project information has been received. Our team will review your details and follow up
-          shortly.
-        </p>
-        <Button variant="outline" onClick={() => setIsSubmitted(false)}>
-          Submit Another Response
-        </Button>
-      </div>
-    )
   }
 
   return (
