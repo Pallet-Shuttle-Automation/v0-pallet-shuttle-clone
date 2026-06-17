@@ -222,6 +222,11 @@ export function RfiForm() {
       }
 
       console.log('[v0] Submitting RFI with', files.length, 'files')
+      if (files.length > 0) {
+        files.forEach((f, i) => {
+          console.log(`[v0] File ${i + 1}: ${f.name} (${f.size} bytes, ${f.type})`)
+        })
+      }
 
       const response = await fetch('/api/rfi', {
         method: 'POST',
