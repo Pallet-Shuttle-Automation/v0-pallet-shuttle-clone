@@ -85,9 +85,11 @@ Add these to your Vercel project settings (Settings → Environment Variables):
 
 ## File Access & Security
 
-- All files uploaded to Vercel Blob are **public by default** (accessible via their URLs)
-- Files are stored in a timestamped directory structure to prevent collisions
+- All files uploaded to Vercel Blob are **public** (accessible via their URLs)
+- This allows Power Automate and external recipients to download files via direct links
+- Files are stored with timestamped names to prevent collisions
 - Files remain accessible until manually deleted from Blob Storage
+- To restrict access, implement authentication/authorization in your application layer
 
 ## Testing the Integration
 
