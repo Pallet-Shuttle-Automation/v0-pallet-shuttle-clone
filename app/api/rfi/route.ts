@@ -302,6 +302,15 @@ export async function POST(request: NextRequest) {
     // ---- Attached Files ----
     sectionHeader("ATTACHED PROJECT FILES")
     field("Files", data.attachmentNames || "No files attached")
+    
+    // Add file URLs to the Excel if files were uploaded
+    if (attachmentUrls && attachmentUrls.length > 0) {
+      spacer()
+      sectionHeader("FILE DOWNLOAD LINKS")
+      attachmentUrls.forEach((file: any) => {
+        field(file.filename, file.url)
+      })
+    }
 
     const buffer = await workbook.xlsx.writeBuffer()
 
@@ -330,8 +339,8 @@ export async function POST(request: NextRequest) {
     if (RFI_WEBHOOK_URL) {
       try {
         // Format attachment URLs for Power Automate - include both formats
-        const attachmentUrlStrings = data.attachmentUrls?.map((item: any) => item.url) || []
-        const attachmentFilenames = data.attachmentUrls?.map((item: any) => item.filename) || []
+        const attachmentUrlStrings = attachmentUrls.map((item: any) => item.url)
+        const attachmentFilenames = attachmentUrls.map((item: any) => item.filename)
         
         const webhookData = {
           ...data,
@@ -341,21 +350,33 @@ export async function POST(request: NextRequest) {
           fileUrls: attachmentUrlStrings,
           fileNames: attachmentFilenames,
           // Also include the full objects for compatibility
-          attachmentUrls: data.attachmentUrls || [],
+          attachmentUrls: attachmentUrls,
           filesCount: attachmentUrlStrings.length,
+          submissionTimestamp: new Date().toISOString(),
         }
-        console.log('[RFI API] Sending webhook with excelFileUrl:', excelFileUrl, 'fileUrls count:', attachmentUrlStrings.length)
-        console.log('[RFI API] File URLs:', attachmentUrlStrings)
-        console.log('[RFI API] File Names:', attachmentFilenames)
-        await fetch(RFI_WEBHOOK_URL, {
+        console.log('[RFI API] Webhook Data Summary:')
+        console.log('  - Excel File URL:', excelFileUrl ? '✅ Present' : '❌ Missing')
+        console.log('  - Total Files:', attachmentUrlStrings.length)
+        console.log('  - File URLs:', attachmentUrlStrings)
+        console.log('  - File Names:', attachmentFilenames)
+        console.log('[RFI API] Sending webhook payload...')
+        
+        const webhookResponse = await fetch(RFI_WEBHOOK_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(webhookData),
         })
-        console.log("[RFI API] Webhook sent successfully")
+        
+        if (webhookResponse.ok) {
+          console.log("[RFI API] ✅ Webhook sent successfully")
+        } else {
+          console.error("[RFI API] ❌ Webhook returned error status:", webhookResponse.status)
+        }
       } catch (err) {
-        console.error("[RFI API] Webhook forward failed:", err)
+        console.error("[RFI API] ❌ Webhook forward failed:", String(err))
       }
+    } else {
+      console.log('[RFI API] No RFI_WEBHOOK_URL configured - webhook not sent')
     }
 
     const company = (data.companyName || "RFI").toString().replace(/[^a-z0-9]/gi, "-").slice(0, 40)
