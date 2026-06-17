@@ -5,37 +5,43 @@ export async function uploadToBlobStorage(
   fileName: string,
   mimeType: string
 ): Promise<{ url: string; filename: string }> {
-  try {
-    const timestamp = Date.now()
-    const uniqueFileName = `rfi-${timestamp}-${fileName}`.replace(/[^a-z0-9.-]/gi, '-').toLowerCase()
+  const token = process.env.BLOB_READ_WRITE_TOKEN
+  if (!token) {
+    throw new Error('BLOB_READ_WRITE_TOKEN is not set — cannot upload files.')
+  }
 
-    // Convert different file types to the format put() expects
-    let fileData: any = file
-    
-    if (file instanceof ArrayBuffer) {
-      fileData = new Uint8Array(file)
-    } else if (file instanceof Blob && !(file instanceof File)) {
-      // Blob but not File - read as array buffer
-      fileData = await file.arrayBuffer()
-    } else if (file instanceof Buffer) {
-      fileData = new Uint8Array(file)
-    }
+  const timestamp = Date.now()
+  const uniqueFileName = `rfi-${timestamp}-${fileName}`.replace(/[^a-z0-9._-]/gi, '-').toLowerCase()
 
-    console.log('[Blob Upload] Uploading file:', uniqueFileName, 'Type:', mimeType)
+  // Normalise all input types to Uint8Array so @vercel/blob always gets a
+  // concrete binary value regardless of the caller's input type.
+  let fileData: Uint8Array
 
-    const result = await put(uniqueFileName, fileData, {
-      access: 'public',
-      contentType: mimeType,
-    })
+  if (file instanceof ArrayBuffer) {
+    fileData = new Uint8Array(file)
+  } else if (Buffer.isBuffer(file)) {
+    fileData = new Uint8Array(file.buffer, file.byteOffset, file.byteLength)
+  } else if (file instanceof Uint8Array) {
+    fileData = file
+  } else if (file instanceof Blob) {
+    // File extends Blob — covers both cases
+    fileData = new Uint8Array(await file.arrayBuffer())
+  } else {
+    throw new Error(`Unsupported file type: ${typeof file}`)
+  }
 
-    console.log('[Blob Upload] Successfully uploaded:', result.url)
+  console.log('[Blob Upload] Uploading:', uniqueFileName, '| size:', fileData.byteLength, '| type:', mimeType)
 
-    return {
-      url: result.url,
-      filename: fileName,
-    }
-  } catch (error) {
-    console.error('[Blob Upload] Error uploading file:', fileName, 'Error:', error)
-    throw error
+  const result = await put(uniqueFileName, fileData, {
+    access: 'public',
+    contentType: mimeType,
+    token,
+  })
+
+  console.log('[Blob Upload] Uploaded OK:', result.url)
+
+  return {
+    url: result.url,
+    filename: fileName,
   }
 }

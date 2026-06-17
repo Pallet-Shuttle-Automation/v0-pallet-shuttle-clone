@@ -56,12 +56,15 @@ export async function POST(request: NextRequest) {
 
     // Upload files to Blob Storage
     let attachmentUrls: Array<{ url: string; filename: string }> = []
+    const blobToken = process.env.BLOB_READ_WRITE_TOKEN
+    console.log('[RFI API] BLOB_READ_WRITE_TOKEN present:', !!blobToken, '| Files to upload:', files.length)
+    
     if (files.length > 0) {
       console.log('[RFI API] Starting file uploads for', files.length, 'files')
       for (const file of files) {
         try {
           const buffer = await file.arrayBuffer()
-          console.log('[RFI API] Uploading file:', file.name, 'Size:', buffer.byteLength, 'Type:', file.type)
+          console.log('[RFI API] Uploading file:', file.name, '| Size:', buffer.byteLength, '| Type:', file.type || 'unknown')
           
           const result = await uploadToBlobStorage(
             buffer,
@@ -73,14 +76,13 @@ export async function POST(request: NextRequest) {
             url: result.url,
             filename: result.filename,
           })
-          console.log('[RFI API] ✅ File uploaded successfully:', result.url)
+          console.log('[RFI API] File uploaded OK:', result.url)
         } catch (err) {
-          console.error('[RFI API] ❌ Failed to upload file:', file.name, 'Error:', String(err))
-          // Don't throw - continue without this file
-          // This prevents a single file upload failure from breaking the entire submission
+          console.error('[RFI API] UPLOAD FAILED for', file.name, '-', String(err))
         }
       }
-      console.log('[RFI API] File upload complete. URLs collected:', attachmentUrls.length, 'out of', files.length)
+      console.log('[RFI API] Upload complete:', attachmentUrls.length, '/', files.length, 'succeeded')
+      console.log('[RFI API] Attachment URLs:', JSON.stringify(attachmentUrls))
     }
 
     data.attachmentNames = files.map((f) => f.name).join(", ")
