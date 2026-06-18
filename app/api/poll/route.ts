@@ -40,10 +40,14 @@ export async function GET(req: NextRequest) {
 
     const data = await res.json()
 
-    // Find the latest bot message
+    // Find the latest bot message.
+    // Direct Line v3 sets from.role === "bot" on token-initiated conversations;
+    // some channels use from.id !== "user" instead — we accept both.
     const botActivities = (data.activities ?? []).filter(
-      (a: { type: string; from?: { role?: string }; text?: string }) =>
-        a.type === "message" && a.from?.role === "bot" && a.text
+      (a: { type: string; from?: { id?: string; role?: string }; text?: string }) =>
+        a.type === "message" &&
+        a.text &&
+        (a.from?.role === "bot" || (a.from?.id != null && a.from.id !== "user"))
     )
 
     if (botActivities.length === 0) {

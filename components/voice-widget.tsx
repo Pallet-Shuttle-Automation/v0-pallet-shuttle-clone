@@ -48,18 +48,13 @@ const STATUS_CONFIG: Record<Status, StatusConfig> = {
 export function VoiceWidget() {
   const [status, setStatus] = useState<Status>("idle")
   const [conversationId, setConversationId] = useState<string | null>(null)
-  const [watermark, setWatermark] = useState<string | null>(null)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [isReady, setIsReady] = useState(false)
 
   const recognitionRef = useRef<SpeechRecognition | null>(null)
   const audioRef = useRef<HTMLAudioElement | null>(null)
+  // Single source of truth for watermark — never drives a re-render so a ref is sufficient
   const watermarkRef = useRef<string | null>(null)
-
-  // Keep watermarkRef in sync so polling closure always reads latest value
-  useEffect(() => {
-    watermarkRef.current = watermark
-  }, [watermark])
 
   // ── Init Direct Line conversation on mount ────────────────────────────────
   useEffect(() => {
@@ -117,8 +112,11 @@ export function VoiceWidget() {
   }, [])
 
   // ── Poll /api/poll until the bot replies ──────────────────────────────────
+  // `preSendWatermark` is the watermark snapshotted *before* the user message
+  // was sent — this guarantees we only see activities newer than that point,
+  // preventing any previously-seen bot reply from being replayed.
   const pollForReply = useCallback(
-    async (convId: string) => {
+    async (convId: string, preSendWatermark: string | null) => {
       setStatus("thinking")
       const MAX_ATTEMPTS = 12
       const INTERVAL_MS = 1500
@@ -126,10 +124,9 @@ export function VoiceWidget() {
       for (let i = 0; i < MAX_ATTEMPTS; i++) {
         await new Promise((r) => setTimeout(r, INTERVAL_MS))
         try {
-          const wm = watermarkRef.current
           const url =
             `/api/poll?conversationId=${encodeURIComponent(convId)}` +
-            (wm ? `&watermark=${encodeURIComponent(wm)}` : "")
+            (preSendWatermark ? `&watermark=${encodeURIComponent(preSendWatermark)}` : "")
 
           const res = await fetch(url)
           if (!res.ok) continue
@@ -137,7 +134,10 @@ export function VoiceWidget() {
           const data = await res.json()
 
           if (data.text) {
-            setWatermark(data.watermark ?? null)
+            // Advance the stored watermark so the NEXT poll starts after this reply
+            if (data.watermark != null) {
+              watermarkRef.current = data.watermark
+            }
             await speak(data.text)
             return
           }
@@ -160,6 +160,10 @@ export function VoiceWidget() {
       if (!conversationId || !text.trim()) return
       setErrorMsg(null)
 
+      // Snapshot watermark BEFORE sending so pollForReply only sees replies
+      // that arrive after this exact message — prevents duplicate responses.
+      const preSendWatermark = watermarkRef.current
+
       try {
         const res = await fetch("/api/send", {
           method: "POST",
@@ -167,7 +171,7 @@ export function VoiceWidget() {
           body: JSON.stringify({ conversationId, message: text.trim() }),
         })
         if (!res.ok) throw new Error("Send failed")
-        await pollForReply(conversationId)
+        await pollForReply(conversationId, preSendWatermark)
       } catch {
         setStatus("idle")
         setErrorMsg("Send failed. Please try again.")
