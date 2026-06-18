@@ -91,7 +91,8 @@ export default function RootLayout({
         <JsonLd id="schema-website" data={websiteSchema} />
         {children}
         <FloatingCTA />
-        <VoiceWidget />
+        {/* VOICE WIDGET DISABLED — re-enable by uncommenting the line below once Copilot Studio is configured */}
+        {/* <VoiceWidget /> */}
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>
