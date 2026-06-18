@@ -160,6 +160,15 @@ export function VoiceWidget() {
 
           const data = await res.json()
 
+          // Bot configuration error — show a clean message, never speak raw error text
+          if (data.error === "bot_config_error") {
+            if (data.watermark != null) watermarkRef.current = data.watermark
+            setIsThinking(false)
+            setVoiceStatus("idle")
+            showError(data.message ?? "The assistant is not available right now. Please try again.")
+            return
+          }
+
           if (data.text) {
             if (data.watermark != null) watermarkRef.current = data.watermark
 
@@ -325,7 +334,7 @@ export function VoiceWidget() {
         ].join(" ")}
         style={{ maxHeight: "520px" }}
         role="dialog"
-        aria-label="AI Assistant"
+        aria-label="Pallet Shuttle Assistance"
         aria-hidden={!isOpen}
       >
 
@@ -337,7 +346,7 @@ export function VoiceWidget() {
             </div>
             <div>
               <p className="text-primary-foreground font-semibold text-sm leading-tight">
-                Pallet Shuttle AI
+                Pallet Shuttle Assistance
               </p>
               <div className="flex items-center gap-1.5">
                 <span
@@ -583,7 +592,7 @@ export function VoiceWidget() {
       {/* ── Floating Trigger Button ────────────────────────────────────── */}
       <button
         onClick={() => setIsOpen((o) => !o)}
-        aria-label={isOpen ? "Close AI assistant" : "Open AI assistant"}
+        aria-label={isOpen ? "Close Pallet Shuttle Assistance" : "Open Pallet Shuttle Assistance"}
         aria-expanded={isOpen}
         className={[
           "w-14 h-14 rounded-full flex items-center justify-center",

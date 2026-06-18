@@ -40,15 +40,54 @@ export async function GET(req: NextRequest) {
 
     const data = await res.json()
 
-    // Find the latest bot message.
+    type Activity = {
+      type: string
+      from?: { id?: string; role?: string }
+      text?: string
+    }
+
+    // Known Direct Line / Copilot Studio error codes that should never be
+    // read aloud or shown as a real bot reply.
+    const ERROR_PATTERNS = [
+      "IntegratedAuthenticationNotSupportedInChannel",
+      "BotAuthenticationException",
+      "ActivityNotSupportedByChannel",
+      "ServiceUnavailable",
+    ]
+
+    const isErrorActivity = (a: Activity) =>
+      ERROR_PATTERNS.some((p) => a.text?.includes(p))
+
     // Direct Line v3 sets from.role === "bot" on token-initiated conversations;
     // some channels use from.id !== "user" instead — we accept both.
-    const botActivities = (data.activities ?? []).filter(
-      (a: { type: string; from?: { id?: string; role?: string }; text?: string }) =>
+    const botActivities = (data.activities ?? [] as Activity[]).filter(
+      (a: Activity) =>
         a.type === "message" &&
         a.text &&
+        !isErrorActivity(a) &&
         (a.from?.role === "bot" || (a.from?.id != null && a.from.id !== "user"))
     )
+
+    // Check separately if the only activities we got back were error ones,
+    // so we can surface a meaningful error to the client.
+    const hasErrors = (data.activities ?? [] as Activity[]).some(
+      (a: Activity) =>
+        a.type === "message" &&
+        a.text &&
+        isErrorActivity(a)
+    )
+
+    if (hasErrors && botActivities.length === 0) {
+      return NextResponse.json(
+        {
+          error: "bot_config_error",
+          message:
+            "The assistant is not configured to accept this type of request. Please contact support.",
+          watermark: data.watermark ?? null,
+        },
+        { status: 200 } // keep 200 so the widget can distinguish from network errors
+      )
+    }
 
     if (botActivities.length === 0) {
       return NextResponse.json({ text: null, watermark: data.watermark ?? null })
