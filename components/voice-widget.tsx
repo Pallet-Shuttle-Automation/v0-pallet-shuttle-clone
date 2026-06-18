@@ -1,133 +1,84 @@
 "use client"
 
 import { useState, useRef, useEffect, useCallback } from "react"
-import { Mic, MicOff, X, Volume2, VolumeX, Loader2, MessageSquare } from "lucide-react"
+import { Mic, MicOff, Loader2, Volume2 } from "lucide-react"
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-interface Message {
-  id: string
-  role: "user" | "bot"
-  text: string
-  timestamp: Date
+type Status = "idle" | "listening" | "thinking" | "speaking"
+
+interface StatusConfig {
+  label: string
+  ariaLabel: string
+  /** Tailwind ring / background colour classes applied to the button */
+  buttonStyle: string
+  /** Show animated pulse rings */
+  pulse: boolean
 }
 
-type WidgetStatus = "idle" | "listening" | "thinking" | "speaking"
-
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-/** Poll Direct Line for bot replies after we send a message. */
-async function pollForBotReply(
-  conversationId: string,
-  afterWatermark: string | null
-): Promise<{ text: string; watermark: string } | null> {
-  const secret = null // polling is done client-side against the server route
-  // We proxy through our own server to keep the secret safe
-  const url = `/api/poll?conversationId=${encodeURIComponent(conversationId)}${afterWatermark ? `&watermark=${encodeURIComponent(afterWatermark)}` : ""}`
-
-  const res = await fetch(url)
-  if (!res.ok) return null
-
-  const data = await res.json()
-  return data
+const STATUS_CONFIG: Record<Status, StatusConfig> = {
+  idle: {
+    label: "",
+    ariaLabel: "Start voice assistant",
+    buttonStyle: "bg-[#0078D4] hover:bg-[#006BBE] active:bg-[#005EA6] shadow-[0_4px_24px_rgba(0,120,212,0.45)]",
+    pulse: false,
+  },
+  listening: {
+    label: "Listening…",
+    ariaLabel: "Stop listening",
+    buttonStyle: "bg-[#D93025] hover:bg-[#C5281E] shadow-[0_4px_24px_rgba(217,48,37,0.5)]",
+    pulse: true,
+  },
+  thinking: {
+    label: "Thinking…",
+    ariaLabel: "Waiting for response",
+    buttonStyle: "bg-[#0078D4] shadow-[0_4px_24px_rgba(0,120,212,0.35)] cursor-default",
+    pulse: false,
+  },
+  speaking: {
+    label: "Speaking…",
+    ariaLabel: "Stop audio",
+    buttonStyle: "bg-[#107C10] hover:bg-[#0E6F0E] shadow-[0_4px_24px_rgba(16,124,16,0.5)]",
+    pulse: true,
+  },
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export function VoiceWidget() {
-  const [open, setOpen] = useState(false)
-  const [status, setStatus] = useState<WidgetStatus>("idle")
-  const [messages, setMessages] = useState<Message[]>([])
+  const [status, setStatus] = useState<Status>("idle")
   const [conversationId, setConversationId] = useState<string | null>(null)
   const [watermark, setWatermark] = useState<string | null>(null)
-  const [voiceEnabled, setVoiceEnabled] = useState(true)
-  const [transcript, setTranscript] = useState("")
-  const [error, setError] = useState<string | null>(null)
+  const [errorMsg, setErrorMsg] = useState<string | null>(null)
+  const [isReady, setIsReady] = useState(false)
 
   const recognitionRef = useRef<SpeechRecognition | null>(null)
-  const messagesEndRef = useRef<HTMLDivElement>(null)
   const audioRef = useRef<HTMLAudioElement | null>(null)
+  const watermarkRef = useRef<string | null>(null)
 
-  // ── Scroll to bottom on new message ────────────────────────────────────────
+  // Keep watermarkRef in sync so polling closure always reads latest value
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
-  }, [messages])
+    watermarkRef.current = watermark
+  }, [watermark])
 
-  // ── Start a Direct Line conversation on first open ─────────────────────────
+  // ── Init Direct Line conversation on mount ────────────────────────────────
   useEffect(() => {
-    if (!open || conversationId) return
-
-    const start = async () => {
+    const init = async () => {
       try {
         const res = await fetch("/api/directline", { method: "POST" })
         if (!res.ok) throw new Error("Failed to start conversation")
         const data = await res.json()
         setConversationId(data.conversationId)
-
-        // Welcome message
-        setMessages([
-          {
-            id: "welcome",
-            role: "bot",
-            text: "Hi! I'm your Pallet Shuttle AI assistant. Tap the mic and ask me anything about our automated storage solutions.",
-            timestamp: new Date(),
-          },
-        ])
+        setIsReady(true)
       } catch {
-        setError("Could not connect to assistant. Please try again.")
+        setErrorMsg("Could not connect. Reload to retry.")
       }
     }
+    init()
+  }, [])
 
-    start()
-  }, [open, conversationId])
-
-  // ── Poll for bot reply ──────────────────────────────────────────────────────
-  const waitForBotReply = useCallback(
-    async (convId: string, currentWatermark: string | null) => {
-      setStatus("thinking")
-
-      // Poll up to 10 times with 1.5 s intervals
-      for (let i = 0; i < 10; i++) {
-        await new Promise((r) => setTimeout(r, 1500))
-
-        try {
-          const res = await fetch(
-            `/api/poll?conversationId=${encodeURIComponent(convId)}${currentWatermark ? `&watermark=${encodeURIComponent(currentWatermark)}` : ""}`
-          )
-          if (!res.ok) continue
-
-          const data = await res.json()
-
-          if (data.text) {
-            const botMessage: Message = {
-              id: `bot-${Date.now()}`,
-              role: "bot",
-              text: data.text,
-              timestamp: new Date(),
-            }
-            setMessages((prev) => [...prev, botMessage])
-            setWatermark(data.watermark ?? null)
-
-            if (voiceEnabled) {
-              await speakText(data.text)
-            } else {
-              setStatus("idle")
-            }
-            return
-          }
-        } catch {
-          // keep polling
-        }
-      }
-
-      setStatus("idle")
-      setError("No response received. Please try again.")
-    },
-    [voiceEnabled]
-  )
-
-  // ── ElevenLabs TTS ──────────────────────────────────────────────────────────
-  const speakText = async (text: string) => {
+  // ── TTS: call /api/tts and play the returned audio ────────────────────────
+  const speak = useCallback(async (text: string) => {
     setStatus("speaking")
     try {
       const res = await fetch("/api/tts", {
@@ -135,12 +86,12 @@ export function VoiceWidget() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text }),
       })
-
       if (!res.ok) throw new Error("TTS failed")
 
       const blob = await res.blob()
       const url = URL.createObjectURL(blob)
 
+      // Clean up previous audio
       if (audioRef.current) {
         audioRef.current.pause()
         URL.revokeObjectURL(audioRef.current.src)
@@ -148,31 +99,66 @@ export function VoiceWidget() {
 
       const audio = new Audio(url)
       audioRef.current = audio
+
       audio.onended = () => {
         setStatus("idle")
         URL.revokeObjectURL(url)
+        audioRef.current = null
       }
-      audio.onerror = () => setStatus("idle")
+      audio.onerror = () => {
+        setStatus("idle")
+        audioRef.current = null
+      }
+
       await audio.play()
     } catch {
       setStatus("idle")
     }
-  }
+  }, [])
 
-  // ── Send a text message to Copilot ──────────────────────────────────────────
+  // ── Poll /api/poll until the bot replies ──────────────────────────────────
+  const pollForReply = useCallback(
+    async (convId: string) => {
+      setStatus("thinking")
+      const MAX_ATTEMPTS = 12
+      const INTERVAL_MS = 1500
+
+      for (let i = 0; i < MAX_ATTEMPTS; i++) {
+        await new Promise((r) => setTimeout(r, INTERVAL_MS))
+        try {
+          const wm = watermarkRef.current
+          const url =
+            `/api/poll?conversationId=${encodeURIComponent(convId)}` +
+            (wm ? `&watermark=${encodeURIComponent(wm)}` : "")
+
+          const res = await fetch(url)
+          if (!res.ok) continue
+
+          const data = await res.json()
+
+          if (data.text) {
+            setWatermark(data.watermark ?? null)
+            await speak(data.text)
+            return
+          }
+        } catch {
+          // swallow and retry
+        }
+      }
+
+      // Timed out without a reply
+      setStatus("idle")
+      setErrorMsg("No response. Please try again.")
+      setTimeout(() => setErrorMsg(null), 3000)
+    },
+    [speak]
+  )
+
+  // ── Send the transcribed text to /api/send ────────────────────────────────
   const sendMessage = useCallback(
     async (text: string) => {
       if (!conversationId || !text.trim()) return
-
-      const userMessage: Message = {
-        id: `user-${Date.now()}`,
-        role: "user",
-        text: text.trim(),
-        timestamp: new Date(),
-      }
-      setMessages((prev) => [...prev, userMessage])
-      setTranscript("")
-      setError(null)
+      setErrorMsg(null)
 
       try {
         const res = await fetch("/api/send", {
@@ -181,67 +167,63 @@ export function VoiceWidget() {
           body: JSON.stringify({ conversationId, message: text.trim() }),
         })
         if (!res.ok) throw new Error("Send failed")
-        await waitForBotReply(conversationId, watermark)
+        await pollForReply(conversationId)
       } catch {
         setStatus("idle")
-        setError("Failed to send message. Please try again.")
+        setErrorMsg("Send failed. Please try again.")
+        setTimeout(() => setErrorMsg(null), 3000)
       }
     },
-    [conversationId, watermark, waitForBotReply]
+    [conversationId, pollForReply]
   )
 
-  // ── Web Speech API microphone ───────────────────────────────────────────────
+  // ── Web Speech API ─────────────────────────────────────────────────────────
   const startListening = useCallback(() => {
     const SR =
-      (window as typeof window & { SpeechRecognition?: typeof SpeechRecognition; webkitSpeechRecognition?: typeof SpeechRecognition }).SpeechRecognition ||
+      (window as typeof window & { SpeechRecognition?: typeof SpeechRecognition }).SpeechRecognition ||
       (window as typeof window & { webkitSpeechRecognition?: typeof SpeechRecognition }).webkitSpeechRecognition
 
     if (!SR) {
-      setError("Speech recognition is not supported in this browser.")
+      setErrorMsg("Speech recognition is not supported in this browser.")
+      setTimeout(() => setErrorMsg(null), 4000)
       return
     }
 
-    if (recognitionRef.current) {
-      recognitionRef.current.stop()
-    }
+    if (recognitionRef.current) recognitionRef.current.stop()
 
     const recognition = new SR()
     recognitionRef.current = recognition
     recognition.lang = "en-US"
-    recognition.interimResults = true
+    recognition.interimResults = false
     recognition.maxAlternatives = 1
 
     recognition.onstart = () => setStatus("listening")
 
     recognition.onresult = (event: SpeechRecognitionEvent) => {
-      const result = event.results[event.results.length - 1]
-      const text = result[0].transcript
-      setTranscript(text)
-
-      if (result.isFinal) {
-        recognition.stop()
-        sendMessage(text)
-      }
+      const transcript = event.results[0][0].transcript
+      recognition.stop()
+      sendMessage(transcript)
     }
 
     recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
       if (event.error !== "aborted") {
         setStatus("idle")
-        setError("Microphone error: " + event.error)
+        setErrorMsg(`Mic error: ${event.error}`)
+        setTimeout(() => setErrorMsg(null), 3000)
       }
     }
 
     recognition.onend = () => {
-      if (status === "listening") setStatus("idle")
+      // Guard: only reset if still in listening (not yet moved to thinking)
+      setStatus((prev) => (prev === "listening" ? "idle" : prev))
     }
 
     recognition.start()
-  }, [sendMessage, status])
+  }, [sendMessage])
 
   const stopListening = useCallback(() => {
     recognitionRef.current?.stop()
     setStatus("idle")
-    setTranscript("")
   }, [])
 
   const stopSpeaking = useCallback(() => {
@@ -252,206 +234,103 @@ export function VoiceWidget() {
     setStatus("idle")
   }, [])
 
-  const handleMicClick = useCallback(() => {
-    if (!conversationId) return
-    if (status === "listening") {
-      stopListening()
-    } else if (status === "speaking") {
-      stopSpeaking()
-    } else if (status === "idle") {
-      startListening()
-    }
-  }, [status, conversationId, startListening, stopListening, stopSpeaking])
+  // ── Main click handler ─────────────────────────────────────────────────────
+  const handleClick = useCallback(() => {
+    if (!isReady) return
+    if (status === "idle") return startListening()
+    if (status === "listening") return stopListening()
+    if (status === "speaking") return stopSpeaking()
+    // "thinking" — do nothing, let it resolve
+  }, [status, isReady, startListening, stopListening, stopSpeaking])
 
-  const handleClose = () => {
-    stopListening()
-    stopSpeaking()
-    setOpen(false)
-  }
-
-  // ── Mic button appearance ────────────────────────────────────────────────────
-  const micBtnClass = (() => {
-    const base =
-      "relative flex items-center justify-center w-12 h-12 rounded-full transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
-    if (status === "listening")
-      return `${base} bg-destructive text-destructive-foreground shadow-lg scale-110`
-    if (status === "speaking")
-      return `${base} bg-accent text-accent-foreground shadow-lg`
-    if (status === "thinking")
-      return `${base} bg-muted text-muted-foreground`
-    return `${base} bg-primary text-primary-foreground hover:bg-primary/90 shadow-md hover:shadow-lg hover:scale-105`
-  })()
+  // ── Derived UI values ──────────────────────────────────────────────────────
+  const cfg = STATUS_CONFIG[status]
+  const showLabel = status !== "idle" || !!errorMsg
+  const labelText = errorMsg ?? cfg.label
+  const isThinking = status === "thinking"
+  const isDisabled = isThinking || !isReady
 
   return (
-    <>
-      {/* Floating trigger button */}
-      {!open && (
+    <div
+      className="fixed bottom-8 right-8 z-50 flex flex-col items-end gap-2"
+      aria-live="polite"
+    >
+      {/* Status pill — floats above the button */}
+      <div
+        aria-live="polite"
+        className={[
+          "px-3 py-1.5 rounded-full text-xs font-medium tracking-wide",
+          "bg-white/95 text-gray-800 shadow-md border border-gray-100",
+          "backdrop-blur-sm transition-all duration-300",
+          showLabel ? "opacity-100 translate-y-0" : "opacity-0 translate-y-1 pointer-events-none",
+          errorMsg ? "text-red-600 border-red-200" : "",
+        ].join(" ")}
+      >
+        {labelText}
+      </div>
+
+      {/* Main floating button */}
+      <div className="relative flex items-center justify-center">
+
+        {/* Pulse rings — listening & speaking states */}
+        {cfg.pulse && (
+          <>
+            <span
+              className="absolute inset-0 rounded-full opacity-40 animate-ping"
+              style={{ backgroundColor: status === "listening" ? "#D93025" : "#107C10" }}
+              aria-hidden="true"
+            />
+            <span
+              className="absolute -inset-2.5 rounded-full opacity-20 animate-ping [animation-delay:200ms]"
+              style={{ backgroundColor: status === "listening" ? "#D93025" : "#107C10" }}
+              aria-hidden="true"
+            />
+            <span
+              className="absolute -inset-5 rounded-full opacity-10 animate-ping [animation-delay:400ms]"
+              style={{ backgroundColor: status === "listening" ? "#D93025" : "#107C10" }}
+              aria-hidden="true"
+            />
+          </>
+        )}
+
         <button
-          onClick={() => setOpen(true)}
-          aria-label="Open AI voice assistant"
-          className="fixed bottom-6 right-6 z-50 flex items-center justify-center w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          onClick={handleClick}
+          disabled={isDisabled}
+          aria-label={cfg.ariaLabel}
+          aria-pressed={status === "listening"}
+          className={[
+            "relative z-10 flex items-center justify-center",
+            "w-16 h-16 rounded-full text-white",
+            "transition-all duration-200 ease-out",
+            "focus:outline-none focus-visible:ring-4 focus-visible:ring-white/50 focus-visible:ring-offset-2",
+            "disabled:cursor-not-allowed disabled:opacity-70",
+            "select-none",
+            cfg.buttonStyle,
+            !isDisabled ? "hover:scale-105 active:scale-95" : "",
+          ].join(" ")}
         >
-          <MessageSquare className="w-6 h-6" aria-hidden="true" />
-          {/* Pulse ring */}
-          <span
-            className="absolute inset-0 rounded-full bg-primary/30 animate-ping"
-            aria-hidden="true"
-          />
+          {/* Icon */}
+          {isThinking ? (
+            <Loader2 className="w-7 h-7 animate-spin" aria-hidden="true" />
+          ) : status === "listening" ? (
+            <MicOff className="w-7 h-7" aria-hidden="true" />
+          ) : status === "speaking" ? (
+            <Volume2 className="w-7 h-7" aria-hidden="true" />
+          ) : (
+            <Mic className="w-7 h-7" aria-hidden="true" />
+          )}
+
+          {/* Connecting spinner overlay */}
+          {!isReady && !errorMsg && (
+            <span
+              className="absolute inset-0 rounded-full bg-black/20 flex items-center justify-center"
+              aria-hidden="true"
+            >
+              <Loader2 className="w-5 h-5 animate-spin text-white" />
+            </span>
+          )}
         </button>
-      )}
-
-      {/* Widget panel */}
-      {open && (
-        <div
-          role="dialog"
-          aria-label="AI voice assistant"
-          aria-modal="true"
-          className="fixed bottom-6 right-6 z-50 flex flex-col w-80 sm:w-96 rounded-2xl bg-card text-card-foreground shadow-2xl border border-border overflow-hidden"
-          style={{ maxHeight: "min(560px, calc(100dvh - 3rem))" }}
-        >
-          {/* Header */}
-          <div className="flex items-center justify-between px-4 py-3 bg-primary text-primary-foreground shrink-0">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-full bg-primary-foreground/20 flex items-center justify-center">
-                <MessageSquare className="w-4 h-4" aria-hidden="true" />
-              </div>
-              <div>
-                <p className="text-sm font-semibold leading-none">Pallet Shuttle AI</p>
-                <p className="text-xs text-primary-foreground/70 mt-0.5">
-                  {status === "idle" && "Ready"}
-                  {status === "listening" && "Listening..."}
-                  {status === "thinking" && "Thinking..."}
-                  {status === "speaking" && "Speaking..."}
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-1">
-              <button
-                onClick={() => setVoiceEnabled((v) => !v)}
-                aria-label={voiceEnabled ? "Mute voice" : "Enable voice"}
-                className="p-1.5 rounded-full hover:bg-primary-foreground/10 transition-colors"
-              >
-                {voiceEnabled ? (
-                  <Volume2 className="w-4 h-4" aria-hidden="true" />
-                ) : (
-                  <VolumeX className="w-4 h-4" aria-hidden="true" />
-                )}
-              </button>
-              <button
-                onClick={handleClose}
-                aria-label="Close assistant"
-                className="p-1.5 rounded-full hover:bg-primary-foreground/10 transition-colors"
-              >
-                <X className="w-4 h-4" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-
-          {/* Messages */}
-          <div
-            role="log"
-            aria-live="polite"
-            aria-label="Conversation"
-            className="flex-1 overflow-y-auto px-4 py-3 space-y-3 min-h-0"
-          >
-            {messages.map((msg) => (
-              <div
-                key={msg.id}
-                className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
-              >
-                <div
-                  className={`max-w-[80%] rounded-2xl px-3 py-2 text-sm leading-relaxed ${
-                    msg.role === "user"
-                      ? "bg-primary text-primary-foreground rounded-br-sm"
-                      : "bg-muted text-foreground rounded-bl-sm"
-                  }`}
-                >
-                  {msg.text}
-                </div>
-              </div>
-            ))}
-
-            {/* Interim transcript */}
-            {transcript && (
-              <div className="flex justify-end">
-                <div className="max-w-[80%] rounded-2xl rounded-br-sm px-3 py-2 text-sm bg-primary/40 text-primary-foreground italic">
-                  {transcript}
-                </div>
-              </div>
-            )}
-
-            {/* Thinking indicator */}
-            {status === "thinking" && (
-              <div className="flex justify-start">
-                <div className="bg-muted rounded-2xl rounded-bl-sm px-4 py-2 flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-muted-foreground animate-bounce [animation-delay:0ms]" />
-                  <span className="w-1.5 h-1.5 rounded-full bg-muted-foreground animate-bounce [animation-delay:150ms]" />
-                  <span className="w-1.5 h-1.5 rounded-full bg-muted-foreground animate-bounce [animation-delay:300ms]" />
-                </div>
-              </div>
-            )}
-
-            {/* Error */}
-            {error && (
-              <p className="text-xs text-destructive text-center px-2">{error}</p>
-            )}
-
-            <div ref={messagesEndRef} />
-          </div>
-
-          {/* Controls */}
-          <div className="flex items-center justify-center gap-4 px-4 py-4 border-t border-border shrink-0 bg-card">
-            {/* Initializing state */}
-            {!conversationId && !error && (
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                Connecting...
-              </div>
-            )}
-
-            {/* Mic button */}
-            {(conversationId || error) && (
-              <>
-                <button
-                  onClick={handleMicClick}
-                  disabled={status === "thinking" || !conversationId}
-                  aria-label={
-                    status === "listening"
-                      ? "Stop listening"
-                      : status === "speaking"
-                      ? "Stop speaking"
-                      : "Start voice input"
-                  }
-                  className={micBtnClass}
-                >
-                  {status === "thinking" ? (
-                    <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
-                  ) : status === "listening" ? (
-                    <MicOff className="w-5 h-5" aria-hidden="true" />
-                  ) : (
-                    <Mic className="w-5 h-5" aria-hidden="true" />
-                  )}
-
-                  {/* Listening pulse rings */}
-                  {status === "listening" && (
-                    <>
-                      <span className="absolute inset-0 rounded-full bg-destructive/30 animate-ping" aria-hidden="true" />
-                      <span className="absolute -inset-2 rounded-full border-2 border-destructive/20 animate-ping [animation-delay:150ms]" aria-hidden="true" />
-                    </>
-                  )}
-                </button>
-
-                <p className="text-xs text-muted-foreground text-center w-28">
-                  {status === "idle" && "Tap mic to speak"}
-                  {status === "listening" && "Tap to stop"}
-                  {status === "thinking" && "Getting response..."}
-                  {status === "speaking" && "Tap to stop audio"}
-                </p>
-              </>
-            )}
-          </div>
-        </div>
-      )}
-    </>
+      </div>
+    </div>
   )
 }
