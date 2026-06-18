@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { FloatingCTA } from '@/components/floating-cta'
+import { VoiceWidget } from '@/components/voice-widget'
 import { JsonLd, organizationSchema, websiteSchema } from '@/components/json-ld'
 import './globals.css'
 
@@ -90,6 +91,7 @@ export default function RootLayout({
         <JsonLd id="schema-website" data={websiteSchema} />
         {children}
         <FloatingCTA />
+        <VoiceWidget />
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>
