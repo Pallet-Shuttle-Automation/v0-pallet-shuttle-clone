@@ -402,6 +402,48 @@
   background: linear-gradient(180deg, oklch(0.98 0.005 240) 0%, oklch(0.94 0.015 250) 100%);
 }
 
+/* ElevenLabs ConvAI widget — make the floating call button lively and eye-catching.
+   The widget lives in a shadow DOM, but we can animate its light-DOM host element.
+   A transform on the host establishes a containing block, so the gentle float moves
+   the inner fixed button, while the pulsing drop-shadow creates an attention glow. */
+@keyframes convai-float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes convai-glow {
+  0%, 100% {
+    filter: drop-shadow(0 6px 14px oklch(0.68 0.2 45 / 0.35))
+      drop-shadow(0 0 0 oklch(0.68 0.2 45 / 0));
+  }
+  50% {
+    filter: drop-shadow(0 10px 22px oklch(0.68 0.2 45 / 0.55))
+      drop-shadow(0 0 26px oklch(0.68 0.2 45 / 0.6));
+  }
+}
+
+elevenlabs-convai {
+  animation: convai-float 3.2s ease-in-out infinite,
+    convai-glow 2.4s ease-in-out infinite;
+  transition: transform 0.3s ease;
+  will-change: transform, filter;
+}
+
+elevenlabs-convai:hover {
+  animation-play-state: paused;
+  transform: scale(1.06) translateY(-4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  elevenlabs-convai {
+    animation: none;
+  }
+}
+
 /* Image rendering optimization to prevent flickering and layout shift */
 img {
   -webkit-font-smoothing: antialiased;
