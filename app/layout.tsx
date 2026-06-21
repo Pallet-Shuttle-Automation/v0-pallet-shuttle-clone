@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { FloatingCTA } from '@/components/floating-cta'
-import { VoiceWidget } from '@/components/voice-widget'
+import { ElevenLabsWidget } from '@/components/elevenlabs-widget'
 import { JsonLd, organizationSchema, websiteSchema } from '@/components/json-ld'
 import './globals.css'
 
@@ -91,8 +91,7 @@ export default function RootLayout({
         <JsonLd id="schema-website" data={websiteSchema} />
         {children}
         <FloatingCTA />
-        {/* VOICE WIDGET DISABLED — re-enable by uncommenting the line below once Copilot Studio is configured */}
-        {/* <VoiceWidget /> */}
+        <ElevenLabsWidget />
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>
