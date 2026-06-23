@@ -6,10 +6,11 @@ import { PageHero } from "@/components/page-hero"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
-import { Phone, Mail, MapPin, Clock, Calendar, ArrowRight, Loader2, CheckCircle } from "lucide-react"
+import { Phone, Mail, MapPin, Clock, Calendar, ArrowRight, Loader2 } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import Link from "next/link"
 import { useState, useEffect, FormEvent } from "react"
+import { useRouter } from "next/navigation"
 import { useGoogleReCaptcha } from "react-google-recaptcha-v3"
 
 const contactArticles = [
@@ -37,8 +38,8 @@ const contactArticles = [
 ]
 
 export default function ContactPage() {
+  const router = useRouter()
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [isSubmitted, setIsSubmitted] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [formLoadTimestamp, setFormLoadTimestamp] = useState<number>(0)
   const { executeRecaptcha } = useGoogleReCaptcha()
@@ -60,10 +61,9 @@ export default function ContactPage() {
     const honeypotFax = formData.get("faxNumber") as string
     
     if (honeypotWebsite || honeypotFax) {
-      // Silently reject but show success to not alert bots
+      // Silently reject but redirect to thank-you to not alert bots
       setTimeout(() => {
-        setIsSubmitted(true)
-        setIsSubmitting(false)
+        router.push('/thank-you')
       }, 1000)
       return
     }
@@ -106,7 +106,7 @@ export default function ContactPage() {
       const result = await response.json()
 
       if (response.ok) {
-        setIsSubmitted(true)
+        router.push('/thank-you')
       } else if (response.status === 403) {
         // Spam detected
         setError(result.error || "Your submission was flagged as potential spam. If this is a mistake, please contact us directly at info@palletshuttle.com.")
@@ -145,27 +145,7 @@ export default function ContactPage() {
                   <p className="text-muted-foreground mb-6 sm:mb-8 text-sm sm:text-base">
                     Fill out the form below and one of our storage consultants will reach out to discuss your project.
                   </p>
-                  {isSubmitted ? (
-                    <div className="text-center py-12">
-                      <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <CheckCircle className="w-8 h-8 text-green-600" />
-                      </div>
-                      <h3 className="text-xl font-bold text-foreground mb-2">Thank You!</h3>
-                      <p className="text-muted-foreground mb-6">
-                        Your request has been submitted successfully. One of our storage consultants will contact you within 24 hours.
-                      </p>
-                      <Button 
-                        variant="outline" 
-                        onClick={() => {
-                          setIsSubmitted(false)
-                          setFormLoadTimestamp(Date.now())
-                        }}
-                      >
-                        Submit Another Request
-                      </Button>
-                    </div>
-                  ) : (
-                    <form onSubmit={handleSubmit} className="space-y-6">
+                  <form onSubmit={handleSubmit} className="space-y-6">
                       {/* Honeypot fields - hidden from users but bots will fill them */}
                       <div className="absolute -left-[9999px] opacity-0 pointer-events-none" aria-hidden="true">
                         <label htmlFor="website">Website</label>
@@ -300,7 +280,6 @@ export default function ContactPage() {
                         )}
                       </Button>
                     </form>
-                  )}
                 </div>
 
                 {/* Contact Info */}
