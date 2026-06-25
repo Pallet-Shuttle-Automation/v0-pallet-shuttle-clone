@@ -2,8 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { FloatingCTA } from '@/components/floating-cta'
-// Chatbot temporarily hidden — kept in standby for future use.
-// import { ElevenLabsWidget } from '@/components/elevenlabs-widget'
+import { ElevenLabsWidget } from '@/components/elevenlabs-widget'
 import { JsonLd, organizationSchema, websiteSchema } from '@/components/json-ld'
 import './globals.css'
 
@@ -92,8 +91,7 @@ export default function RootLayout({
         <JsonLd id="schema-website" data={websiteSchema} />
         {children}
         <FloatingCTA />
-        {/* Chatbot temporarily hidden — re-enable by uncommenting the import and this line. */}
-        {/* <ElevenLabsWidget /> */}
+        <ElevenLabsWidget />
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>
