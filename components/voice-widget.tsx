@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useRef, useEffect, useCallback } from "react"
+import Link from "next/link"
 import {
   Mic,
   MicOff,
@@ -12,6 +13,8 @@ import {
   MessageCircle,
   Bot,
   User,
+  Calculator,
+  Mail,
 } from "lucide-react"
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -426,6 +429,26 @@ export function VoiceWidget() {
                     {s}
                   </button>
                 ))}
+              </div>
+
+              {/* Quick action buttons */}
+              <div className="flex flex-col gap-2 w-full mt-3">
+                <Link
+                  href="/warehouse-storage-calculator"
+                  onClick={() => setIsOpen(false)}
+                  className="flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-colors shadow-sm"
+                >
+                  <Calculator className="w-4 h-4" />
+                  Space Calculator
+                </Link>
+                <Link
+                  href="/contact"
+                  onClick={() => setIsOpen(false)}
+                  className="flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-xl border border-primary/30 bg-primary/5 text-primary text-xs font-semibold hover:bg-primary/10 transition-colors"
+                >
+                  <Mail className="w-4 h-4" />
+                  Contact Us
+                </Link>
               </div>
             </div>
           )}
