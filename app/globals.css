@@ -42,6 +42,10 @@
   --section-dark: oklch(0.25 0.06 250);
   --section-dark-foreground: oklch(0.95 0 0);
   --section-alt: oklch(0.94 0.015 250);
+
+  /* Storage calculator CTA (bright cyan-blue) */
+  --storage-calc: oklch(0.62 0.14 220);
+  --storage-calc-foreground: oklch(1 0 0);
 }
 
 .dark {
@@ -124,6 +128,8 @@
   --color-section-dark: var(--section-dark);
   --color-section-dark-foreground: var(--section-dark-foreground);
   --color-section-alt: var(--section-alt);
+  --color-storage-calc: var(--storage-calc);
+  --color-storage-calc-foreground: var(--storage-calc-foreground);
 }
 
 @layer base {
@@ -236,6 +242,33 @@
   }
   to {
     transform: rotateY(360deg);
+  }
+}
+
+/* Storage Space Calculator CTA pulsing ring */
+@keyframes storage-calc-pulse {
+  0% {
+    box-shadow: 0 0 0 0 oklch(0.62 0.14 220 / 0.6);
+  }
+  70% {
+    box-shadow: 0 0 0 8px oklch(0.62 0.14 220 / 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 oklch(0.62 0.14 220 / 0);
+  }
+}
+
+.storage-calc-cta {
+  animation: storage-calc-pulse 2s ease-out infinite;
+}
+
+.storage-calc-cta:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .storage-calc-cta {
+    animation: none;
   }
 }
 

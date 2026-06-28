@@ -3,7 +3,7 @@
 import { useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
-import { Menu, X, Phone, ChevronDown, Globe, Calendar, ArrowRight } from "lucide-react"
+import { Menu, X, Phone, ChevronDown, Globe, Calendar, ArrowRight, Calculator } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { LanguageTranslator } from "@/components/language-translator"
 import {
@@ -114,6 +114,17 @@ export function Header() {
               <LanguageTranslator />
             </div>
           </div>
+
+          {/* Storage Space Calculator CTA */}
+          <Link
+            href="/warehouse-storage-calculator"
+            className="storage-calc-cta group relative flex items-center gap-1.5 rounded-full bg-storage-calc px-3 py-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-wide text-storage-calc-foreground shadow-md transition-transform hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-storage-calc-foreground/60"
+          >
+            <Calculator className="h-3.5 w-3.5 shrink-0" />
+            <span className="hidden sm:inline">Storage Space Calculator</span>
+            <span className="sm:hidden">Calculator</span>
+          </Link>
+
           <a href="tel:+16154889934" className="flex items-center gap-1.5 hover:opacity-80 mr-6 lg:mr-10">
             <Phone className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">(615)-488-9934</span>
