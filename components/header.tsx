@@ -118,7 +118,7 @@ export function Header() {
           {/* Storage Space Calculator CTA */}
           <Link
             href="/warehouse-storage-calculator"
-            className="storage-calc-cta group relative flex items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-wide text-accent-foreground shadow-md transition-transform hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-foreground/60"
+            className="storage-calc-cta group relative flex items-center gap-1.5 rounded-full bg-storage-calc px-3 py-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-wide text-storage-calc-foreground shadow-md transition-transform hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-storage-calc-foreground/60"
           >
             <Calculator className="h-3.5 w-3.5 shrink-0" />
             <span className="hidden sm:inline">Storage Space Calculator</span>
