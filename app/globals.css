@@ -239,6 +239,33 @@
   }
 }
 
+/* Storage Space Calculator CTA pulsing ring */
+@keyframes storage-calc-pulse {
+  0% {
+    box-shadow: 0 0 0 0 oklch(0.68 0.2 45 / 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 8px oklch(0.68 0.2 45 / 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 oklch(0.68 0.2 45 / 0);
+  }
+}
+
+.storage-calc-cta {
+  animation: storage-calc-pulse 2s ease-out infinite;
+}
+
+.storage-calc-cta:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .storage-calc-cta {
+    animation: none;
+  }
+}
+
 /* AI data-flow pipeline animations */
 @keyframes flow-right {
   0% {
