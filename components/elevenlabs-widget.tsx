@@ -3,7 +3,7 @@
 import Script from "next/script"
 import Link from "next/link"
 import { createElement } from "react"
-import { Calculator, Mail } from "lucide-react"
+import { Calculator, Mail, Phone } from "lucide-react"
 
 // The ElevenLabs ConvAI widget is a custom element registered by the embed
 // script below. TypeScript/JSX doesn't know about the tag, so we render it
@@ -27,6 +27,14 @@ export function ElevenLabsWidget() {
     <>
       {/* Quick action buttons stacked above the chat bubble */}
       <div className="fixed bottom-44 right-5 z-[60] flex flex-col items-end gap-2">
+        <a
+          href="tel:+19516292427"
+          aria-label="Call us at (951) 629-2427"
+          className="flex items-center gap-2 rounded-full bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground shadow-lg transition-transform hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 no-underline"
+        >
+          <Phone className="h-4 w-4" />
+          Call (951) 629-2427
+        </a>
         <Link
           href="/warehouse-storage-calculator"
           className="flex items-center gap-2 rounded-full bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground shadow-lg transition-transform hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
