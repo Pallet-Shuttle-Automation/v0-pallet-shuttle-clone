@@ -118,7 +118,7 @@ export function Header() {
           {/* Storage Space Calculator CTA */}
           <Link
             href="/warehouse-storage-calculator"
-            className="storage-calc-cta group relative flex items-center gap-1.5 rounded-full bg-storage-calc px-3 py-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-wide text-storage-calc-foreground shadow-md transition-transform hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-storage-calc-foreground/60"
+            className="storage-calc-cta group relative flex items-center gap-1.5 overflow-hidden rounded-full border-2 border-storage-calc-foreground/80 bg-storage-calc px-3 py-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-wide text-storage-calc-foreground shadow-md transition-transform hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-storage-calc-foreground/60"
           >
             <Calculator className="h-3.5 w-3.5 shrink-0" />
             <span className="hidden sm:inline">Storage Space Calculator</span>
@@ -268,6 +268,14 @@ export function Header() {
           {isMenuOpen && (
             <div className="xl:hidden pt-4 pb-2 border-t mt-4">
               <div className="flex flex-col gap-3 notranslate" translate="no">
+                <Link
+                  href="/warehouse-storage-calculator"
+                  onClick={() => setIsMenuOpen(false)}
+                  className="storage-calc-cta group relative flex items-center justify-center gap-2 overflow-hidden rounded-full border-2 border-storage-calc-foreground/80 bg-storage-calc px-4 py-2.5 text-sm font-bold uppercase tracking-wide text-storage-calc-foreground shadow-md transition-transform hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-storage-calc-foreground/60"
+                >
+                  <Calculator className="h-4 w-4 shrink-0" />
+                  Storage Space Calculator
+                </Link>
                 {navItems.map((item) => (
                   <Link
                     key={item.label}

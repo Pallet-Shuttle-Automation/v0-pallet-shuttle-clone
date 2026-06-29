@@ -262,12 +262,42 @@
   animation: storage-calc-pulse 2s ease-out infinite;
 }
 
+/* Sweeping shine for extra life */
+@keyframes storage-calc-shine {
+  0% {
+    left: -150%;
+  }
+  60%,
+  100% {
+    left: 150%;
+  }
+}
+
+.storage-calc-cta::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -150%;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(
+    120deg,
+    transparent,
+    oklch(1 0 0 / 0.45),
+    transparent
+  );
+  transform: skewX(-20deg);
+  animation: storage-calc-shine 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
 .storage-calc-cta:hover {
   animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .storage-calc-cta {
+  .storage-calc-cta,
+  .storage-calc-cta::after {
     animation: none;
   }
 }
