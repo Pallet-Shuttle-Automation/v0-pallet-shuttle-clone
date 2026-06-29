@@ -8,7 +8,6 @@ import { X, Phone, Send, Loader2, MessageSquare, Mic, MicOff } from "lucide-reac
 // ─── Config ─────────────────────────────────────────────────────────────────
 
 const CALL_NUMBER = "+19516292427"
-const CALL_DISPLAY = "(951) 629-2427"
 const AGENT_AVATAR = "/images/assistant-avatar.png"
 const AGENT_NAME = "Lucy"
 
@@ -286,10 +285,7 @@ function ChatWidgetInner() {
               <span className="absolute inset-0 rounded-full bg-primary-foreground/20 animate-ping" />
               <Phone className="relative w-5 h-5" />
             </span>
-            <span className="flex flex-col">
-              <span className="text-sm font-semibold leading-tight">Start a call with me</span>
-              <span className="text-xs text-primary-foreground/80">{CALL_DISPLAY}</span>
-            </span>
+            <span className="text-sm font-semibold leading-tight">Start a call with me</span>
           </a>
         </div>
 
