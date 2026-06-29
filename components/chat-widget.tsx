@@ -372,7 +372,7 @@ function ChatWidgetInner() {
       </div>
 
       {/* ── Launcher ───────────────────────────────────────────────────── */}
-      <div className="flex items-center gap-2.5">
+      <div className={["flex items-center gap-2.5", !isOpen ? "chat-launcher-float" : ""].join(" ")}>
         {/* "Click to talk to me" pill — only in the small/collapsed version */}
         {!isOpen && (
           <button
@@ -398,7 +398,12 @@ function ChatWidgetInner() {
               <span className="absolute -inset-1 rounded-full bg-primary/15 animate-pulse" />
             </>
           )}
-          <span className="relative flex w-14 h-14 items-center justify-center overflow-hidden rounded-full bg-primary text-primary-foreground shadow-2xl ring-2 ring-primary-foreground/30">
+          <span
+            className={[
+              "relative flex w-14 h-14 items-center justify-center overflow-hidden rounded-full bg-primary text-primary-foreground shadow-2xl ring-2 ring-primary-foreground/30",
+              !isOpen ? "chat-launcher-glow" : "",
+            ].join(" ")}
+          >
             {isOpen ? (
               <X className="w-6 h-6" />
             ) : (
