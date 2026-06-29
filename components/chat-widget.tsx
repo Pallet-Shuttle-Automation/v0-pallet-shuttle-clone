@@ -14,6 +14,13 @@ const AGENT_NAME = "Lucy"
 // Public ElevenLabs agent. Same agent used by the embed widget.
 const AGENT_ID = "agent_3001kvkz155zf2y9z3a5kjsz6dms"
 
+// Per-browser-session keys. ElevenLabs fires its "first message" greeting on
+// every new session/connection, which otherwise repeats on each refresh or
+// reconnect. We track that Lucy has already greeted (and keep the transcript)
+// so the conversation feels continuous instead of re-announcing itself.
+const GREETED_KEY = "lucy_greeted"
+const TRANSCRIPT_KEY = "lucy_transcript"
+
 type Mode = "text" | "voice"
 
 // ─── Types ──────────────────────────────────────────────────────────────────
@@ -86,6 +93,13 @@ function ChatWidgetInner() {
   const pendingRef = useRef<string[]>([])
   // Keep the current mode readable inside callbacks without stale closures.
   const modeRef = useRef<Mode>("text")
+  // True right after a session starts — the next bot message is the agent's
+  // opening greeting, which we suppress if Lucy has already greeted.
+  const awaitingGreetingRef = useRef(false)
+  // Whether Lucy has greeted in this browser session (persisted).
+  const greetedRef = useRef(false)
+  // Guards persistence until after we've restored from sessionStorage.
+  const hydratedRef = useRef(false)
 
   const conversation = useConversation({
     onConnect: () => {
@@ -103,6 +117,20 @@ function ChatWidgetInner() {
       // skip echoing it back. In voice mode we render both sides of the
       // live transcript.
       if (isUser && modeRef.current === "text") return
+      // The first bot message after a session starts is the agent's greeting.
+      if (!isUser && awaitingGreetingRef.current) {
+        awaitingGreetingRef.current = false
+        if (greetedRef.current) {
+          // Already greeted in this browser session — drop the repeat.
+          return
+        }
+        greetedRef.current = true
+        try {
+          sessionStorage.setItem(GREETED_KEY, "1")
+        } catch {
+          // sessionStorage unavailable — greeting will simply show again.
+        }
+      }
       setMessages((prev) => [...prev, { id: uid(), role: isUser ? "user" : "bot", text: msg.message as string }])
     },
     onError: (error: unknown) => {
@@ -113,6 +141,31 @@ function ChatWidgetInner() {
 
   const isConnected = conversation.status === "connected"
 
+  // Restore greeting flag + transcript from this browser session on mount.
+  useEffect(() => {
+    try {
+      greetedRef.current = sessionStorage.getItem(GREETED_KEY) === "1"
+      const saved = sessionStorage.getItem(TRANSCRIPT_KEY)
+      if (saved) {
+        const parsed = JSON.parse(saved) as Message[]
+        if (Array.isArray(parsed) && parsed.length) setMessages(parsed)
+      }
+    } catch {
+      // Ignore unavailable/corrupt storage.
+    }
+    hydratedRef.current = true
+  }, [])
+
+  // Persist the transcript so a refresh keeps the conversation visible.
+  useEffect(() => {
+    if (!hydratedRef.current) return
+    try {
+      sessionStorage.setItem(TRANSCRIPT_KEY, JSON.stringify(messages))
+    } catch {
+      // Ignore storage write failures.
+    }
+  }, [messages])
+
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
   }, [messages])
@@ -121,6 +174,8 @@ function ChatWidgetInner() {
   const connect = useCallback(
     (targetMode: Mode) => {
       modeRef.current = targetMode
+      // The next bot message from this fresh session is its opening greeting.
+      awaitingGreetingRef.current = true
       setIsConnecting(true)
       try {
         if (conversation.status === "connected" || conversation.status === "connecting") {
