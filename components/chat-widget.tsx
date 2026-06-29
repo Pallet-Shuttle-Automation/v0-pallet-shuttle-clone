@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect, useCallback } from "react"
 import Image from "next/image"
 import { ConversationProvider, useConversation } from "@elevenlabs/react"
-import { X, Phone, Send, Loader2 } from "lucide-react"
+import { X, Phone, Send, Loader2, MessageSquare, Mic, MicOff } from "lucide-react"
 
 // ─── Config ─────────────────────────────────────────────────────────────────
 
@@ -12,8 +12,10 @@ const CALL_DISPLAY = "(951) 629-2427"
 const AGENT_AVATAR = "/images/assistant-avatar.png"
 const AGENT_NAME = "Lucy"
 
-// Public ElevenLabs agent (text-only mode). Same agent used by the embed widget.
+// Public ElevenLabs agent. Same agent used by the embed widget.
 const AGENT_ID = "agent_3001kvkz155zf2y9z3a5kjsz6dms"
+
+type Mode = "text" | "voice"
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -76,26 +78,33 @@ export function ChatWidget() {
 
 function ChatWidgetInner() {
   const [isOpen, setIsOpen] = useState(false)
+  const [mode, setMode] = useState<Mode>("text")
   const [messages, setMessages] = useState<Message[]>([])
   const [inputText, setInputText] = useState("")
   const [isConnecting, setIsConnecting] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement | null>(null)
   // Messages typed before the session is connected, flushed on connect.
   const pendingRef = useRef<string[]>([])
+  // Keep the current mode readable inside callbacks without stale closures.
+  const modeRef = useRef<Mode>("text")
 
   const conversation = useConversation({
-    textOnly: true,
     onConnect: () => {
       setIsConnecting(false)
-      // Flush any messages the user sent while connecting.
+      // Flush any text messages queued while connecting (text mode only).
       if (pendingRef.current.length) {
         pendingRef.current.forEach((text) => conversation.sendUserMessage(text))
         pendingRef.current = []
       }
     },
     onMessage: (msg: { message?: string; source?: string }) => {
-      if (!msg?.message || msg.source === "user") return
-      setMessages((prev) => [...prev, { id: uid(), role: "bot", text: msg.message as string }])
+      if (!msg?.message) return
+      const isUser = msg.source === "user"
+      // In text mode the user bubble is added optimistically on submit, so
+      // skip echoing it back. In voice mode we render both sides of the
+      // live transcript.
+      if (isUser && modeRef.current === "text") return
+      setMessages((prev) => [...prev, { id: uid(), role: isUser ? "user" : "bot", text: msg.message as string }])
     },
     onError: (error: unknown) => {
       setIsConnecting(false)
@@ -109,24 +118,42 @@ function ChatWidgetInner() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
   }, [messages])
 
-  // Lazily start the text session the first time the panel is opened.
-  const ensureSession = useCallback(() => {
-    if (isConnected || isConnecting) return
-    setIsConnecting(true)
-    try {
-      conversation.startSession({ agentId: AGENT_ID })
-    } catch (error) {
-      setIsConnecting(false)
-      console.log("[v0] Failed to start ElevenLabs session:", error)
-    }
-  }, [conversation, isConnected, isConnecting])
+  // Start (or restart) a session in the requested mode.
+  const connect = useCallback(
+    (targetMode: Mode) => {
+      modeRef.current = targetMode
+      setIsConnecting(true)
+      try {
+        if (conversation.status === "connected" || conversation.status === "connecting") {
+          conversation.endSession()
+        }
+        conversation.startSession({
+          agentId: AGENT_ID,
+          connectionType: targetMode === "voice" ? "webrtc" : "websocket",
+          textOnly: targetMode === "text",
+        } as Parameters<typeof conversation.startSession>[0])
+      } catch (error) {
+        setIsConnecting(false)
+        console.log("[v0] Failed to start ElevenLabs session:", error)
+      }
+    },
+    [conversation],
+  )
 
   const handleToggle = () => {
     setIsOpen((open) => {
       const next = !open
-      if (next) ensureSession()
+      if (next && conversation.status !== "connected" && conversation.status !== "connecting") {
+        connect(modeRef.current)
+      }
       return next
     })
+  }
+
+  const switchMode = (targetMode: Mode) => {
+    if (targetMode === mode) return
+    setMode(targetMode)
+    connect(targetMode)
   }
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -138,13 +165,26 @@ function ChatWidgetInner() {
     if (isConnected) {
       conversation.sendUserMessage(trimmed)
     } else {
-      // Queue it and make sure a session is starting; it flushes on connect.
       pendingRef.current.push(trimmed)
-      ensureSession()
+      connect("text")
     }
   }
 
+  const toggleMute = () => {
+    conversation.setMuted(!conversation.isMuted)
+  }
+
   const canSend = inputText.trim().length > 0
+
+  const statusLabel = isConnecting
+    ? "Connecting…"
+    : isConnected
+      ? mode === "voice"
+        ? conversation.isSpeaking
+          ? "Speaking…"
+          : "Listening…"
+        : "Online"
+      : "How can we help?"
 
   return (
     <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3 font-sans">
@@ -175,12 +215,8 @@ function ChatWidgetInner() {
               />
             </div>
             <div>
-              <p className="text-primary-foreground font-semibold text-sm leading-tight">
-                {AGENT_NAME} · Pallet Shuttle
-              </p>
-              <span className="text-primary-foreground/70 text-[11px]">
-                {isConnecting ? "Connecting…" : isConnected ? "Online" : "How can we help?"}
-              </span>
+              <p className="text-primary-foreground font-semibold text-sm leading-tight">{AGENT_NAME} · Pallet Shuttle</p>
+              <span className="text-primary-foreground/70 text-[11px]">{statusLabel}</span>
             </div>
           </div>
           <button
@@ -189,6 +225,36 @@ function ChatWidgetInner() {
             className="w-8 h-8 rounded-full flex items-center justify-center text-primary-foreground/70 hover:text-primary-foreground hover:bg-primary-foreground/10 transition-colors"
           >
             <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Mode toggle */}
+        <div className="flex-shrink-0 border-b border-border bg-muted/40 p-1.5 flex gap-1">
+          <button
+            onClick={() => switchMode("text")}
+            aria-pressed={mode === "text"}
+            className={[
+              "flex-1 flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium transition-colors",
+              mode === "text"
+                ? "bg-card text-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground",
+            ].join(" ")}
+          >
+            <MessageSquare className="w-3.5 h-3.5" />
+            Chat
+          </button>
+          <button
+            onClick={() => switchMode("voice")}
+            aria-pressed={mode === "voice"}
+            className={[
+              "flex-1 flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium transition-colors",
+              mode === "voice"
+                ? "bg-card text-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground",
+            ].join(" ")}
+          >
+            <Mic className="w-3.5 h-3.5" />
+            Voice
           </button>
         </div>
 
@@ -208,12 +274,9 @@ function ChatWidgetInner() {
             </span>
           </a>
 
-          {/* Chat messages */}
+          {/* Chat / transcript messages */}
           {messages.map((msg) => (
-            <div
-              key={msg.id}
-              className={["flex", msg.role === "user" ? "justify-end" : "justify-start"].join(" ")}
-            >
+            <div key={msg.id} className={["flex", msg.role === "user" ? "justify-end" : "justify-start"].join(" ")}>
               <div
                 className={[
                   "max-w-[80%] px-3.5 py-2.5 text-sm leading-relaxed rounded-2xl",
@@ -229,39 +292,66 @@ function ChatWidgetInner() {
 
           {messages.length === 0 && (
             <p className="text-xs text-muted-foreground text-center leading-relaxed px-2">
-              Tap the button above to call us directly, or type a message below to chat with our assistant.
+              {mode === "voice"
+                ? "Switch on your mic and start talking to Lucy — the live transcript appears here."
+                : "Tap the button above to call us directly, or type a message below to chat with our assistant."}
             </p>
           )}
 
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Input bar */}
-        <form
-          onSubmit={handleSubmit}
-          className="flex-shrink-0 border-t border-border bg-card px-3 py-3 flex items-center gap-2"
-        >
-          <input
-            type="text"
-            value={inputText}
-            onChange={(e) => setInputText(e.target.value)}
-            placeholder="Type a message…"
-            className="flex-1 bg-muted rounded-full px-4 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none border border-transparent focus:border-primary/40 transition-colors"
-          />
-          <button
-            type="submit"
-            disabled={!canSend}
-            aria-label="Send message"
-            className={[
-              "w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 transition-all",
-              canSend
-                ? "bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm"
-                : "bg-muted text-muted-foreground cursor-not-allowed",
-            ].join(" ")}
+        {/* Footer — input bar (text) or mic controls (voice) */}
+        {mode === "text" ? (
+          <form
+            onSubmit={handleSubmit}
+            className="flex-shrink-0 border-t border-border bg-card px-3 py-3 flex items-center gap-2"
           >
-            {isConnecting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-          </button>
-        </form>
+            <input
+              type="text"
+              value={inputText}
+              onChange={(e) => setInputText(e.target.value)}
+              placeholder="Type a message…"
+              className="flex-1 bg-muted rounded-full px-4 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none border border-transparent focus:border-primary/40 transition-colors"
+            />
+            <button
+              type="submit"
+              disabled={!canSend}
+              aria-label="Send message"
+              className={[
+                "w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 transition-all",
+                canSend
+                  ? "bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm"
+                  : "bg-muted text-muted-foreground cursor-not-allowed",
+              ].join(" ")}
+            >
+              {isConnecting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+            </button>
+          </form>
+        ) : (
+          <div className="flex-shrink-0 border-t border-border bg-card px-4 py-3 flex items-center justify-center gap-3">
+            {isConnecting ? (
+              <span className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Loader2 className="w-4 h-4 animate-spin" />
+                Connecting…
+              </span>
+            ) : (
+              <button
+                onClick={toggleMute}
+                aria-label={conversation.isMuted ? "Unmute microphone" : "Mute microphone"}
+                className={[
+                  "flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors",
+                  conversation.isMuted
+                    ? "bg-muted text-muted-foreground hover:text-foreground"
+                    : "bg-primary text-primary-foreground hover:bg-primary/90",
+                ].join(" ")}
+              >
+                {conversation.isMuted ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+                {conversation.isMuted ? "Mic muted" : "Mic on"}
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       {/* ── Launcher bubble ────────────────────────────────────────────── */}
