@@ -1,13 +1,16 @@
 "use client"
 
 import { useState, useRef, useEffect, useCallback } from "react"
+import Image from "next/image"
 import { ConversationProvider, useConversation } from "@elevenlabs/react"
-import { MessageCircle, X, Phone, Bot, Send, Loader2 } from "lucide-react"
+import { X, Phone, Send, Loader2 } from "lucide-react"
 
 // ─── Config ─────────────────────────────────────────────────────────────────
 
 const CALL_NUMBER = "+19516292427"
 const CALL_DISPLAY = "(951) 629-2427"
+const AGENT_AVATAR = "/images/assistant-avatar.png"
+const AGENT_NAME = "Lucy"
 
 // Public ElevenLabs agent (text-only mode). Same agent used by the embed widget.
 const AGENT_ID = "agent_3001kvkz155zf2y9z3a5kjsz6dms"
@@ -162,12 +165,18 @@ function ChatWidgetInner() {
         {/* Header */}
         <div className="bg-primary px-4 py-3 flex items-center justify-between flex-shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-full bg-primary-foreground/15 flex items-center justify-center">
-              <Bot className="w-4 h-4 text-primary-foreground" />
+            <div className="relative w-9 h-9 rounded-full overflow-hidden bg-primary-foreground/15 flex-shrink-0 ring-2 ring-primary-foreground/20">
+              <Image
+                src={AGENT_AVATAR || "/placeholder.svg"}
+                alt={`${AGENT_NAME}, virtual assistant`}
+                fill
+                sizes="36px"
+                className="object-cover"
+              />
             </div>
             <div>
               <p className="text-primary-foreground font-semibold text-sm leading-tight">
-                Pallet Shuttle Assistance
+                {AGENT_NAME} · Pallet Shuttle
               </p>
               <span className="text-primary-foreground/70 text-[11px]">
                 {isConnecting ? "Connecting…" : isConnected ? "Online" : "How can we help?"}
@@ -260,9 +269,19 @@ function ChatWidgetInner() {
         onClick={handleToggle}
         aria-label={isOpen ? "Close assistant" : "Open assistant"}
         aria-expanded={isOpen}
-        className="w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-2xl flex items-center justify-center transition-transform hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+        className="relative w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-2xl flex items-center justify-center overflow-hidden transition-transform hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
       >
-        {isOpen ? <X className="w-6 h-6" /> : <MessageCircle className="w-6 h-6" />}
+        {isOpen ? (
+          <X className="w-6 h-6" />
+        ) : (
+          <Image
+            src={AGENT_AVATAR || "/placeholder.svg"}
+            alt={`Chat with ${AGENT_NAME}`}
+            fill
+            sizes="56px"
+            className="object-cover"
+          />
+        )}
       </button>
     </div>
   )
