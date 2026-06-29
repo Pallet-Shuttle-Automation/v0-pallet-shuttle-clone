@@ -1,15 +1,16 @@
 "use client"
 
-import { useState, useRef, useEffect } from "react"
-import { MessageCircle, X, Phone, Bot, Send } from "lucide-react"
+import { useState, useRef, useEffect, useCallback } from "react"
+import { ConversationProvider, useConversation } from "@elevenlabs/react"
+import { MessageCircle, X, Phone, Bot, Send, Loader2 } from "lucide-react"
 
 // ─── Config ─────────────────────────────────────────────────────────────────
 
 const CALL_NUMBER = "+19516292427"
 const CALL_DISPLAY = "(951) 629-2427"
 
-// Toggle this on once the ElevenLabs text agent backend is wired up.
-const TEXT_AGENT_ENABLED = false
+// Public ElevenLabs agent (text-only mode). Same agent used by the embed widget.
+const AGENT_ID = "agent_3001kvkz155zf2y9z3a5kjsz6dms"
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -57,26 +58,90 @@ function renderRichText(text: string) {
   })
 }
 
-// ─── Main Component ───────────────────────────────────────────────────────────
+// ─── Provider wrapper ─────────────────────────────────────────────────────────
+// useConversation must be used within a ConversationProvider.
 
 export function ChatWidget() {
+  return (
+    <ConversationProvider>
+      <ChatWidgetInner />
+    </ConversationProvider>
+  )
+}
+
+// ─── Main Component ───────────────────────────────────────────────────────────
+
+function ChatWidgetInner() {
   const [isOpen, setIsOpen] = useState(false)
   const [messages, setMessages] = useState<Message[]>([])
   const [inputText, setInputText] = useState("")
+  const [isConnecting, setIsConnecting] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement | null>(null)
+  // Messages typed before the session is connected, flushed on connect.
+  const pendingRef = useRef<string[]>([])
+
+  const conversation = useConversation({
+    textOnly: true,
+    onConnect: () => {
+      setIsConnecting(false)
+      // Flush any messages the user sent while connecting.
+      if (pendingRef.current.length) {
+        pendingRef.current.forEach((text) => conversation.sendUserMessage(text))
+        pendingRef.current = []
+      }
+    },
+    onMessage: (msg: { message?: string; source?: string }) => {
+      if (!msg?.message || msg.source === "user") return
+      setMessages((prev) => [...prev, { id: uid(), role: "bot", text: msg.message as string }])
+    },
+    onError: (error: unknown) => {
+      setIsConnecting(false)
+      console.log("[v0] ElevenLabs conversation error:", error)
+    },
+  })
+
+  const isConnected = conversation.status === "connected"
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
   }, [messages])
 
+  // Lazily start the text session the first time the panel is opened.
+  const ensureSession = useCallback(() => {
+    if (isConnected || isConnecting) return
+    setIsConnecting(true)
+    try {
+      conversation.startSession({ agentId: AGENT_ID })
+    } catch (error) {
+      setIsConnecting(false)
+      console.log("[v0] Failed to start ElevenLabs session:", error)
+    }
+  }, [conversation, isConnected, isConnecting])
+
+  const handleToggle = () => {
+    setIsOpen((open) => {
+      const next = !open
+      if (next) ensureSession()
+      return next
+    })
+  }
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     const trimmed = inputText.trim()
-    if (!trimmed || !TEXT_AGENT_ENABLED) return
+    if (!trimmed) return
     setMessages((prev) => [...prev, { id: uid(), role: "user", text: trimmed }])
     setInputText("")
-    // TODO: send `trimmed` to the ElevenLabs text agent and append the reply.
+    if (isConnected) {
+      conversation.sendUserMessage(trimmed)
+    } else {
+      // Queue it and make sure a session is starting; it flushes on connect.
+      pendingRef.current.push(trimmed)
+      ensureSession()
+    }
   }
+
+  const canSend = inputText.trim().length > 0
 
   return (
     <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3 font-sans">
@@ -104,7 +169,9 @@ export function ChatWidget() {
               <p className="text-primary-foreground font-semibold text-sm leading-tight">
                 Pallet Shuttle Assistance
               </p>
-              <span className="text-primary-foreground/70 text-[11px]">How can we help?</span>
+              <span className="text-primary-foreground/70 text-[11px]">
+                {isConnecting ? "Connecting…" : isConnected ? "Online" : "How can we help?"}
+              </span>
             </div>
           </div>
           <button
@@ -151,9 +218,9 @@ export function ChatWidget() {
             </div>
           ))}
 
-          {!TEXT_AGENT_ENABLED && messages.length === 0 && (
+          {messages.length === 0 && (
             <p className="text-xs text-muted-foreground text-center leading-relaxed px-2">
-              Tap the button above to call us directly. Text chat with our assistant is coming soon.
+              Tap the button above to call us directly, or type a message below to chat with our assistant.
             </p>
           )}
 
@@ -169,29 +236,28 @@ export function ChatWidget() {
             type="text"
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
-            placeholder={TEXT_AGENT_ENABLED ? "Type a message…" : "Text chat coming soon…"}
-            disabled={!TEXT_AGENT_ENABLED}
-            className="flex-1 bg-muted rounded-full px-4 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none border border-transparent focus:border-primary/40 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+            placeholder="Type a message…"
+            className="flex-1 bg-muted rounded-full px-4 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none border border-transparent focus:border-primary/40 transition-colors"
           />
           <button
             type="submit"
-            disabled={!inputText.trim() || !TEXT_AGENT_ENABLED}
+            disabled={!canSend}
             aria-label="Send message"
             className={[
               "w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 transition-all",
-              inputText.trim() && TEXT_AGENT_ENABLED
+              canSend
                 ? "bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm"
                 : "bg-muted text-muted-foreground cursor-not-allowed",
             ].join(" ")}
           >
-            <Send className="w-4 h-4" />
+            {isConnecting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
           </button>
         </form>
       </div>
 
       {/* ── Launcher bubble ────────────────────────────────────────────── */}
       <button
-        onClick={() => setIsOpen((o) => !o)}
+        onClick={handleToggle}
         aria-label={isOpen ? "Close assistant" : "Open assistant"}
         aria-expanded={isOpen}
         className="w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-2xl flex items-center justify-center transition-transform hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
