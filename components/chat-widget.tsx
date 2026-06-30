@@ -7,7 +7,6 @@ import { X, Phone, Send, Loader2, MessageSquare, Mic, MicOff } from "lucide-reac
 
 // ─── Config ─────────────────────────────────────────────────────────────────
 
-const CALL_NUMBER = "+19516292427"
 const AGENT_AVATAR = "/images/assistant-avatar.png"
 const AGENT_NAME = "Lucy"
 
@@ -211,6 +210,13 @@ function ChatWidgetInner() {
     connect(targetMode)
   }
 
+  // Pinned CTA: begin (or ensure) the in-app voice conversation.
+  const startVoiceCall = () => {
+    if (mode === "voice" && (isConnecting || isConnected)) return
+    setMode("voice")
+    connect("voice")
+  }
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     const trimmed = inputText.trim()
@@ -331,18 +337,31 @@ function ChatWidgetInner() {
           </button>
         </div>
 
-        {/* Pinned click-to-call CTA — always visible while open */}
+        {/* Pinned click-to-call CTA — starts the in-app voice session */}
         <div className="flex-shrink-0 border-b border-border bg-card px-4 py-3">
-          <a
-            href={`tel:${CALL_NUMBER}`}
-            className="flex items-center gap-3 rounded-xl bg-primary px-4 py-3 text-primary-foreground shadow-sm transition-transform hover:scale-[1.02] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 no-underline"
+          <button
+            onClick={startVoiceCall}
+            disabled={mode === "voice" && (isConnecting || isConnected)}
+            className="w-full flex items-center gap-3 rounded-xl bg-primary px-4 py-3 text-primary-foreground shadow-sm transition-transform hover:scale-[1.02] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 disabled:cursor-default disabled:hover:scale-100"
           >
             <span className="relative flex w-10 h-10 items-center justify-center rounded-full bg-primary-foreground/15 flex-shrink-0">
-              <span className="absolute inset-0 rounded-full bg-primary-foreground/20 animate-ping" />
-              <Phone className="relative w-5 h-5" />
+              {!(mode === "voice" && isConnected) && (
+                <span className="absolute inset-0 rounded-full bg-primary-foreground/20 animate-ping" />
+              )}
+              {mode === "voice" && isConnecting ? (
+                <Loader2 className="relative w-5 h-5 animate-spin" />
+              ) : (
+                <Phone className="relative w-5 h-5" />
+              )}
             </span>
-            <span className="text-sm font-semibold leading-tight">Start a call with me</span>
-          </a>
+            <span className="text-sm font-semibold leading-tight">
+              {mode === "voice" && isConnecting
+                ? "Connecting…"
+                : mode === "voice" && isConnected
+                  ? "Call in progress — talk to me"
+                  : "Start a call with me"}
+            </span>
+          </button>
         </div>
 
         {/* Body */}
