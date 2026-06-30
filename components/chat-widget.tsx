@@ -194,15 +194,48 @@ function ChatWidgetInner() {
     [conversation],
   )
 
+  // Tear down any live voice/chat session (used when the panel is closed,
+  // minimized, or the page is hidden/unloaded).
+  const disconnect = useCallback(() => {
+    if (conversation.status === "connected" || conversation.status === "connecting") {
+      conversation.endSession()
+    }
+    setIsConnecting(false)
+  }, [conversation])
+
   const handleToggle = () => {
     setIsOpen((open) => {
       const next = !open
-      if (next && conversation.status !== "connected" && conversation.status !== "connecting") {
-        connect(modeRef.current)
+      if (next) {
+        if (conversation.status !== "connected" && conversation.status !== "connecting") {
+          connect(modeRef.current)
+        }
+      } else {
+        // Closing/minimizing the panel — drop the voice call.
+        disconnect()
       }
       return next
     })
   }
+
+  // End the call when the panel is closed by any path (e.g. header X button).
+  useEffect(() => {
+    if (!isOpen) disconnect()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen])
+
+  // End the call if the user backgrounds the tab or leaves the page entirely.
+  useEffect(() => {
+    const handleVisibility = () => {
+      if (document.visibilityState === "hidden") disconnect()
+    }
+    document.addEventListener("visibilitychange", handleVisibility)
+    window.addEventListener("pagehide", disconnect)
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibility)
+      window.removeEventListener("pagehide", disconnect)
+    }
+  }, [disconnect])
 
   const switchMode = (targetMode: Mode) => {
     if (targetMode === mode) return
