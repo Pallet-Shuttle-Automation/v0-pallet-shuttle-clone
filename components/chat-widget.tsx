@@ -84,7 +84,8 @@ export function ChatWidget() {
 
 function ChatWidgetInner() {
   const [isOpen, setIsOpen] = useState(false)
-  const [mode, setMode] = useState<Mode>("text")
+  // Voice-first: the panel opens in voice mode by default.
+  const [mode, setMode] = useState<Mode>("voice")
   const [messages, setMessages] = useState<Message[]>([])
   const [inputText, setInputText] = useState("")
   const [isConnecting, setIsConnecting] = useState(false)
@@ -92,7 +93,7 @@ function ChatWidgetInner() {
   // Messages typed before the session is connected, flushed on connect.
   const pendingRef = useRef<string[]>([])
   // Keep the current mode readable inside callbacks without stale closures.
-  const modeRef = useRef<Mode>("text")
+  const modeRef = useRef<Mode>("voice")
   // True right after a session starts — the next bot message is the agent's
   // opening greeting, which we suppress if Lucy has already greeted.
   const awaitingGreetingRef = useRef(false)
@@ -303,19 +304,6 @@ function ChatWidgetInner() {
         {/* Mode toggle */}
         <div className="flex-shrink-0 border-b border-border bg-muted/40 p-1.5 flex gap-1">
           <button
-            onClick={() => switchMode("text")}
-            aria-pressed={mode === "text"}
-            className={[
-              "flex-1 flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium transition-colors",
-              mode === "text"
-                ? "bg-card text-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground",
-            ].join(" ")}
-          >
-            <MessageSquare className="w-3.5 h-3.5" />
-            Chat
-          </button>
-          <button
             onClick={() => switchMode("voice")}
             aria-pressed={mode === "voice"}
             className={[
@@ -327,6 +315,19 @@ function ChatWidgetInner() {
           >
             <Mic className="w-3.5 h-3.5" />
             Voice
+          </button>
+          <button
+            onClick={() => switchMode("text")}
+            aria-pressed={mode === "text"}
+            className={[
+              "flex-1 flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium transition-colors",
+              mode === "text"
+                ? "bg-card text-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground",
+            ].join(" ")}
+          >
+            <MessageSquare className="w-3.5 h-3.5" />
+            Chat
           </button>
         </div>
 
