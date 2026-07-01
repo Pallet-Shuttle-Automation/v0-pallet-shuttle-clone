@@ -236,6 +236,20 @@ function ChatWidgetInner() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen])
 
+  // Allow other parts of the app (e.g. the "Book a Discovery Call" floating
+  // button) to open Lucy in voice mode by dispatching a `lucy:open` event.
+  useEffect(() => {
+    const handleOpen = () => {
+      setMode("voice")
+      setIsOpen(true)
+      if (conversation.status !== "connected" && conversation.status !== "connecting") {
+        connect("voice")
+      }
+    }
+    window.addEventListener("lucy:open", handleOpen)
+    return () => window.removeEventListener("lucy:open", handleOpen)
+  }, [connect, conversation.status])
+
   // End the call if the user backgrounds the tab or leaves the page entirely.
   useEffect(() => {
     const handleVisibility = () => {
