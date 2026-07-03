@@ -151,8 +151,8 @@ export function Contact() {
                 </div>
                 <div>
                   <h3 className="font-semibold mb-1 text-white text-sm sm:text-base">Phone</h3>
-                  <a href="tel:+16154889934" className="text-white/60 hover:text-accent transition-colors text-sm sm:text-base">
-                    (615) 488-9934
+                  <a href="tel:+16158664131" className="text-white/60 hover:text-accent transition-colors text-sm sm:text-base">
+                    (615) 866-4131
                   </a>
                 </div>
               </div>
