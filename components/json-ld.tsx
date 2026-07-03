@@ -30,7 +30,7 @@ export const organizationSchema = {
   logo: `${SITE_URL}/images/logo.png`,
   description:
     "Pallet Shuttle Automation designs and integrates 4D fully and semi automated Pallet Shuttle systems, FORK-iT autonomous forklifts (AGVs/AMRs), PiK-PODS goods-to-person robots, and TRAK-iT warehouse control software for high-density, dock-to-stock warehouse automation.",
-  telephone: "+1-615-488-9934",
+  telephone: "+1-615-866-4131",
   sameAs: [
     "https://www.linkedin.com/company/pallet-shuttle-automation",
     "https://twitter.com/palletshuttle",

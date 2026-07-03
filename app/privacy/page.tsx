@@ -53,7 +53,7 @@ export default function PrivacyPage() {
 
               <h2 className="text-2xl font-bold text-foreground mb-4">Contact Us</h2>
               <p className="text-muted-foreground mb-6">
-                If you have any questions about this Privacy Policy, please contact us at info@palletshuttle.com or call (615) 488-9934.
+                If you have any questions about this Privacy Policy, please contact us at info@palletshuttle.com or call (615) 866-4131.
               </p>
             </div>
           </div>

@@ -56,11 +56,11 @@ export default function ThankYouPage() {
           <p className="text-sm text-muted-foreground mb-4">Need immediate assistance?</p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-10">
             <a
-              href="tel:+16154889934"
+              href="tel:+16158664131"
               className="flex items-center gap-2 text-sm text-foreground hover:text-accent transition-colors"
             >
               <Phone className="w-4 h-4 text-accent" />
-              (615) 488-9934
+              (615) 866-4131
             </a>
             <span className="hidden sm:block text-border">|</span>
             <a

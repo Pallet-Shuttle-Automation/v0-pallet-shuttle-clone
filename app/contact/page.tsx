@@ -296,8 +296,8 @@ export default function ContactPage() {
                       </div>
                       <div>
                         <h3 className="text-lg font-semibold text-foreground mb-1">Phone</h3>
-                        <a href="tel:+16154889934" className="text-muted-foreground hover:text-primary">
-                          (615) 488-9934
+                        <a href="tel:+16158664131" className="text-muted-foreground hover:text-primary">
+                          (615) 866-4131
                         </a>
                       </div>
                     </div>
