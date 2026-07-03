@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect, useCallback } from "react"
 import Image from "next/image"
 import { ConversationProvider, useConversation } from "@elevenlabs/react"
-import { X, Phone, Send, Loader2, MessageSquare, Mic, MicOff } from "lucide-react"
+import { X, Phone, Send, Loader2, MessageSquare, Mic, MicOff, CalendarCheck, ArrowLeft } from "lucide-react"
 
 // ─── Config ─────────────────────────────────────────────────────────────────
 
@@ -12,6 +12,9 @@ const AGENT_NAME = "Lucy"
 
 // Public ElevenLabs agent. Same agent used by the embed widget.
 const AGENT_ID = "agent_3001kvkz155zf2y9z3a5kjsz6dms"
+
+// Discovery-call scheduler shown when the user books a call.
+const DISCOVERY_CALL_URL = "https://calendly.com/steve-palletshuttle/30min"
 
 // Per-browser-session keys. ElevenLabs fires its "first message" greeting on
 // every new session/connection, which otherwise repeats on each refresh or
@@ -85,6 +88,9 @@ function ChatWidgetInner() {
   const [isOpen, setIsOpen] = useState(false)
   // Voice-first: the panel opens in voice mode by default.
   const [mode, setMode] = useState<Mode>("voice")
+  // When true, the panel drops the chat UI and shows only the Calendly
+  // discovery-call scheduler.
+  const [showDiscovery, setShowDiscovery] = useState(false)
   const [messages, setMessages] = useState<Message[]>([])
   const [inputText, setInputText] = useState("")
   const [isConnecting, setIsConnecting] = useState(false)
@@ -215,6 +221,13 @@ function ChatWidgetInner() {
     setIsConnecting(false)
   }, [conversation])
 
+  // Book a discovery call: tear down any live chat/voice session and swap the
+  // panel over to the Calendly scheduler only.
+  const openDiscovery = useCallback(() => {
+    disconnect()
+    setShowDiscovery(true)
+  }, [disconnect])
+
   const handleToggle = () => {
     setIsOpen((open) => {
       const next = !open
@@ -232,7 +245,11 @@ function ChatWidgetInner() {
 
   // End the call when the panel is closed by any path (e.g. header X button).
   useEffect(() => {
-    if (!isOpen) disconnect()
+    if (!isOpen) {
+      disconnect()
+      // Reset back to the chat view for the next time the panel opens.
+      setShowDiscovery(false)
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen])
 
@@ -313,39 +330,55 @@ function ChatWidgetInner() {
       >
         {/* Header */}
         <div className="bg-primary px-4 py-3 flex items-center justify-between flex-shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div className="relative w-9 h-9 flex-shrink-0">
-              {/* Live pulse rings — animate while connected / speaking */}
-              {(isConnected || isConnecting) && (
+          {showDiscovery ? (
+            <div className="flex items-center gap-2.5">
+              <button
+                onClick={() => setShowDiscovery(false)}
+                aria-label="Back to assistant"
+                className="w-8 h-8 -ml-1 rounded-full flex items-center justify-center text-primary-foreground/70 hover:text-primary-foreground hover:bg-primary-foreground/10 transition-colors"
+              >
+                <ArrowLeft className="w-4 h-4" />
+              </button>
+              <div>
+                <p className="text-primary-foreground font-semibold text-sm leading-tight">Book a Discovery Call</p>
+                <span className="text-primary-foreground/70 text-[11px]">Pick a time that works for you</span>
+              </div>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2.5">
+              <div className="relative w-9 h-9 flex-shrink-0">
+                {/* Live pulse rings — animate while connected / speaking */}
+                {(isConnected || isConnecting) && (
+                  <span
+                    className={[
+                      "absolute -inset-1 rounded-full bg-primary-foreground/30",
+                      conversation.isSpeaking ? "animate-ping" : "animate-pulse",
+                    ].join(" ")}
+                  />
+                )}
+                <div className="relative w-9 h-9 rounded-full overflow-hidden bg-primary-foreground/15 ring-2 ring-primary-foreground/40">
+                  <Image
+                    src={AGENT_AVATAR || "/placeholder.svg"}
+                    alt={`${AGENT_NAME}, virtual assistant`}
+                    fill
+                    sizes="36px"
+                    className="object-cover"
+                  />
+                </div>
+                {/* Online status dot */}
                 <span
                   className={[
-                    "absolute -inset-1 rounded-full bg-primary-foreground/30",
-                    conversation.isSpeaking ? "animate-ping" : "animate-pulse",
+                    "absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full ring-2 ring-primary",
+                    isConnected ? "bg-green-400" : "bg-primary-foreground/40",
                   ].join(" ")}
                 />
-              )}
-              <div className="relative w-9 h-9 rounded-full overflow-hidden bg-primary-foreground/15 ring-2 ring-primary-foreground/40">
-                <Image
-                  src={AGENT_AVATAR || "/placeholder.svg"}
-                  alt={`${AGENT_NAME}, virtual assistant`}
-                  fill
-                  sizes="36px"
-                  className="object-cover"
-                />
               </div>
-              {/* Online status dot */}
-              <span
-                className={[
-                  "absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full ring-2 ring-primary",
-                  isConnected ? "bg-green-400" : "bg-primary-foreground/40",
-                ].join(" ")}
-              />
+              <div>
+                <p className="text-primary-foreground font-semibold text-sm leading-tight">{AGENT_NAME} · Pallet Shuttle</p>
+                <span className="text-primary-foreground/70 text-[11px]">{statusLabel}</span>
+              </div>
             </div>
-            <div>
-              <p className="text-primary-foreground font-semibold text-sm leading-tight">{AGENT_NAME} · Pallet Shuttle</p>
-              <span className="text-primary-foreground/70 text-[11px]">{statusLabel}</span>
-            </div>
-          </div>
+          )}
           <button
             onClick={() => setIsOpen(false)}
             aria-label="Close assistant"
@@ -355,6 +388,31 @@ function ChatWidgetInner() {
           </button>
         </div>
 
+        {/* Book a discovery call — pinned to the top of the chat window */}
+        {!showDiscovery && (
+          <div className="flex-shrink-0 border-b border-border bg-accent/10 px-3 py-2.5">
+            <button
+              onClick={openDiscovery}
+              className="w-full flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-accent-foreground shadow-sm transition-transform hover:scale-[1.02] focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+            >
+              <CalendarCheck className="w-4 h-4" />
+              Book a Discovery Call
+            </button>
+          </div>
+        )}
+
+        {/* Discovery-call scheduler — replaces the chat UI once booked */}
+        {showDiscovery ? (
+          <div className="flex-1 min-h-0 bg-card">
+            <iframe
+              src={`${DISCOVERY_CALL_URL}?hide_gdpr_banner=1&embed_type=Inline`}
+              title="Book a Discovery Call"
+              className="w-full h-full border-0"
+              style={{ minHeight: "440px" }}
+            />
+          </div>
+        ) : (
+          <>
         {/* Mode toggle */}
         <div className="flex-shrink-0 border-b border-border bg-muted/40 p-1.5 flex gap-1">
           <button
@@ -497,6 +555,8 @@ function ChatWidgetInner() {
             </button>
           </form>
         </div>
+          </>
+        )}
       </div>
 
       {/* ── Launcher ───────────────────────────────────────────────────── */}
