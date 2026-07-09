@@ -79,10 +79,10 @@ export function Hero() {
           
           {/* Product Image Showcase */}
           <div className="mt-0 mb-2 sm:mt-0 sm:mb-3 md:mt-0 md:mb-4 flex justify-center">
-            <Link href="/shuttles" className="group block flex-shrink-0 transition-transform hover:scale-[1.02]">
+            <Link href="/shuttles" className="block flex-shrink-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/pallet-shuttle-hero.png"
+                src="/images/pallet-shuttle-hero.jpg"
                 alt="4D Pallet Shuttle - Automated warehouse shuttle system"
                 className="h-[180px] sm:h-[240px] md:h-[300px] lg:h-[360px] w-auto object-contain"
                 loading="eager"
