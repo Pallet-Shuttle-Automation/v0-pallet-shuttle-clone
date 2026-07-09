@@ -82,7 +82,7 @@ export function Hero() {
             <Link href="/shuttles" className="group block flex-shrink-0 transition-transform hover:scale-[1.02]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/pallet-shuttle-hero.jpg"
+                src="/images/pallet-shuttle-hero.png"
                 alt="4D Pallet Shuttle - Automated warehouse shuttle system"
                 className="h-[180px] sm:h-[240px] md:h-[300px] lg:h-[360px] w-auto object-contain"
                 loading="eager"
