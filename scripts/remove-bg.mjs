@@ -1,12 +1,12 @@
 import sharp from "sharp"
 
-const SRC = "/tmp/shuttle_gif"
+const SRC = "/tmp/rev01"
 const OUT = "public/images/pallet-shuttle-hero.png"
 
-// Background is near-pure black (~2). Shuttle's darkest deck measured ~40-51.
+// Background is pure black (0,0,0). Shuttle's darkest deck measured ~74.
 // A global threshold on the max channel cleanly separates them without
 // leaking into the deck (unlike an edge flood-fill through anti-aliased pixels).
-const THRESH = 22
+const THRESH = 30
 
 const { data, info } = await sharp(SRC)
   .ensureAlpha()
