@@ -1,6 +1,6 @@
 import sharp from "sharp"
 
-const SRC = "/tmp/rev01"
+const SRC = "/tmp/rev01c"
 const OUT = "public/images/pallet-shuttle-hero.png"
 
 // Background is pure black (0,0,0). Shuttle's darkest deck measured ~74.
