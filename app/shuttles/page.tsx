@@ -71,57 +71,6 @@ export default function ShuttlesPage() {
           showTrakItBadge
         />
 
-        {/* 2D System Section */}
-        <section className="py-12 sm:py-16 md:py-24">
-          <div className="container mx-auto px-4">
-            <div className="max-w-6xl mx-auto">
-              <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center">
-                <div>
-                  <span className="text-accent font-semibold text-xs sm:text-sm uppercase tracking-wider">Semi-Automated</span>
-                  <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mt-2 mb-4 sm:mb-6">2D Pallet Shuttle System</h2>
-                  <p className="text-muted-foreground text-base sm:text-lg mb-4 sm:mb-6">
-                    The 2D Semi-Automated Pallet Shuttle is a high-density storage solution that combines the efficiency of automated systems with the flexibility of manual operation.
-                  </p>
-                  <p className="text-muted-foreground text-base sm:text-lg mb-4 sm:mb-6">
-                    Forklifts place the shuttle and pallets at the entrance of storage lanes. The shuttle then autonomously moves pallets deep into the rack, maximizing storage density.
-                  </p>
-                  <ul className="space-y-4">
-                    <li className="flex gap-3">
-                      <CheckCircle className="w-6 h-6 text-accent flex-shrink-0" />
-                      <span className="text-foreground">Increased storage density up to 85%</span>
-                    </li>
-                    <li className="flex gap-3">
-                      <CheckCircle className="w-6 h-6 text-accent flex-shrink-0" />
-                      <span className="text-foreground">Reduced forklift travel time</span>
-                    </li>
-                    <li className="flex gap-3">
-                      <CheckCircle className="w-6 h-6 text-accent flex-shrink-0" />
-                      <span className="text-foreground">FIFO and LIFO configurations</span>
-                    </li>
-                    <li className="flex gap-3">
-                      <CheckCircle className="w-6 h-6 text-accent flex-shrink-0" />
-                      <span className="text-foreground">Scalable to 4D fully automated</span>
-                    </li>
-                  </ul>
-                </div>
-                <div className="bg-muted/50 rounded-xl p-4 sm:p-6 md:p-8 border border-border">
-                  <div className="aspect-video rounded-lg overflow-hidden mb-4 sm:mb-6">
-                    <img
-                      src="/images/how-it-works.png"
-                      alt="Pallet shuttle system moving through warehouse racking"
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  <h3 className="text-xl font-semibold text-foreground mb-2">How It Works</h3>
-                  <p className="text-muted-foreground">
-                    The forklift operator places the shuttle at the rack entrance. The shuttle picks up pallets and transports them deep into the rack channel, then returns for the next pallet.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
         {/* 4D System Section */}
         <section className="py-12 sm:py-16 bg-muted/50">
           <div className="container mx-auto px-4">
