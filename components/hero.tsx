@@ -80,14 +80,26 @@ export function Hero() {
           {/* Product Image Showcase */}
           <div className="mt-0 mb-2 sm:mt-0 sm:mb-3 md:mt-0 md:mb-4 flex justify-center">
             <Link href="/shuttles" className="block flex-shrink-0">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="https://fxco88weewbc4yos.public.blob.vercel-storage.com/hero/pallet-shuttle-hero.webp"
-                alt="4D Pallet Shuttle - Automated warehouse shuttle system"
+              <video
+                poster="https://fxco88weewbc4yos.public.blob.vercel-storage.com/hero/pallet-shuttle-hero-poster.png"
+                autoPlay
+                loop
+                muted
+                playsInline
+                aria-label="4D Pallet Shuttle - Automated warehouse shuttle system"
                 className="h-[180px] sm:h-[240px] md:h-[300px] lg:h-[360px] w-auto object-contain"
-                loading="eager"
-                decoding="async"
-              />
+              >
+                {/* WebM with alpha channel for transparent background (Chrome, Firefox, Edge) */}
+                <source
+                  src="https://fxco88weewbc4yos.public.blob.vercel-storage.com/hero/pallet-shuttle-hero.webm"
+                  type="video/webm"
+                />
+                {/* MP4 fallback (Safari) - no transparency */}
+                <source
+                  src="https://fxco88weewbc4yos.public.blob.vercel-storage.com/hero/pallet-shuttle-hero.mp4"
+                  type="video/mp4"
+                />
+              </video>
             </Link>
           </div>
           
