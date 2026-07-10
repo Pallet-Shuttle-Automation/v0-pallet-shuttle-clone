@@ -129,12 +129,13 @@ export default function ShuttlesPage() {
               <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center">
                 <Link href="/shuttles" className="order-2 md:order-1 bg-card rounded-xl p-4 sm:p-6 md:p-8 border border-border block hover:shadow-lg transition-shadow">
                   <div className="text-center mb-4">
-                    <span className="block text-sm font-semibold uppercase tracking-[0.2em] text-accent">
+                    <span className="awd-eyebrow block text-sm font-semibold uppercase tracking-[0.2em] text-accent">
                       Direct Drive
                     </span>
-                    <span className="block text-3xl md:text-4xl font-extrabold tracking-tight text-foreground text-balance">
+                    <span className="awd-headline block text-3xl md:text-4xl font-extrabold tracking-tight text-balance">
                       All-Wheel Drive
                     </span>
+                    <span className="awd-underline block" aria-hidden="true" />
                   </div>
                   <div className="aspect-[16/9] rounded-lg mb-6">
                     <video
