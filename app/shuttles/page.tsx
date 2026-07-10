@@ -126,8 +126,8 @@ export default function ShuttlesPage() {
         <section className="py-12 sm:py-16 bg-muted/50">
           <div className="container mx-auto px-4">
             <div className="max-w-6xl mx-auto">
-              <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center">
-                <Link href="/shuttles" className="order-2 md:order-1 bg-card rounded-xl p-4 sm:p-6 md:p-8 border border-border block hover:shadow-lg transition-shadow">
+              <div className="grid md:grid-cols-[1.15fr_1fr] gap-8 md:gap-12 items-center">
+                <Link href="/shuttles" className="order-2 md:order-1 bg-card rounded-xl p-5 sm:p-7 md:p-10 border border-border block hover:shadow-lg transition-shadow">
                   <div className="aspect-video rounded-lg overflow-hidden mb-6">
                     <video
                       poster="https://fxco88weewbc4yos.public.blob.vercel-storage.com/hero/pallet-shuttle-hero-poster.png"
