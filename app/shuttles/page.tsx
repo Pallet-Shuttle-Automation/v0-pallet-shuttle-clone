@@ -129,11 +129,26 @@ export default function ShuttlesPage() {
               <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center">
                 <Link href="/shuttles" className="order-2 md:order-1 bg-card rounded-xl p-4 sm:p-6 md:p-8 border border-border block hover:shadow-lg transition-shadow">
                   <div className="aspect-video rounded-lg overflow-hidden mb-6">
-                    <img
-                      src="/images/4d-shuttle-new.png"
-                      alt="4D Pallet Shuttle - Fully Automated System"
+                    <video
+                      poster="https://fxco88weewbc4yos.public.blob.vercel-storage.com/hero/pallet-shuttle-hero-poster.png"
+                      autoPlay
+                      loop
+                      muted
+                      playsInline
+                      aria-label="4D Pallet Shuttle - Fully Automated System"
                       className="w-full h-full object-contain"
-                    />
+                    >
+                      {/* WebM with alpha channel for transparent background (Chrome, Firefox, Edge) */}
+                      <source
+                        src="https://fxco88weewbc4yos.public.blob.vercel-storage.com/hero/pallet-shuttle-hero.webm"
+                        type="video/webm"
+                      />
+                      {/* MP4 fallback (Safari) - no transparency */}
+                      <source
+                        src="https://fxco88weewbc4yos.public.blob.vercel-storage.com/hero/pallet-shuttle-hero.mp4"
+                        type="video/mp4"
+                      />
+                    </video>
                   </div>
                   <h3 className="text-xl font-semibold text-foreground mb-2">4D Pallet Shuttle Automation</h3>
                   <p className="text-muted-foreground">
