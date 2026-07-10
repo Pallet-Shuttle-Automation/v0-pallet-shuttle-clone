@@ -136,7 +136,7 @@ export default function ShuttlesPage() {
                       muted
                       playsInline
                       aria-label="4D Pallet Shuttle - Fully Automated System"
-                      className="w-full h-full object-contain scale-125"
+                      className="w-full h-full object-contain scale-105"
                     >
                       {/* WebM with alpha channel for transparent background (Chrome, Firefox, Edge) */}
                       <source
