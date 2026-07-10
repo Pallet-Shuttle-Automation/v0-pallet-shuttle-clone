@@ -158,8 +158,8 @@ export default function ShuttlesPage() {
                       />
                     </video>
                   </div>
-                  <h3 className="text-xl font-semibold text-foreground mb-2">4D Pallet Shuttle Automation</h3>
-                  <p className="text-muted-foreground">
+                  <h3 className="text-xl font-semibold text-foreground mb-2 text-center">Dock to Stock Automation</h3>
+                  <p className="text-muted-foreground text-center">
                     The 4D system includes vertical lifts and aisle transfer units allowing shuttles to move between aisles and levels without forklift intervention.
                   </p>
                 </Link>
