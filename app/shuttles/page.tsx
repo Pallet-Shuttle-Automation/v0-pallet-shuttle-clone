@@ -136,7 +136,7 @@ export default function ShuttlesPage() {
                       All-Wheel Drive
                     </span>
                   </div>
-                  <div className="aspect-[4/3] rounded-lg mb-6">
+                  <div className="aspect-[16/9] rounded-lg mb-6">
                     <video
                       poster="https://fxco88weewbc4yos.public.blob.vercel-storage.com/hero/pallet-shuttle-hero-poster.png"
                       autoPlay
