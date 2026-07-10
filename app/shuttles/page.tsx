@@ -128,7 +128,7 @@ export default function ShuttlesPage() {
             <div className="max-w-6xl mx-auto">
               <div className="grid md:grid-cols-[1.15fr_1fr] gap-8 md:gap-12 items-center">
                 <Link href="/shuttles" className="order-2 md:order-1 bg-card rounded-xl p-5 sm:p-7 md:p-10 border border-border block hover:shadow-lg transition-shadow">
-                  <div className="aspect-[4/3] rounded-lg overflow-hidden mb-6">
+                  <div className="aspect-[4/3] rounded-lg mb-6">
                     <video
                       poster="https://fxco88weewbc4yos.public.blob.vercel-storage.com/hero/pallet-shuttle-hero-poster.png"
                       autoPlay
