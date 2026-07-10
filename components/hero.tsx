@@ -82,7 +82,7 @@ export function Hero() {
             <Link href="/shuttles" className="block flex-shrink-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/shuttle-hero-animated.jpg"
+                src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Shuttle%20Gif%20File.gif-1PaOUapqgkCcGqf2AKEzBJfZ0X0Ipd.jpeg"
                 alt="4D Pallet Shuttle - Automated warehouse shuttle system"
                 className="h-[180px] sm:h-[240px] md:h-[300px] lg:h-[360px] w-auto object-contain"
                 loading="eager"
