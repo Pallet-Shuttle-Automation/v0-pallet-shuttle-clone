@@ -127,7 +127,7 @@ export default function ShuttlesPage() {
           <div className="container mx-auto px-4">
             <div className="max-w-6xl mx-auto">
               <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center">
-                <Link href="/shuttles" className="order-2 md:order-1 bg-card rounded-xl p-4 sm:p-6 md:p-8 border border-border block hover:shadow-lg transition-shadow">
+                <Link href="/shuttles" className="order-2 md:order-1 md:mt-12 bg-card rounded-xl p-4 sm:p-6 md:p-8 border border-border block hover:shadow-lg transition-shadow">
                   <div className="text-center mb-4">
                     <span className="block text-sm font-semibold uppercase tracking-[0.2em] text-accent">
                       Direct Drive
