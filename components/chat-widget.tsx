@@ -276,16 +276,51 @@ function ChatWidgetInner() {
     }
   }, [disconnect])
 
-  const switchMode = (targetMode: Mode) => {
+  const switchMode = async (targetMode: Mode) => {
     if (targetMode === mode) return
     setMode(targetMode)
+    setErrorMsg(null)
+    if (targetMode === "voice") {
+      const ok = await ensureMicrophone()
+      if (!ok) return
+    }
     connect(targetMode)
   }
 
+  // Ask the browser for mic access up front so the permission prompt appears
+  // immediately and we can give clear feedback if it's blocked. Returns true
+  // when the mic is available. Voice needs this before starting a session.
+  const ensureMicrophone = useCallback(async (): Promise<boolean> => {
+    if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
+      setErrorMsg(
+        "Voice isn't supported in this browser. Please switch to Chat and type your message instead.",
+      )
+      return false
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      // Release the temporary stream — the SDK opens its own once connected.
+      stream.getTracks().forEach((t) => t.stop())
+      return true
+    } catch (err) {
+      const inIframe = typeof window !== "undefined" && window.self !== window.top
+      setErrorMsg(
+        inIframe
+          ? "Microphone access is blocked inside this embedded preview. Open the site in its own browser tab and allow mic access to start a call — or switch to Chat and type instead."
+          : "I couldn't access your microphone. Please allow mic access in your browser (or check that a mic is connected), then try again — or switch to Chat and type instead.",
+      )
+      console.log("[v0] Microphone permission error:", err)
+      return false
+    }
+  }, [])
+
   // Pinned CTA: begin (or ensure) the in-app voice conversation.
-  const startVoiceCall = () => {
+  const startVoiceCall = async () => {
     if (mode === "voice" && (isConnecting || isConnected)) return
     setMode("voice")
+    setErrorMsg(null)
+    const ok = await ensureMicrophone()
+    if (!ok) return
     connect("voice")
   }
 
