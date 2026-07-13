@@ -313,7 +313,7 @@ function ChatWidgetInner() {
       : "How can we help?"
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3 font-sans">
+    <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3 font-sans pointer-events-none">
       {/* ── Panel ──────────────────────────────────────────────────────── */}
       <div
         className={[
@@ -560,7 +560,7 @@ function ChatWidgetInner() {
       </div>
 
       {/* ── Launcher ───────────────────────────────────────────────────── */}
-      <div className={["flex items-center gap-2.5", !isOpen ? "chat-launcher-float" : ""].join(" ")}>
+      <div className={["flex items-center gap-2.5 pointer-events-auto", !isOpen ? "chat-launcher-float" : ""].join(" ")}>
         {/* "Click to talk to me" pill — only in the small/collapsed version */}
         {!isOpen && (
           <button
