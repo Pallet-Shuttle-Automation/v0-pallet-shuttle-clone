@@ -94,6 +94,8 @@ function ChatWidgetInner() {
   const [messages, setMessages] = useState<Message[]>([])
   const [inputText, setInputText] = useState("")
   const [isConnecting, setIsConnecting] = useState(false)
+  // User-facing error (e.g. mic permission denied / no mic device found).
+  const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const messagesEndRef = useRef<HTMLDivElement | null>(null)
   // Messages typed before the session is connected, flushed on connect.
   const pendingRef = useRef<string[]>([])
@@ -153,6 +155,13 @@ function ChatWidgetInner() {
     },
     onError: (error: unknown) => {
       setIsConnecting(false)
+      const raw = typeof error === "string" ? error : (error as { message?: string })?.message || String(error)
+      const isMicIssue = /permission|denied|device|not found|notallowed|notfound/i.test(raw)
+      setErrorMsg(
+        isMicIssue
+          ? "I couldn't access your microphone. Please allow mic access in your browser (or check that a mic is connected), then try again — or switch to Chat and type instead."
+          : "Something went wrong starting the call. Please try again, or switch to Chat to type your message.",
+      )
       console.log("[v0] ElevenLabs conversation error:", error)
     },
   })
@@ -194,6 +203,7 @@ function ChatWidgetInner() {
       modeRef.current = targetMode
       // The next bot message from this fresh session is its opening greeting.
       awaitingGreetingRef.current = true
+      setErrorMsg(null)
       setIsConnecting(true)
       try {
         if (conversation.status === "connected" || conversation.status === "connecting") {
@@ -297,6 +307,8 @@ function ChatWidgetInner() {
   }
 
   const toggleMute = () => {
+    // Guard: setMuted throws if there is no active session yet.
+    if (conversation.status !== "connected") return
     conversation.setMuted(!conversation.isMuted)
   }
 
@@ -472,6 +484,16 @@ function ChatWidgetInner() {
 
         {/* Body */}
         <div className="flex-1 overflow-y-auto p-4 space-y-4 min-h-0">
+          {/* Error banner — mic permission / device problems, etc. */}
+          {errorMsg && (
+            <div
+              role="alert"
+              className="rounded-xl border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs leading-relaxed text-destructive"
+            >
+              {errorMsg}
+            </div>
+          )}
+
           {/* Chat / transcript messages */}
           {messages.map((msg) => (
             <div key={msg.id} className={["flex", msg.role === "user" ? "justify-end" : "justify-start"].join(" ")}>
