@@ -94,6 +94,8 @@ function ChatWidgetInner() {
   const [messages, setMessages] = useState<Message[]>([])
   const [inputText, setInputText] = useState("")
   const [isConnecting, setIsConnecting] = useState(false)
+  // User-facing error (e.g. mic permission denied / no mic device found).
+  const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const messagesEndRef = useRef<HTMLDivElement | null>(null)
   // Messages typed before the session is connected, flushed on connect.
   const pendingRef = useRef<string[]>([])
@@ -153,6 +155,13 @@ function ChatWidgetInner() {
     },
     onError: (error: unknown) => {
       setIsConnecting(false)
+      const raw = typeof error === "string" ? error : (error as { message?: string })?.message || String(error)
+      const isMicIssue = /permission|denied|device|not found|notallowed|notfound/i.test(raw)
+      setErrorMsg(
+        isMicIssue
+          ? "I couldn't access your microphone. Please allow mic access in your browser (or check that a mic is connected), then try again — or switch to Chat and type instead."
+          : "Something went wrong starting the call. Please try again, or switch to Chat to type your message.",
+      )
       console.log("[v0] ElevenLabs conversation error:", error)
     },
   })
@@ -194,6 +203,7 @@ function ChatWidgetInner() {
       modeRef.current = targetMode
       // The next bot message from this fresh session is its opening greeting.
       awaitingGreetingRef.current = true
+      setErrorMsg(null)
       setIsConnecting(true)
       try {
         if (conversation.status === "connected" || conversation.status === "connecting") {
@@ -266,16 +276,51 @@ function ChatWidgetInner() {
     }
   }, [disconnect])
 
-  const switchMode = (targetMode: Mode) => {
+  const switchMode = async (targetMode: Mode) => {
     if (targetMode === mode) return
     setMode(targetMode)
+    setErrorMsg(null)
+    if (targetMode === "voice") {
+      const ok = await ensureMicrophone()
+      if (!ok) return
+    }
     connect(targetMode)
   }
 
+  // Ask the browser for mic access up front so the permission prompt appears
+  // immediately and we can give clear feedback if it's blocked. Returns true
+  // when the mic is available. Voice needs this before starting a session.
+  const ensureMicrophone = useCallback(async (): Promise<boolean> => {
+    if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
+      setErrorMsg(
+        "Voice isn't supported in this browser. Please switch to Chat and type your message instead.",
+      )
+      return false
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      // Release the temporary stream — the SDK opens its own once connected.
+      stream.getTracks().forEach((t) => t.stop())
+      return true
+    } catch (err) {
+      const inIframe = typeof window !== "undefined" && window.self !== window.top
+      setErrorMsg(
+        inIframe
+          ? "Microphone access is blocked inside this embedded preview. Open the site in its own browser tab and allow mic access to start a call — or switch to Chat and type instead."
+          : "I couldn't access your microphone. Please allow mic access in your browser (or check that a mic is connected), then try again — or switch to Chat and type instead.",
+      )
+      console.log("[v0] Microphone permission error:", err)
+      return false
+    }
+  }, [])
+
   // Pinned CTA: begin (or ensure) the in-app voice conversation.
-  const startVoiceCall = () => {
+  const startVoiceCall = async () => {
     if (mode === "voice" && (isConnecting || isConnected)) return
     setMode("voice")
+    setErrorMsg(null)
+    const ok = await ensureMicrophone()
+    if (!ok) return
     connect("voice")
   }
 
@@ -297,6 +342,8 @@ function ChatWidgetInner() {
   }
 
   const toggleMute = () => {
+    // Guard: setMuted throws if there is no active session yet.
+    if (conversation.status !== "connected") return
     conversation.setMuted(!conversation.isMuted)
   }
 
@@ -472,6 +519,16 @@ function ChatWidgetInner() {
 
         {/* Body */}
         <div className="flex-1 overflow-y-auto p-4 space-y-4 min-h-0">
+          {/* Error banner — mic permission / device problems, etc. */}
+          {errorMsg && (
+            <div
+              role="alert"
+              className="rounded-xl border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs leading-relaxed text-destructive"
+            >
+              {errorMsg}
+            </div>
+          )}
+
           {/* Chat / transcript messages */}
           {messages.map((msg) => (
             <div key={msg.id} className={["flex", msg.role === "user" ? "justify-end" : "justify-start"].join(" ")}>
