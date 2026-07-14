@@ -2,6 +2,7 @@
 
 import { PopupButton } from "react-calendly"
 import { useEffect, useState } from "react"
+import { trackScheduleCall } from "@/lib/gtag"
 
 interface CalendlyPopupProps {
   text: string
@@ -24,11 +25,13 @@ export function CalendlyPopup({ text, className = "" }: CalendlyPopupProps) {
   }
 
   return (
-    <PopupButton
-      url="https://calendly.com/steve-palletshuttle/30min"
-      rootElement={rootElement}
-      text={text}
-      className={className}
-    />
+    <div onClick={() => trackScheduleCall(text)}>
+      <PopupButton
+        url="https://calendly.com/steve-palletshuttle/30min"
+        rootElement={rootElement}
+        text={text}
+        className={className}
+      />
+    </div>
   )
 }
