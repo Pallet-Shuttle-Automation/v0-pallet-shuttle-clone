@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Loader2, FileSpreadsheet, UploadCloud, FileText, X } from "lucide-react"
+import { trackLead } from "@/lib/gtag"
 
 function formatBytes(bytes: number) {
   if (bytes < 1024) return `${bytes} B`
@@ -254,6 +255,7 @@ export function RfiForm() {
       a.remove()
       window.URL.revokeObjectURL(url)
 
+      trackLead("rfi_form", { file_count: files.length })
       setFiles([])
       router.push('/thank-you')
     } catch (err) {

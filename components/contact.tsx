@@ -7,6 +7,7 @@ import { Calendar, Mail, Phone, MapPin, ArrowRight, Loader2 } from "lucide-react
 import { useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { useGoogleReCaptcha } from "react-google-recaptcha-v3"
+import { trackLead, trackPhoneClick, trackEmailClick } from "@/lib/gtag"
 
 export function Contact() {
   const router = useRouter()
@@ -85,6 +86,7 @@ export function Contact() {
       const result = await response.json()
 
       if (response.ok) {
+        trackLead("contact_form", { area_of_interest: data.areaOfInterest, customer_type: data.customerType })
         router.push('/thank-you')
       } else if (response.status === 403) {
         setError(result.error || "Your submission was flagged. Please contact us directly at info@palletshuttle.com.")
@@ -139,7 +141,7 @@ export function Contact() {
                 </div>
                 <div>
                   <h3 className="font-semibold mb-1 text-white text-sm sm:text-base">Email</h3>
-                  <a href="mailto:info@palletshuttle.com" className="text-white/60 hover:text-accent transition-colors text-sm sm:text-base">
+                  <a href="mailto:info@palletshuttle.com" onClick={() => trackEmailClick("contact_section")} className="text-white/60 hover:text-accent transition-colors text-sm sm:text-base">
                     info@palletshuttle.com
                   </a>
                 </div>
@@ -151,7 +153,7 @@ export function Contact() {
                 </div>
                 <div>
                   <h3 className="font-semibold mb-1 text-white text-sm sm:text-base">Phone</h3>
-                  <a href="tel:+16158664131" className="text-white/60 hover:text-accent transition-colors text-sm sm:text-base">
+                  <a href="tel:+16158664131" onClick={() => trackPhoneClick("contact_section")} className="text-white/60 hover:text-accent transition-colors text-sm sm:text-base">
                     (615) 866-4131
                   </a>
                 </div>

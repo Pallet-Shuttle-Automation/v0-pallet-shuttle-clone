@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Loader2 } from "lucide-react"
 import { useGoogleReCaptcha } from "react-google-recaptcha-v3"
+import { trackLead } from "@/lib/gtag"
 
 export function AffiliateForm() {
   const router = useRouter()
@@ -65,6 +66,7 @@ export function AffiliateForm() {
       const result = await response.json()
 
       if (response.ok) {
+        trackLead("affiliate_form", { industry_served: data.industryServed })
         router.push('/thank-you')
       } else if (response.status === 403) {
         // Spam detected
