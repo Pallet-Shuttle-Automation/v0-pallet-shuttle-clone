@@ -59,7 +59,7 @@ export async function POST(request: NextRequest) {
       String(data.recaptchaToken || ''),
       process.env.RECAPTCHA_SECRET_KEY || '',
       'rfi_form',
-      ['palletshuttle.com', 'www.palletshuttle.com', request.nextUrl.hostname],
+      ['palletshuttle.com', 'www.palletshuttle.com'],
     )
     const spamResult = await runSpamChecks({
       textFields: Object.fromEntries(
