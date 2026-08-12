@@ -16,7 +16,7 @@ export function RecaptchaProvider({
   return (
     <GoogleReCaptchaProvider
       reCaptchaKey={siteKey}
-      scriptProps={{ async: false, defer: false, appendTo: "head" }}
+      scriptProps={{ async: true, defer: true, appendTo: "head" }}
       useRecaptchaNet={false}
     >
       {children}
