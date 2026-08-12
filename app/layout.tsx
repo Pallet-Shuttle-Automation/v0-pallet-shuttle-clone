@@ -107,7 +107,7 @@ export default function RootLayout({
       <body className="font-sans antialiased">
         <JsonLd id="schema-organization" data={organizationSchema} />
         <JsonLd id="schema-website" data={websiteSchema} />
-        <RecaptchaProvider>
+        <RecaptchaProvider siteKey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY ?? ''}>
           {children}
         </RecaptchaProvider>
         <FloatingCTA />
