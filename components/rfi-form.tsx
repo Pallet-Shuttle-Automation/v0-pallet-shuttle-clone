@@ -1,6 +1,7 @@
 "use client"
 
-import { FormEvent, useRef, useState } from "react"
+import { FormEvent, useEffect, useRef, useState } from "react"
+import { useGoogleReCaptcha } from "react-google-recaptcha-v3"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -187,7 +188,13 @@ export function RfiForm() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [files, setFiles] = useState<File[]>([])
+  const [formLoadTimestamp, setFormLoadTimestamp] = useState(0)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const { executeRecaptcha } = useGoogleReCaptcha()
+
+  useEffect(() => {
+    setFormLoadTimestamp(Date.now())
+  }, [])
 
   const addFiles = (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return
@@ -205,14 +212,16 @@ export function RfiForm() {
     setError(null)
 
     try {
-      // Prepare form data
       const formData = new FormData(e.currentTarget)
+      const recaptchaToken = executeRecaptcha ? await executeRecaptcha("rfi_form") : ""
       const data: Record<string, any> = {}
       formData.forEach((value, key) => {
         const str = value.toString()
         data[key] = data[key] ? `${data[key]}, ${str}` : str
       })
       data.submittedAt = new Date().toISOString()
+      data.formLoadTimestamp = formLoadTimestamp
+      data.recaptchaToken = recaptchaToken
 
       // Add files to FormData for the API to handle
       const submitFormData = new FormData()
@@ -272,6 +281,12 @@ export function RfiForm() {
 
   return (
     <form onSubmit={handleSubmit} className="max-w-5xl mx-auto space-y-8">
+      <div className="absolute left-[-9999px]" aria-hidden="true" tabIndex={-1}>
+        <label htmlFor="rfi-website">Website (leave blank)</label>
+        <input id="rfi-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+        <label htmlFor="rfi-faxNumber">Fax Number (leave blank)</label>
+        <input id="rfi-faxNumber" name="faxNumber" type="text" tabIndex={-1} autoComplete="off" />
+      </div>
       {error && (
         <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-4 text-destructive text-sm">
           {error}
@@ -619,6 +634,13 @@ export function RfiForm() {
           )}
         </Button>
       </div>
+      <p className="text-xs text-muted-foreground text-center">
+        This site is protected by reCAPTCHA and the Google{" "}
+        <a href="https://policies.google.com/privacy" className="underline hover:text-foreground" target="_blank" rel="noopener noreferrer">Privacy Policy</a>{" "}
+        and{" "}
+        <a href="https://policies.google.com/terms" className="underline hover:text-foreground" target="_blank" rel="noopener noreferrer">Terms of Service</a>{" "}
+        apply.
+      </p>
     </form>
   )
 }
