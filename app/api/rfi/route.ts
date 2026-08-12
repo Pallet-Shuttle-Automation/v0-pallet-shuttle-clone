@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import ExcelJS from "exceljs"
 import { uploadToBlobStorage } from "@/lib/blob-upload"
+import { detectSuspiciousEmail, runSpamChecks, verifyRecaptchaStrict } from "@/lib/spam-detection"
 
 export const runtime = "nodejs"
 
@@ -53,6 +54,32 @@ export async function POST(request: NextRequest) {
     }
 
     console.log('[RFI API] Received', files.length, 'files, Form data has', Object.keys(data).length, 'fields')
+
+    const recaptchaResult = await verifyRecaptchaStrict(
+      String(data.recaptchaToken || ''),
+      process.env.RECAPTCHA_SECRET_KEY || '',
+      'rfi_form',
+      ['palletshuttle.com', 'www.palletshuttle.com', request.nextUrl.hostname],
+    )
+    const spamResult = await runSpamChecks({
+      textFields: Object.fromEntries(
+        Object.entries(data)
+          .filter(([key, value]) => typeof value === 'string' && value.trim() && !['recaptchaToken', 'website', 'faxNumber'].includes(key))
+          .map(([key, value]) => [key, String(value)])
+      ),
+      email: String(data.email || ''),
+      honeypotFields: { website: String(data.website || ''), faxNumber: String(data.faxNumber || '') },
+      formLoadTimestamp: Number(data.formLoadTimestamp) || undefined,
+    })
+    const suspiciousEmail = detectSuspiciousEmail(String(data.email || ''))
+    const numericFields = ['palletLocationsExisting', 'palletLocationsDesired', 'minClearHeight', 'maxClearHeight', 'avgPalletsPerSku', 'highMovers', 'lowMovers', 'numSkus', 'minPalletsPerSku', 'percentHighMovers', 'percentManualPicked', 'percentManualPalletized', 'percentAutoPalletized']
+    const malformedNumeric = numericFields.some((key) => data[key] && !/^[-+]?\d+(\.\d+)?$/.test(String(data[key]).trim()))
+
+    if (recaptchaResult.isSpam || spamResult.isSpam || suspiciousEmail.isSpam || malformedNumeric) {
+      const reason = recaptchaResult.reason || spamResult.reason || suspiciousEmail.reason || (malformedNumeric ? 'Malformed numeric field' : 'Suspicious RFI submission')
+      console.log('[RFI API] Spam submission blocked:', reason)
+      return NextResponse.json({ error: 'Your submission was flagged as potential spam. Please contact us directly if you need assistance.' }, { status: 403 })
+    }
 
     // Upload files to Blob Storage
     let attachmentUrls: Array<{ url: string; filename: string }> = []

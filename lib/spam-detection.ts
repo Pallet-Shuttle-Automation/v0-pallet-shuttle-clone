@@ -161,6 +161,42 @@ export async function verifyRecaptcha(token: string, secretKey: string, minScore
   }
 }
 
+/** Strict verification for high-value forms such as RFI. Missing tokens and
+ * provider/network failures are rejected instead of silently allowed. */
+export async function verifyRecaptchaStrict(
+  token: string,
+  secretKey: string,
+  expectedAction: string,
+  allowedHostnames: string[],
+  minScore: number = 0.5,
+): Promise<SpamCheckResult> {
+  if (!token || !secretKey) {
+    return { isSpam: true, reason: 'reCAPTCHA token is missing' }
+  }
+
+  try {
+    const response = await fetch('https://www.google.com/recaptcha/api/siteverify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ secret: secretKey, response: token }),
+    })
+    if (!response.ok) return { isSpam: true, reason: 'reCAPTCHA service unavailable' }
+
+    const data = await response.json()
+    if (!data.success) return { isSpam: true, reason: 'reCAPTCHA verification failed' }
+    if (data.action !== expectedAction) return { isSpam: true, reason: 'reCAPTCHA action mismatch' }
+    if (typeof data.score !== 'number' || data.score < minScore) {
+      return { isSpam: true, reason: `reCAPTCHA score too low (${data.score} < ${minScore})` }
+    }
+    if (!data.hostname || (allowedHostnames.length > 0 && !allowedHostnames.includes(data.hostname))) {
+      return { isSpam: true, reason: 'reCAPTCHA hostname mismatch' }
+    }
+    return { isSpam: false }
+  } catch {
+    return { isSpam: true, reason: 'reCAPTCHA verification error' }
+  }
+}
+
 /**
  * Run all spam checks on form data
  * Uses a scoring system - only blocks when multiple spam signals are detected
