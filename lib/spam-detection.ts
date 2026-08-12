@@ -183,7 +183,19 @@ export async function verifyRecaptchaStrict(
     if (!response.ok) return { isSpam: true, reason: 'reCAPTCHA service unavailable' }
 
     const data = await response.json()
-    if (!data.success) return { isSpam: true, reason: 'reCAPTCHA verification failed' }
+    if (!data.success) {
+      const codes: string[] = Array.isArray(data['error-codes']) ? data['error-codes'] : []
+      // "browser-error" means the reCAPTCHA client script could not execute in the
+      // visitor's browser (sandboxed/cross-origin iframe, blocked third-party
+      // cookies, or an extension blocking Google scripts). This is an environment
+      // limitation, not evidence of a bot, so it is reported as "unavailable"
+      // rather than a hard spam verdict. The caller falls back to the other
+      // spam signals (honeypot, timing, gibberish, email) in this case.
+      if (codes.includes('browser-error')) {
+        return { isSpam: false, reason: 'reCAPTCHA unavailable in this browser (browser-error)' }
+      }
+      return { isSpam: true, reason: `reCAPTCHA verification failed${codes.length ? ` (${codes.join(', ')})` : ''}` }
+    }
     if (data.action !== expectedAction) return { isSpam: true, reason: 'reCAPTCHA action mismatch' }
     if (typeof data.score !== 'number' || data.score < minScore) {
       return { isSpam: true, reason: `reCAPTCHA score too low (${data.score} < ${minScore})` }

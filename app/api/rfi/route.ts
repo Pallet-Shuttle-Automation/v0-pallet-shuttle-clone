@@ -59,8 +59,11 @@ export async function POST(request: NextRequest) {
       String(data.recaptchaToken || ''),
       process.env.RECAPTCHA_SECRET_KEY || '',
       'rfi_form',
-      ['palletshuttle.com', 'www.palletshuttle.com', request.nextUrl.hostname],
+      ['palletshuttle.com', 'www.palletshuttle.com'],
     )
+    if (!recaptchaResult.isSpam && recaptchaResult.reason) {
+      console.log('[RFI API] reCAPTCHA fallback:', recaptchaResult.reason, '- relying on other spam signals')
+    }
     const spamResult = await runSpamChecks({
       textFields: Object.fromEntries(
         Object.entries(data)
@@ -78,7 +81,10 @@ export async function POST(request: NextRequest) {
     if (recaptchaResult.isSpam || spamResult.isSpam || suspiciousEmail.isSpam || malformedNumeric) {
       const reason = recaptchaResult.reason || spamResult.reason || suspiciousEmail.reason || (malformedNumeric ? 'Malformed numeric field' : 'Suspicious RFI submission')
       console.log('[RFI API] Spam submission blocked:', reason)
-      return NextResponse.json({ error: 'Your submission was flagged as potential spam. Please contact us directly if you need assistance.' }, { status: 403 })
+      return NextResponse.json({
+        error: 'Your submission was flagged as potential spam. Please contact us directly if you need assistance.',
+        details: process.env.NODE_ENV === 'development' ? reason : undefined,
+      }, { status: 403 })
     }
 
     // Upload files to Blob Storage

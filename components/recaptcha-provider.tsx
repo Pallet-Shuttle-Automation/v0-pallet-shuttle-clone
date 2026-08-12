@@ -14,7 +14,11 @@ export function RecaptchaProvider({
   }
 
   return (
-    <GoogleReCaptchaProvider reCaptchaKey={siteKey} scriptProps={{ async: true, defer: true }}>
+    <GoogleReCaptchaProvider
+      reCaptchaKey={siteKey}
+      scriptProps={{ async: true, defer: true, appendTo: "head" }}
+      useRecaptchaNet={false}
+    >
       {children}
     </GoogleReCaptchaProvider>
   )
