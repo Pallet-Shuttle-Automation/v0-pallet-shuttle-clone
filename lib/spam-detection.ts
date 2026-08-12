@@ -183,7 +183,10 @@ export async function verifyRecaptchaStrict(
     if (!response.ok) return { isSpam: true, reason: 'reCAPTCHA service unavailable' }
 
     const data = await response.json()
-    if (!data.success) return { isSpam: true, reason: 'reCAPTCHA verification failed' }
+    if (!data.success) {
+      const codes = Array.isArray(data['error-codes']) ? ` (${data['error-codes'].join(', ')})` : ''
+      return { isSpam: true, reason: `reCAPTCHA verification failed${codes}` }
+    }
     if (data.action !== expectedAction) return { isSpam: true, reason: 'reCAPTCHA action mismatch' }
     if (typeof data.score !== 'number' || data.score < minScore) {
       return { isSpam: true, reason: `reCAPTCHA score too low (${data.score} < ${minScore})` }

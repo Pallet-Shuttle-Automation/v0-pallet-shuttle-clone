@@ -212,8 +212,15 @@ export function RfiForm() {
     setError(null)
 
     try {
+      if (!executeRecaptcha) {
+        throw new Error('Spam protection is still loading. Please wait a moment and try again.')
+      }
+
       const formData = new FormData(e.currentTarget)
-      const recaptchaToken = executeRecaptcha ? await executeRecaptcha("rfi_form") : ""
+      const recaptchaToken = await executeRecaptcha("rfi_form")
+      if (!recaptchaToken) {
+        throw new Error('Spam protection could not verify this submission. Please refresh the page and try again.')
+      }
       const data: Record<string, any> = {}
       formData.forEach((value, key) => {
         const str = value.toString()
@@ -245,8 +252,8 @@ export function RfiForm() {
       })
 
       if (!response.ok) {
-        const errorData = await response.json()
-        throw new Error(errorData.details || 'Failed to submit form')
+        const errorData = await response.json().catch(() => ({}))
+        throw new Error(errorData.details || errorData.error || 'Failed to submit form')
       }
 
       // Download the returned Excel file
