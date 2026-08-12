@@ -4,6 +4,7 @@ import { Geist, Geist_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { FloatingCTA } from '@/components/floating-cta'
 import { ChatWidget } from '@/components/chat-widget'
+import { RecaptchaProvider } from '@/components/recaptcha-provider'
 import { JsonLd, organizationSchema, websiteSchema } from '@/components/json-ld'
 import './globals.css'
 
@@ -106,7 +107,9 @@ export default function RootLayout({
       <body className="font-sans antialiased">
         <JsonLd id="schema-organization" data={organizationSchema} />
         <JsonLd id="schema-website" data={websiteSchema} />
-        {children}
+        <RecaptchaProvider>
+          {children}
+        </RecaptchaProvider>
         <FloatingCTA />
         <ChatWidget />
         {process.env.NODE_ENV === 'production' && <Analytics />}
