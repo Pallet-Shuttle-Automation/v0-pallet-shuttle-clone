@@ -61,6 +61,9 @@ export async function POST(request: NextRequest) {
       'rfi_form',
       ['palletshuttle.com', 'www.palletshuttle.com'],
     )
+    if (!recaptchaResult.isSpam && recaptchaResult.reason) {
+      console.log('[RFI API] reCAPTCHA fallback:', recaptchaResult.reason, '- relying on other spam signals')
+    }
     const spamResult = await runSpamChecks({
       textFields: Object.fromEntries(
         Object.entries(data)
