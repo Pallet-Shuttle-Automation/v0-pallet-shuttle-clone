@@ -49,36 +49,17 @@ export default function ContactPage() {
     setFormLoadTimestamp(Date.now())
   }, [])
 
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    if (isSubmitting) return
     setIsSubmitting(true)
     setError(null)
 
+    // Capture all values synchronously before navigation unmounts the form.
     const formData = new FormData(e.currentTarget)
-    
-    // Check honeypot fields (should be empty)
     const honeypotWebsite = formData.get("website") as string
     const honeypotFax = formData.get("faxNumber") as string
-    
-    if (honeypotWebsite || honeypotFax) {
-      // Silently reject but redirect to thank-you to not alert bots
-      setTimeout(() => {
-        router.push('/thank-you')
-      }, 1000)
-      return
-    }
-
-    // Get reCAPTCHA token
-    let recaptchaToken = ""
-    if (executeRecaptcha) {
-      try {
-        recaptchaToken = await executeRecaptcha("contact_form")
-      } catch (err) {
-        console.error("reCAPTCHA error:", err)
-      }
-    }
-    
-    const data = {
+    const payload = {
       firstName: formData.get("firstName"),
       lastName: formData.get("lastName"),
       email: formData.get("email"),
@@ -91,34 +72,37 @@ export default function ContactPage() {
       website: honeypotWebsite,
       faxNumber: honeypotFax,
       formLoadTimestamp,
-      recaptchaToken,
     }
 
-    try {
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(data),
-      })
+    // Fire the submission in the background. The fetch survives the client-side
+    // navigation below because the document stays alive, so the user gets an
+    // instant confirmation while the request completes.
+    void (async () => {
+      // Honeypot tripped: skip the network call but behave normally.
+      if (honeypotWebsite || honeypotFax) return
 
-      const result = await response.json()
-
-      if (response.ok) {
-        router.push('/thank-you')
-      } else if (response.status === 403) {
-        // Spam detected
-        setError(result.error || "Your submission was flagged as potential spam. If this is a mistake, please contact us directly at info@palletshuttle.com.")
-      } else {
-        throw new Error(result.error || "Failed to submit form")
+      let recaptchaToken = ""
+      if (executeRecaptcha) {
+        try {
+          recaptchaToken = await executeRecaptcha("contact_form")
+        } catch (err) {
+          console.error("reCAPTCHA error:", err)
+        }
       }
-    } catch (err) {
-      setError("There was an error submitting the form. Please try again or contact us directly.")
-      console.error("Form submission error:", err)
-    } finally {
-      setIsSubmitting(false)
-    }
+
+      try {
+        await fetch("/api/contact", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          keepalive: true,
+          body: JSON.stringify({ ...payload, recaptchaToken }),
+        })
+      } catch (err) {
+        console.error("Form submission error:", err)
+      }
+    })()
+
+    router.push("/thank-you")
   }
 
   return (
