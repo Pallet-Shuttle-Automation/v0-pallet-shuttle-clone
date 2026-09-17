@@ -222,8 +222,12 @@ function ChatWidgetInner() {
     [conversation],
   )
 
-  // Tear down any live voice/chat session (used when the panel is closed,
-  // minimized, or the page is hidden/unloaded).
+  // Tear down any live voice/chat session. This ENDS the ElevenLabs
+  // conversation server-side — the SDK cannot resume a closed conversation, so
+  // the next startSession() begins a brand-new conversation with no memory.
+  // For that reason we only call this for voice (to stop per-minute billing)
+  // and on full page unload; text sessions are kept alive across
+  // minimize/close/tab-switch so reopening continues the same thread.
   const disconnect = useCallback(() => {
     if (conversation.status === "connected" || conversation.status === "connecting") {
       conversation.endSession()
@@ -245,28 +249,34 @@ function ChatWidgetInner() {
         if (conversation.status !== "connected" && conversation.status !== "connecting") {
           connect(modeRef.current)
         }
-      } else {
-        // Closing/minimizing the panel — drop the voice call.
+      } else if (modeRef.current === "voice") {
+        // Closing/minimizing the panel — drop the voice call to stop
+        // per-minute billing. Text sessions stay connected so reopening
+        // continues the same conversation.
         disconnect()
       }
       return next
     })
   }
 
-  // End the call when the panel is closed by any path (e.g. header X button).
+  // End the VOICE call when the panel is closed by any path (e.g. header X
+  // button). Text sessions stay connected so reopening keeps the same thread.
   useEffect(() => {
     if (!isOpen) {
-      disconnect()
+      if (modeRef.current === "voice") disconnect()
       // Reset back to the chat view for the next time the panel opens.
       setShowDiscovery(false)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen])
 
-  // End the call if the user backgrounds the tab or leaves the page entirely.
+  // Drop the VOICE call if the user backgrounds the tab (stops per-minute
+  // billing) — but keep text sessions alive so switching tabs mid-chat doesn't
+  // reset the conversation. Always end on full page unload since the SDK can't
+  // resume a conversation across a reload anyway.
   useEffect(() => {
     const handleVisibility = () => {
-      if (document.visibilityState === "hidden") disconnect()
+      if (document.visibilityState === "hidden" && modeRef.current === "voice") disconnect()
     }
     document.addEventListener("visibilitychange", handleVisibility)
     window.addEventListener("pagehide", disconnect)
@@ -275,6 +285,22 @@ function ChatWidgetInner() {
       window.removeEventListener("pagehide", disconnect)
     }
   }, [disconnect])
+
+  // Keep-alive: while a TEXT session is connected, periodically signal user
+  // activity so the WebSocket doesn't idle out between messages (which would
+  // otherwise force a brand-new conversation on the next message). Voice uses
+  // an always-on audio stream and doesn't need this.
+  useEffect(() => {
+    if (mode !== "text" || !isConnected) return
+    const id = window.setInterval(() => {
+      try {
+        conversation.sendUserActivity()
+      } catch {
+        // No-op if the session dropped between ticks.
+      }
+    }, 25000)
+    return () => window.clearInterval(id)
+  }, [mode, isConnected, conversation])
 
   const switchMode = async (targetMode: Mode) => {
     if (targetMode === mode) return
