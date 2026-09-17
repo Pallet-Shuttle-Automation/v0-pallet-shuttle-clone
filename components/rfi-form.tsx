@@ -206,84 +206,79 @@ export function RfiForm() {
     setFiles((prev) => prev.filter((_, i) => i !== index))
   }
 
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    if (isSubmitting) return
+
+    if (!executeRecaptcha) {
+      setError("Spam protection is still loading. Please wait a moment and try again.")
+      return
+    }
+
     setIsSubmitting(true)
     setError(null)
 
-    try {
-      if (!executeRecaptcha) {
-        throw new Error('Spam protection is still loading. Please wait a moment and try again.')
-      }
+    // Capture all values synchronously before navigation unmounts the form.
+    const formData = new FormData(e.currentTarget)
+    const data: Record<string, any> = {}
+    formData.forEach((value, key) => {
+      const str = value.toString()
+      data[key] = data[key] ? `${data[key]}, ${str}` : str
+    })
+    data.submittedAt = new Date().toISOString()
+    data.formLoadTimestamp = formLoadTimestamp
 
-      const formData = new FormData(e.currentTarget)
-      const recaptchaToken = await executeRecaptcha("rfi_form")
-      if (!recaptchaToken) {
-        throw new Error('Spam protection could not verify this submission. Please refresh the page and try again.')
-      }
-      const data: Record<string, any> = {}
-      formData.forEach((value, key) => {
-        const str = value.toString()
-        data[key] = data[key] ? `${data[key]}, ${str}` : str
-      })
-      data.submittedAt = new Date().toISOString()
-      data.formLoadTimestamp = formLoadTimestamp
-      data.recaptchaToken = recaptchaToken
+    const filesToSubmit = files
 
-      // Add files to FormData for the API to handle
-      const submitFormData = new FormData()
-      submitFormData.append('json', JSON.stringify(data))
-      
-      // Add file objects to FormData
-      for (let i = 0; i < files.length; i++) {
-        submitFormData.append(`file_${i}`, files[i])
-      }
+    // Fire the submission in the background. The fetch survives the client-side
+    // navigation below because the document stays alive, so the user gets an
+    // instant confirmation while the upload and Excel download complete.
+    void (async () => {
+      try {
+        const recaptchaToken = await executeRecaptcha("rfi_form")
+        if (!recaptchaToken) {
+          throw new Error("Spam protection could not verify this submission.")
+        }
+        data.recaptchaToken = recaptchaToken
 
-      console.log('[v0] Submitting RFI with', files.length, 'files')
-      if (files.length > 0) {
-        files.forEach((f, i) => {
-          console.log(`[v0] File ${i + 1}: ${f.name} (${f.size} bytes, ${f.type})`)
+        const submitFormData = new FormData()
+        submitFormData.append("json", JSON.stringify(data))
+        for (let i = 0; i < filesToSubmit.length; i++) {
+          submitFormData.append(`file_${i}`, filesToSubmit[i])
+        }
+
+        const response = await fetch("/api/rfi", {
+          method: "POST",
+          body: submitFormData,
         })
+
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({}))
+          throw new Error(errorData.details || errorData.error || "Failed to submit form")
+        }
+
+        // Download the returned Excel file (works even after navigation).
+        const blob = await response.blob()
+        const disposition = response.headers.get("Content-Disposition") || ""
+        const match = disposition.match(/filename="(.+)"/)
+        const fileName = match ? match[1] : "RFI.xlsx"
+
+        const url = window.URL.createObjectURL(blob)
+        const a = document.createElement("a")
+        a.href = url
+        a.download = fileName
+        document.body.appendChild(a)
+        a.click()
+        a.remove()
+        window.URL.revokeObjectURL(url)
+      } catch (err) {
+        console.error("[v0] RFI submission error:", err)
       }
+    })()
 
-      const response = await fetch('/api/rfi', {
-        method: 'POST',
-        body: submitFormData,
-      })
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}))
-        throw new Error(errorData.details || errorData.error || 'Failed to submit form')
-      }
-
-      // Download the returned Excel file
-      const blob = await response.blob()
-      const disposition = response.headers.get('Content-Disposition') || ''
-      const match = disposition.match(/filename="(.+)"/)
-      const fileName = match ? match[1] : 'RFI.xlsx'
-
-      const url = window.URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = fileName
-      document.body.appendChild(a)
-      a.click()
-      a.remove()
-      window.URL.revokeObjectURL(url)
-
-      trackLead("rfi_form", { file_count: files.length })
-      setFiles([])
-      router.push('/thank-you')
-    } catch (err) {
-      console.error('[v0] RFI submission error:', err)
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'There was an error submitting your information. Please try again or contact us directly.'
-      )
-    } finally {
-      setIsSubmitting(false)
-    }
+    trackLead("rfi_form", { file_count: filesToSubmit.length })
+    setFiles([])
+    router.push("/thank-you")
   }
 
   return (

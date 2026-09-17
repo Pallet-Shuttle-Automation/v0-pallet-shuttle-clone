@@ -39,24 +39,15 @@ export function Contact() {
     return () => observer.disconnect()
   }, [])
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    if (isSubmitting) return
     setIsSubmitting(true)
     setError(null)
 
+    // Capture all values synchronously before navigation unmounts the form.
     const formData = new FormData(e.currentTarget)
-
-    // Get reCAPTCHA token
-    let recaptchaToken = ''
-    if (executeRecaptcha) {
-      try {
-        recaptchaToken = await executeRecaptcha('contact_form')
-      } catch (err) {
-        console.error('reCAPTCHA error:', err)
-      }
-    }
-
-    const data = {
+    const payload = {
       firstName: formData.get("firstName"),
       lastName: formData.get("lastName"),
       email: formData.get("email"),
@@ -70,35 +61,35 @@ export function Contact() {
       faxNumber: formData.get("faxNumber"),
       // Timing validation
       formLoadTimestamp,
-      // reCAPTCHA
-      recaptchaToken,
     }
 
-    try {
-      const response = await fetch('/api/contact', {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(data),
-      })
-
-      const result = await response.json()
-
-      if (response.ok) {
-        trackLead("contact_form", { area_of_interest: data.areaOfInterest, customer_type: data.customerType })
-        router.push('/thank-you')
-      } else if (response.status === 403) {
-        setError(result.error || "Your submission was flagged. Please contact us directly at info@palletshuttle.com.")
-      } else {
-        throw new Error(result.error || "Failed to submit form")
+    // Fire the submission in the background. The fetch survives the client-side
+    // navigation below because the document stays alive, so the user gets an
+    // instant confirmation while the request completes.
+    void (async () => {
+      let recaptchaToken = ""
+      if (executeRecaptcha) {
+        try {
+          recaptchaToken = await executeRecaptcha("contact_form")
+        } catch (err) {
+          console.error("reCAPTCHA error:", err)
+        }
       }
-    } catch (err) {
-      setError("There was an error submitting your request. Please try again or contact us directly.")
-      console.error("Form submission error:", err)
-    } finally {
-      setIsSubmitting(false)
-    }
+
+      try {
+        await fetch("/api/contact", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          keepalive: true,
+          body: JSON.stringify({ ...payload, recaptchaToken }),
+        })
+      } catch (err) {
+        console.error("Form submission error:", err)
+      }
+    })()
+
+    trackLead("contact_form", { area_of_interest: payload.areaOfInterest, customer_type: payload.customerType })
+    router.push("/thank-you")
   }
 
   return (

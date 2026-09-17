@@ -21,24 +21,15 @@ export function AffiliateForm() {
     setFormLoadTimestamp(Date.now())
   }, [])
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    if (isSubmitting) return
     setIsSubmitting(true)
     setError(null)
 
+    // Capture all values synchronously before navigation unmounts the form.
     const formData = new FormData(e.currentTarget)
-    
-    // Get reCAPTCHA token
-    let recaptchaToken = ''
-    if (executeRecaptcha) {
-      try {
-        recaptchaToken = await executeRecaptcha('affiliate_form')
-      } catch (err) {
-        console.error('reCAPTCHA error:', err)
-      }
-    }
-
-    const data = {
+    const payload = {
       companyName: formData.get("companyName"),
       contactName: formData.get("contactName"),
       phoneNumber: formData.get("phoneNumber"),
@@ -50,36 +41,35 @@ export function AffiliateForm() {
       faxNumber: formData.get("faxNumber"),
       // Timing validation
       formLoadTimestamp,
-      // reCAPTCHA
-      recaptchaToken,
     }
 
-    try {
-      const response = await fetch('/api/affiliate', {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(data),
-      })
-
-      const result = await response.json()
-
-      if (response.ok) {
-        trackLead("affiliate_form", { industry_served: data.industryServed })
-        router.push('/thank-you')
-      } else if (response.status === 403) {
-        // Spam detected
-        setError(result.error || "Your submission was flagged. Please contact us directly at info@palletshuttle.com.")
-      } else {
-        throw new Error(result.error || "Failed to submit form")
+    // Fire the submission in the background. The fetch survives the client-side
+    // navigation below because the document stays alive, so the user gets an
+    // instant confirmation while the request completes.
+    void (async () => {
+      let recaptchaToken = ""
+      if (executeRecaptcha) {
+        try {
+          recaptchaToken = await executeRecaptcha("affiliate_form")
+        } catch (err) {
+          console.error("reCAPTCHA error:", err)
+        }
       }
-    } catch (err) {
-      setError("There was an error submitting your application. Please try again or contact us directly.")
-      console.error("Form submission error:", err)
-    } finally {
-      setIsSubmitting(false)
-    }
+
+      try {
+        await fetch("/api/affiliate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          keepalive: true,
+          body: JSON.stringify({ ...payload, recaptchaToken }),
+        })
+      } catch (err) {
+        console.error("Form submission error:", err)
+      }
+    })()
+
+    trackLead("affiliate_form", { industry_served: payload.industryServed })
+    router.push("/thank-you")
   }
 
   return (
