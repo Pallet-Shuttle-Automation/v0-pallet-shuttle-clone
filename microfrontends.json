@@ -1,0 +1,26 @@
+{
+  "$schema": "https://openapi.vercel.sh/microfrontends.json",
+  "applications": {
+    "v0-pallet-shuttle-clone": {
+      "packageName": "my-project",
+      "development": {
+        "fallback": "www.palletshuttle.com"
+      }
+    },
+    "lucy-webapp": {
+      "packageName": "lucy2-vercel-standalone",
+      "routing": [
+        {
+          "paths": [
+            "/lucy",
+            "/lucy/:path*",
+            "/api/obo-token",
+            "/api/conversations",
+            "/api/conversations/:path*",
+            "/api/health"
+          ]
+        }
+      ]
+    }
+  }
+}
