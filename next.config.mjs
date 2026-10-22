@@ -1,3 +1,5 @@
+import { withMicrofrontends } from '@vercel/microfrontends/next/config'
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   typescript: {
@@ -26,4 +28,4 @@ const nextConfig = {
   },
 }
 
-export default nextConfig
+export default withMicrofrontends(nextConfig)
