@@ -5,6 +5,7 @@ import {
   getPresentation,
   updatePresentation,
 } from "@/lib/simulation/store"
+import { isSimulationAuthenticated, unauthorizedResponse } from "@/lib/simulation/auth"
 
 export const dynamic = "force-dynamic"
 
@@ -18,6 +19,7 @@ export async function GET(_request: Request, { params }: Context) {
 }
 
 export async function PUT(request: Request, { params }: Context) {
+  if (!(await isSimulationAuthenticated())) return unauthorizedResponse()
   const { slug } = await params
   const parsed = PresentationUpdateSchema.safeParse(await request.json().catch(() => null))
   if (!parsed.success) {
@@ -34,6 +36,7 @@ export async function PUT(request: Request, { params }: Context) {
 }
 
 export async function DELETE(_request: Request, { params }: Context) {
+  if (!(await isSimulationAuthenticated())) return unauthorizedResponse()
   const { slug } = await params
   try {
     await deletePresentation(slug)

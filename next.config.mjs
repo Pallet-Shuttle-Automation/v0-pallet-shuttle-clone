@@ -8,6 +8,12 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
+  async redirects() {
+    return [
+      { source: '/simulation', destination: '/palletshuttle/simulation', permanent: false },
+      { source: '/simulation/:path*', destination: '/palletshuttle/simulation/:path*', permanent: false },
+    ]
+  },
   async headers() {
     return [
       {
