@@ -6,6 +6,7 @@ import { logout } from "./login/actions"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { SimulationHero } from "@/components/simulation/simulation-hero"
+import { DigitalTwinSection } from "@/components/simulation/digital-twin-section"
 import { SIMULATIONS } from "@/lib/simulation/catalog"
 
 export const metadata: Metadata = {
@@ -48,6 +49,8 @@ export default function SimulationHubPage() {
             </div>
           </div>
         </div>
+
+        <DigitalTwinSection />
 
         <section
           id="library"
