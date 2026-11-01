@@ -8,6 +8,7 @@ import {
   GeneratePresentationForm,
   PresentationGrid,
 } from "@/components/simulation/presentation-library"
+import { PptxQuickConvert } from "@/components/simulation/pptx-quick-convert"
 
 export const metadata: Metadata = {
   title: "Slideshow Converter | Simulation",
@@ -37,6 +38,7 @@ export default function SlideshowConverterPage() {
               </Link>
             </p>
           </div>
+          <PptxQuickConvert />
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <GeneratePresentationForm />
             <CreatePresentationForm />
