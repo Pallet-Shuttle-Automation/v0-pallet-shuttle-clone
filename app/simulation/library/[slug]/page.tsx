@@ -3,7 +3,8 @@ import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowLeft, ExternalLink } from "lucide-react"
-import { SimulationHeader } from "@/components/simulation/simulation-header"
+import { Header } from "@/components/header"
+import { Footer } from "@/components/footer"
 import { SIMULATIONS, getSimulation } from "@/lib/simulation/catalog"
 
 export function generateStaticParams() {
@@ -26,7 +27,7 @@ export default async function SimulationDetailPage({ params }: { params: Promise
 
   return (
     <>
-      <SimulationHeader />
+      <Header />
       <main className="bg-background">
         <div className="container mx-auto flex max-w-4xl flex-col gap-6 px-4 py-10">
           <Link
@@ -71,6 +72,7 @@ export default async function SimulationDetailPage({ params }: { params: Promise
           </div>
         </div>
       </main>
+      <Footer />
     </>
   )
 }
