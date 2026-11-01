@@ -5,7 +5,7 @@ import { ArrowRight, LogOut, MonitorPlay, Presentation } from "lucide-react"
 import { logout } from "./login/actions"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
-import { SimulationHeroSlider } from "@/components/simulation/simulation-hero-slider"
+import { SimulationHero } from "@/components/simulation/simulation-hero"
 import { SIMULATIONS } from "@/lib/simulation/catalog"
 
 export const metadata: Metadata = {
@@ -20,7 +20,7 @@ export default function SimulationHubPage() {
     <>
       <Header />
       <main className="bg-background">
-        <SimulationHeroSlider />
+        <SimulationHero />
 
         <div className="border-b border-border bg-card">
           <div className="container mx-auto flex flex-col gap-4 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
