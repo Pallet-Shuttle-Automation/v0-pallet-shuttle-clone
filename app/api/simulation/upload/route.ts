@@ -1,5 +1,6 @@
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client"
 import { NextResponse } from "next/server"
+import { isSimulationAuthenticated } from "@/lib/simulation/auth"
 
 const MEDIA_PATH = /^simulation\/presentations\/[a-z0-9-]{1,64}\/media\/[A-Za-z0-9._-]{1,160}$/
 
@@ -22,7 +23,9 @@ export async function POST(request: Request) {
     const result = await handleUpload({
       body,
       request,
+      // Checked here rather than for the whole route: Blob's signed completion callback arrives without the session cookie.
       onBeforeGenerateToken: async (pathname) => {
+        if (!(await isSimulationAuthenticated())) throw new Error("Unauthorized")
         if (!MEDIA_PATH.test(pathname)) throw new Error("Invalid upload path")
         return {
           allowedContentTypes: ALLOWED_TYPES,

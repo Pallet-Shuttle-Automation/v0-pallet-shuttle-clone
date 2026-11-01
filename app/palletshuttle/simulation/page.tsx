@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowRight, Presentation } from "lucide-react"
+import { ArrowRight, LogOut, Presentation } from "lucide-react"
+import { logout } from "./login/actions"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 
@@ -27,12 +28,23 @@ export default function SimulationHubPage() {
       <Header />
       <main className="bg-background">
         <section className="bg-section-dark text-section-dark-foreground">
-          <div className="container mx-auto flex flex-col gap-3 px-4 py-12 sm:py-16">
-            <p className="font-mono text-xs uppercase tracking-widest text-section-dark-foreground/70">Simulation</p>
-            <h1 className="text-3xl font-bold text-balance sm:text-4xl">Command Center</h1>
-            <p className="max-w-2xl leading-relaxed text-section-dark-foreground/80 text-pretty">
-              Everything that powers our in-world simulations, in one place.
-            </p>
+          <div className="container mx-auto flex flex-col gap-6 px-4 py-12 sm:flex-row sm:items-end sm:justify-between sm:py-16">
+            <div className="flex flex-col gap-3">
+              <p className="font-mono text-xs uppercase tracking-widest text-section-dark-foreground/70">Simulation</p>
+              <h1 className="text-3xl font-bold text-balance sm:text-4xl">Command Center</h1>
+              <p className="max-w-2xl leading-relaxed text-section-dark-foreground/80 text-pretty">
+                Everything that powers our in-world simulations, in one place.
+              </p>
+            </div>
+            <form action={logout}>
+              <button
+                type="submit"
+                className="inline-flex items-center gap-2 rounded-md border border-section-dark-foreground/30 px-3 py-2 text-sm font-medium transition-colors hover:bg-section-dark-foreground/10"
+              >
+                <LogOut className="size-4" aria-hidden="true" />
+                Sign out
+              </button>
+            </form>
           </div>
         </section>
 
