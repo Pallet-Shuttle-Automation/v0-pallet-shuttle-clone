@@ -10,7 +10,7 @@ export const maxDuration = 300
 
 const GenerateSchema = z.object({
   prompt: z.string().trim().min(10).max(4000),
-  slideCount: z.number().int().min(4).max(12),
+  slideCount: z.number().int().min(2).max(12),
 })
 
 export async function POST(request: Request) {

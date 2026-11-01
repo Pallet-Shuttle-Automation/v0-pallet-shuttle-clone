@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label"
 import { Spinner } from "@/components/ui/spinner"
 import { SlideStage } from "./slide-stage"
 import { CopyLinkButton } from "./copy-link-button"
+import { CustomPageGenerator } from "./custom-page-generator"
 import { editorPath, viewerPath, type Presentation, type PresentationSummary } from "@/lib/simulation/types"
 
 const fetcher = async (url: string) => {
@@ -26,7 +27,8 @@ export function usePresentations() {
   })
 }
 
-const SLIDE_COUNTS = [6, 8, 10, 12]
+const SLIDE_COUNTS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+const CUSTOM_PAGE = 1
 
 export function GeneratePresentationForm() {
   const router = useRouter()
@@ -35,10 +37,11 @@ export function GeneratePresentationForm() {
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const ready = prompt.trim().length >= 10
+  const custom = slideCount === CUSTOM_PAGE
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
-    if (!ready) return
+    if (!ready || custom) return
     setPending(true)
     setError(null)
     const res = await fetch("/api/simulation/generate", {
@@ -63,47 +66,55 @@ export function GeneratePresentationForm() {
           Create with AI
         </h2>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Describe the presentation. AI writes it slide by slide in the background and saves it as a draft. You can
-          leave this page while it works, then review and publish it.
+          {custom
+            ? "Build a single custom page. Upload images, PDFs and videos or embed graphics from the web, let AI write the copy, then fine-tune it in the editor."
+            : "Describe the presentation. AI writes it slide by slide in the background and saves it as a draft. You can leave this page while it works, then review and publish it."}
         </p>
       </div>
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="ai-prompt">Brief</Label>
-        <Textarea
-          id="ai-prompt"
-          value={prompt}
-          onChange={(e) => setPrompt(e.target.value)}
-          placeholder="A pitch for a 3PL in Ohio: how a pallet shuttle system with AGVs doubles storage density, the simulation process we run before install, and next steps."
-          maxLength={4000}
-          rows={4}
-          className="bg-background"
-        />
-      </div>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-sm font-medium text-foreground">Slides</legend>
-          <div className="flex gap-1" role="radiogroup" aria-label="Number of slides">
-            {SLIDE_COUNTS.map((n) => (
-              <Button
-                key={n}
-                type="button"
-                size="sm"
-                role="radio"
-                aria-checked={slideCount === n}
-                variant={slideCount === n ? "default" : "outline"}
-                onClick={() => setSlideCount(n)}
-              >
-                {n}
-              </Button>
-            ))}
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-2 text-sm font-medium text-foreground">Slides</legend>
+        <div className="flex flex-wrap gap-1" role="radiogroup" aria-label="Number of slides">
+          {SLIDE_COUNTS.map((n) => (
+            <Button
+              key={n}
+              type="button"
+              size="sm"
+              role="radio"
+              aria-checked={slideCount === n}
+              variant={slideCount === n ? "default" : "outline"}
+              onClick={() => setSlideCount(n)}
+              className={n === CUSTOM_PAGE ? "mr-2" : "min-w-9"}
+            >
+              {n === CUSTOM_PAGE ? "1 · Custom page" : n}
+            </Button>
+          ))}
+        </div>
+      </fieldset>
+      {custom ? (
+        <CustomPageGenerator />
+      ) : (
+        <>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="ai-prompt">Brief</Label>
+            <Textarea
+              id="ai-prompt"
+              value={prompt}
+              onChange={(e) => setPrompt(e.target.value)}
+              placeholder="A pitch for a 3PL in Ohio: how a pallet shuttle system with AGVs doubles storage density, the simulation process we run before install, and next steps."
+              maxLength={4000}
+              rows={4}
+              className="bg-background"
+            />
           </div>
-        </fieldset>
-        <Button type="submit" disabled={pending || !ready} className="shrink-0">
-          {pending ? <Spinner /> : <Sparkles aria-hidden="true" />}
-          Generate presentation
-        </Button>
-      </div>
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+          <div className="flex justify-end">
+            <Button type="submit" disabled={pending || !ready} className="shrink-0">
+              {pending ? <Spinner /> : <Sparkles aria-hidden="true" />}
+              {`Generate ${slideCount}-slide presentation`}
+            </Button>
+          </div>
+          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        </>
+      )}
     </form>
   )
 }

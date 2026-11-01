@@ -54,19 +54,38 @@ const toLines = (body: string) =>
 const KindIcon = ({ kind }: { kind: PageMedia["kind"] }) =>
   kind === "image" ? <ImageIcon aria-hidden="true" /> : kind === "video" ? <Video aria-hidden="true" /> : <FileText aria-hidden="true" />
 
+const VIDEO_EXT = /\.(mp4|webm|mov|m4v)(\?|#|$)/i
+const FILE_EXT = /\.(pdf|docx?|xlsx?|pptx?|txt|csv|md|zip)(\?|#|$)/i
+
+function parseWebUrl(raw: string): { url: URL; kind: PageMedia["kind"] } | null {
+  try {
+    const url = new URL(raw.trim())
+    if (url.protocol !== "https:" && url.protocol !== "http:") return null
+    const kind = VIDEO_EXT.test(url.pathname) ? "video" : FILE_EXT.test(url.pathname) ? "file" : "image"
+    return { url, kind }
+  } catch {
+    return null
+  }
+}
+
 export function PageWriter({
-  slug,
+  ensureSlug,
   aspect,
   pageNumber,
   disabled,
   onAdd,
+  heading = "Write a page",
+  addLabel = "Add page to deck",
 }: {
-  slug: string
+  ensureSlug: () => Promise<string>
   aspect: number
-  pageNumber: number
+  pageNumber?: number
   disabled: boolean
   onAdd: (slide: Slide) => Promise<boolean>
+  heading?: string
+  addLabel?: string
 }) {
+  const [webUrl, setWebUrl] = useState("")
   const [layout, setLayout] = useState<Layout>("bullets")
   const [kicker, setKicker] = useState("")
   const [title, setTitle] = useState("")
@@ -121,6 +140,17 @@ export function PageWriter({
       })
     }
     setAttachments((prev) => [...prev, ...accepted.map((a) => a.item)])
+    if (!accepted.length) return
+
+    let slug: string
+    try {
+      slug = await ensureSlug()
+    } catch {
+      const ids = new Set(accepted.map((a) => a.item.id))
+      setAttachments((prev) => prev.map((a) => (ids.has(a.id) ? { ...a, status: "error" } : a)))
+      setError("Couldn't prepare storage for uploads. Try again.")
+      return
+    }
 
     await Promise.all(
       accepted.map(async ({ file, item }) => {
@@ -133,6 +163,23 @@ export function PageWriter({
         }
       }),
     )
+  }
+
+  function addFromWeb() {
+    const parsed = parseWebUrl(webUrl)
+    if (!parsed) {
+      setError("Enter a full web address starting with https://")
+      return
+    }
+    const { url, kind } = parsed
+    if (kind === "file" ? fileCount >= MAX_PAGE_FILES : visualCount >= MAX_PAGE_VISUALS) {
+      setError(`A page holds up to ${MAX_PAGE_VISUALS} images or videos and ${MAX_PAGE_FILES} files.`)
+      return
+    }
+    const name = decodeURIComponent(url.pathname.split("/").filter(Boolean).pop() || url.hostname)
+    setError(null)
+    setAttachments((prev) => [...prev, { id: crypto.randomUUID(), kind, name, src: url.href, status: "ready" }])
+    setWebUrl("")
   }
 
   function removeAttachment(id: string) {
@@ -154,6 +201,7 @@ export function PageWriter({
     setError(null)
     setDrafting(true)
     try {
+      const slug = await ensureSlug()
       const res = await fetch(`/api/simulation/presentations/${slug}/write-page`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -212,8 +260,8 @@ export function PageWriter({
   return (
     <section aria-labelledby="writer-heading" className="flex flex-col gap-3">
       <div className="flex items-baseline justify-between gap-2">
-        <h2 id="writer-heading" className="font-semibold text-foreground">Write a page</h2>
-        <span className="font-mono text-xs text-muted-foreground">{`Page ${pageNumber}`}</span>
+        <h2 id="writer-heading" className="font-semibold text-foreground">{heading}</h2>
+        {pageNumber !== undefined && <span className="font-mono text-xs text-muted-foreground">{`Page ${pageNumber}`}</span>}
       </div>
 
       <div className="grid grid-cols-1 gap-4 rounded-lg border border-border bg-card p-4 sm:p-5 lg:grid-cols-5">
@@ -348,6 +396,31 @@ export function PageWriter({
                   {`Drop up to ${MAX_PAGE_VISUALS} images or videos and ${MAX_PAGE_FILES} files (PDF, Word, Excel…). Files show as cards viewers can open.`}
                 </p>
               </div>
+              <div className="flex flex-col gap-2 border-t border-border pt-3">
+                <Label htmlFor="page-web-url" className="text-xs font-medium text-muted-foreground">
+                  Or embed a graphic, video or PDF from the web
+                </Label>
+                <div className="flex gap-2">
+                  <Input
+                    id="page-web-url"
+                    type="url"
+                    inputMode="url"
+                    value={webUrl}
+                    onChange={(e) => setWebUrl(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key !== "Enter" || e.nativeEvent.isComposing || e.keyCode === 229) return
+                      e.preventDefault()
+                      addFromWeb()
+                    }}
+                    placeholder="https://example.com/diagram.png"
+                    disabled={disabled}
+                    className="bg-background"
+                  />
+                  <Button type="button" variant="outline" onClick={addFromWeb} disabled={disabled || !webUrl.trim()}>
+                    Embed
+                  </Button>
+                </div>
+              </div>
               <input
                 ref={mediaRef}
                 type="file"
@@ -374,7 +447,7 @@ export function PageWriter({
             {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
             <div className="flex flex-wrap gap-2">
               <Button type="button" onClick={addPage} disabled={!canAdd} className="flex-1">
-                {adding ? <Spinner /> : <Plus aria-hidden="true" />} Add page to deck
+                {adding ? <Spinner /> : <Plus aria-hidden="true" />} {addLabel}
               </Button>
               <Button type="button" variant="outline" onClick={reset} disabled={adding || drafting}>Clear</Button>
             </div>
