@@ -4,6 +4,7 @@ import { Geist, Geist_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { FloatingCTA } from '@/components/floating-cta'
 import { ChatWidget } from '@/components/chat-widget'
+import { SiteChromeGate } from '@/components/site-chrome-gate'
 import { RecaptchaProvider } from '@/components/recaptcha-provider'
 import { JsonLd, organizationSchema, websiteSchema } from '@/components/json-ld'
 import './globals.css'
@@ -110,8 +111,10 @@ export default function RootLayout({
         <RecaptchaProvider siteKey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY ?? ''}>
           {children}
         </RecaptchaProvider>
-        <FloatingCTA />
-        <ChatWidget />
+        <SiteChromeGate>
+          <FloatingCTA />
+          <ChatWidget />
+        </SiteChromeGate>
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>

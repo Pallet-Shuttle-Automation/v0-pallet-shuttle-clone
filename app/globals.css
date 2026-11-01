@@ -46,6 +46,10 @@
   /* Storage calculator CTA (bright cyan-blue) */
   --storage-calc: oklch(0.62 0.14 220);
   --storage-calc-foreground: oklch(1 0 0);
+
+  /* Simulation slideshow stage (letterbox + overlay controls) */
+  --stage: oklch(0.16 0.03 250);
+  --stage-foreground: oklch(0.97 0 0);
 }
 
 .dark {
@@ -130,6 +134,17 @@
   --color-section-alt: var(--section-alt);
   --color-storage-calc: var(--storage-calc);
   --color-storage-calc-foreground: var(--storage-calc-foreground);
+  --color-stage: var(--stage);
+  --color-stage-foreground: var(--stage-foreground);
+}
+
+@keyframes sim-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 
 @layer base {
