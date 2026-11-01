@@ -353,7 +353,7 @@ export function DeckEditor({ slug }: { slug: string }) {
       </section>
 
       <PageWriter
-        slug={deck.slug}
+        ensureSlug={async () => deck.slug}
         aspect={deck.aspect}
         pageNumber={deck.slides.length + 1}
         disabled={busy}
