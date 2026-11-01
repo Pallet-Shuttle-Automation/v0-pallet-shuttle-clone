@@ -4,7 +4,18 @@ import { useRef, useState, type DragEvent } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import useSWR from "swr"
-import { ArrowDown, ArrowLeft, ArrowUp, ExternalLink, FileUp, Trash2, TriangleAlert } from "lucide-react"
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowUp,
+  ExternalLink,
+  EyeOff,
+  FileUp,
+  Globe,
+  Sparkles,
+  Trash2,
+  TriangleAlert,
+} from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -31,7 +42,13 @@ import {
 import { SlideStage } from "./slide-stage"
 import { CopyLinkButton } from "./copy-link-button"
 import { importFiles, type ImportProgress } from "@/lib/simulation/import"
-import { viewerPath, type Presentation, type PresentationUpdate } from "@/lib/simulation/types"
+import {
+  generationState,
+  isPublished,
+  viewerPath,
+  type Presentation,
+  type PresentationUpdate,
+} from "@/lib/simulation/types"
 import { cn } from "@/lib/utils"
 
 const ACCEPT = ".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation,image/*,video/mp4,video/webm,video/quicktime"
@@ -59,7 +76,11 @@ const toUpdate = (p: Presentation): PresentationUpdate => ({
 export function DeckEditor({ slug }: { slug: string }) {
   const router = useRouter()
   const key = `/api/simulation/presentations/${slug}`
-  const { data: deck, error, mutate } = useSWR(key, fetcher, { revalidateOnFocus: false })
+  const { data: deck, error, mutate } = useSWR(key, fetcher, {
+    revalidateOnFocus: false,
+    refreshInterval: (data) => (generationState(data?.generation) === "running" ? 2500 : 0),
+  })
+  const [publishing, setPublishing] = useState(false)
   const [progress, setProgress] = useState<ImportProgress | null>(null)
   const [warnings, setWarnings] = useState<string[]>([])
   const [saveError, setSaveError] = useState<string | null>(null)
@@ -83,6 +104,24 @@ export function DeckEditor({ slug }: { slug: string }) {
       )
     } catch (e) {
       setSaveError(e instanceof Error ? e.message : "Save failed")
+    }
+  }
+
+  async function setPublished(published: boolean) {
+    setSaveError(null)
+    setPublishing(true)
+    try {
+      const res = await fetch(`${key}/publish`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ published }),
+      })
+      if (!res.ok) throw new Error((await res.json().catch(() => null))?.error ?? "Publish failed")
+      await mutate((await res.json()) as Presentation, { revalidate: false })
+    } catch (e) {
+      setSaveError(e instanceof Error ? e.message : "Publish failed")
+    } finally {
+      setPublishing(false)
     }
   }
 
@@ -141,8 +180,13 @@ export function DeckEditor({ slug }: { slug: string }) {
     void save({ ...deck, slides })
   }
 
-  const busy = !!progress
+  const genState = generationState(deck.generation)
+  const generating = genState === "running"
+  const published = isPublished(deck)
+  const busy = !!progress || generating
   const pct = progress && progress.total ? Math.round((progress.done / progress.total) * 100) : 0
+  const gen = deck.generation
+  const genPct = gen && gen.total ? Math.round((gen.done / gen.total) * 100) : 0
 
   return (
     <div className="flex flex-col gap-8">
@@ -155,10 +199,32 @@ export function DeckEditor({ slug }: { slug: string }) {
         </Link>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="flex min-w-0 flex-col gap-1">
-            <h1 className="text-2xl font-bold text-foreground text-balance sm:text-3xl">{deck.title}</h1>
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-2xl font-bold text-foreground text-balance sm:text-3xl">{deck.title}</h1>
+              <span
+                className={cn(
+                  "rounded-full px-2 py-0.5 text-xs font-medium",
+                  published ? "bg-secondary text-secondary-foreground" : "border border-border text-muted-foreground",
+                )}
+              >
+                {published ? "Published" : "Draft"}
+              </span>
+            </div>
             <p className="break-all font-mono text-xs text-muted-foreground">{viewerPath(deck.slug)}</p>
           </div>
           <div className="flex flex-wrap gap-2">
+            {published ? (
+              <Button variant="outline" onClick={() => setPublished(false)} disabled={publishing}>
+                {publishing ? <Spinner /> : <EyeOff aria-hidden="true" />} Unpublish
+              </Button>
+            ) : (
+              <Button
+                onClick={() => setPublished(true)}
+                disabled={publishing || generating || deck.slides.length === 0}
+              >
+                {publishing ? <Spinner /> : <Globe aria-hidden="true" />} Publish
+              </Button>
+            )}
             <CopyLinkButton path={viewerPath(deck.slug)} />
             <Button asChild variant="outline">
               <a href={viewerPath(deck.slug)} target="_blank" rel="noreferrer">
@@ -167,7 +233,43 @@ export function DeckEditor({ slug }: { slug: string }) {
             </Button>
           </div>
         </div>
+        {!published && !generating && (
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            Drafts are only visible to signed-in users. Publish to make the viewer link work for everyone.
+          </p>
+        )}
       </div>
+
+      {gen && genState !== "done" && (
+        <section
+          aria-live="polite"
+          className={cn(
+            "flex flex-col gap-3 rounded-lg border p-4 sm:p-5",
+            generating ? "border-primary/40 bg-card" : "border-destructive/50 bg-card",
+          )}
+        >
+          {generating ? (
+            <>
+              <div className="flex items-center justify-between gap-4">
+                <p className="flex items-center gap-2 font-medium text-card-foreground">
+                  <Sparkles className="size-4 text-primary" aria-hidden="true" />
+                  {gen.done === 0 ? "Planning the outline…" : `Writing slide ${Math.min(gen.done + 1, gen.total)} of ${gen.total}…`}
+                </p>
+                <span className="font-mono text-xs text-muted-foreground">{`${gen.done}/${gen.total}`}</span>
+              </div>
+              <Progress value={genPct} aria-label="Generation progress" />
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                This runs in the background, so you can close this page. Editing is paused until it finishes.
+              </p>
+            </>
+          ) : (
+            <p role="alert" className="flex items-start gap-2 text-sm text-destructive">
+              <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              {`Generation stopped${gen.done ? ` after ${gen.done} slide${gen.done === 1 ? "" : "s"}` : ""}. ${gen.error ?? ""} You can keep what was written, add files, or start a new brief.`}
+            </p>
+          )}
+        </section>
+      )}
 
       <section aria-labelledby="settings-heading" className="flex flex-col gap-4 rounded-lg border border-border bg-card p-4 sm:p-5">
         <h2 id="settings-heading" className="font-semibold text-card-foreground">Slideshow settings</h2>
@@ -261,7 +363,11 @@ export function DeckEditor({ slug }: { slug: string }) {
             dragging ? "border-accent bg-accent/10" : "border-border bg-card",
           )}
         >
-          {busy ? (
+          {generating ? (
+            <p className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Spinner /> Uploads are paused while AI writes this presentation.
+            </p>
+          ) : progress ? (
             <div className="flex w-full max-w-md flex-col gap-3" role="status">
               <div className="flex items-center justify-center gap-2 text-sm text-card-foreground">
                 <Spinner />

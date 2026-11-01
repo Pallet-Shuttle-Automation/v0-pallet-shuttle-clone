@@ -2,6 +2,8 @@ import { del, list, put } from "@vercel/blob"
 import {
   PresentationSchema,
   SLUG_PATTERN,
+  generationState,
+  isPublished,
   mediaFolder,
   slugify,
   type Presentation,
@@ -45,6 +47,8 @@ export async function listPresentations(): Promise<PresentationSummary[]> {
       aspect: p.aspect,
       firstSlide: p.slides[0] ?? null,
       updatedAt: p.updatedAt,
+      published: isPublished(p),
+      generating: generationState(p.generation) === "running",
     }))
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
 }
@@ -59,7 +63,32 @@ async function writeManifest(presentation: Presentation) {
   })
 }
 
-export async function createPresentation(title: string): Promise<Presentation> {
+export async function presentationExists(slug: string) {
+  const path = manifestPath(slug)
+  const { blobs } = await list({ prefix: path, limit: 5 })
+  return blobs.some((b) => b.pathname === path)
+}
+
+export async function savePresentation(presentation: Presentation) {
+  const next = { ...presentation, updatedAt: new Date().toISOString() }
+  await writeManifest(next)
+  return next
+}
+
+export async function setPublished(slug: string, published: boolean) {
+  const existing = await getPresentation(slug)
+  if (!existing) return null
+  return savePresentation({
+    ...existing,
+    status: published ? "published" : "draft",
+    publishedAt: published ? new Date().toISOString() : existing.publishedAt,
+  })
+}
+
+export async function createPresentation(
+  title: string,
+  extra: Pick<Presentation, "status" | "generation"> = {},
+): Promise<Presentation> {
   const base = slugify(title)
   const { blobs } = await list({ prefix: `${MANIFEST_PREFIX}${base}`, limit: 1000 })
   const taken = new Set(blobs.map((b) => b.pathname))
@@ -74,6 +103,7 @@ export async function createPresentation(title: string): Promise<Presentation> {
     interval: 8,
     transition: "fade",
     slides: [],
+    ...extra,
     createdAt: now,
     updatedAt: now,
   }

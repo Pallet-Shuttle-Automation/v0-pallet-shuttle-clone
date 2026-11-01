@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { PresentationUpdateSchema } from "@/lib/simulation/types"
+import { PresentationUpdateSchema, isPublished } from "@/lib/simulation/types"
 import {
   deletePresentation,
   getPresentation,
@@ -14,7 +14,9 @@ type Context = { params: Promise<{ slug: string }> }
 export async function GET(_request: Request, { params }: Context) {
   const { slug } = await params
   const presentation = await getPresentation(slug)
-  if (!presentation) return NextResponse.json({ error: "Not found" }, { status: 404 })
+  if (!presentation || (!isPublished(presentation) && !(await isSimulationAuthenticated()))) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 })
+  }
   return NextResponse.json(presentation)
 }
 
