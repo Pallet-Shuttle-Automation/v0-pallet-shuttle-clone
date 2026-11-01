@@ -3,8 +3,8 @@
 import type { ReactNode } from "react"
 import { usePathname } from "next/navigation"
 
-// The standalone Simulation app must not show the marketing site's floating widgets.
-const BARE_PREFIXES = ["/simulation"]
+// Full-screen surfaces (like the in-world slideshow) must not show floating site widgets.
+const BARE_PREFIXES = ["/simulation/view"]
 
 export function SiteChromeGate({ children }: { children: ReactNode }) {
   const pathname = usePathname() ?? ""

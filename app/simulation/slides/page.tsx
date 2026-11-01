@@ -1,7 +1,8 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
-import { SimulationHeader } from "@/components/simulation/simulation-header"
+import { Header } from "@/components/header"
+import { Footer } from "@/components/footer"
 import { CreatePresentationForm, PresentationGrid } from "@/components/simulation/presentation-library"
 
 export const metadata: Metadata = {
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
 export default function SlideshowConverterPage() {
   return (
     <>
-      <SimulationHeader />
+      <Header />
       <main className="bg-background">
         <div className="container mx-auto flex flex-col gap-8 px-4 py-10 sm:py-14">
           <div className="flex flex-col gap-3">
@@ -36,6 +37,7 @@ export default function SlideshowConverterPage() {
           </section>
         </div>
       </main>
+      <Footer />
     </>
   )
 }
