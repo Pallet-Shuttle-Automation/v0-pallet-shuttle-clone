@@ -1,7 +1,7 @@
 "use client"
 
 import { useMemo, useRef, useState, type DragEvent } from "react"
-import { FileText, ImageIcon, Paperclip, Plus, Sparkles, Video, X } from "lucide-react"
+import { FileText, Globe, ImageIcon, Paperclip, Plus, Sparkles, Video, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -91,7 +91,10 @@ export function PageWriter({
   const [title, setTitle] = useState("")
   const [body, setBody] = useState("")
   const [brief, setBrief] = useState("")
-  const [source, setSource] = useState<{ name: string; text: string } | null>(null)
+  const [source, setSource] = useState<{ name: string; text: string; web?: boolean } | null>(null)
+  const [siteUrl, setSiteUrl] = useState("")
+  const [importing, setImporting] = useState(false)
+  const [siteImages, setSiteImages] = useState<{ src: string; alt: string }[]>([])
   const [attachments, setAttachments] = useState<Attachment[]>([])
   const [drafting, setDrafting] = useState(false)
   const [adding, setAdding] = useState(false)
@@ -197,6 +200,44 @@ export function PageWriter({
     if (text.length > MAX_SOURCE_CHARS) setError(`Only the first ${MAX_SOURCE_CHARS.toLocaleString()} characters of ${file.name} will be used.`)
   }
 
+  async function importWebsite() {
+    if (!siteUrl.trim() || importing) return
+    setError(null)
+    setImporting(true)
+    try {
+      const res = await fetch("/api/simulation/import-website", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: siteUrl }),
+      })
+      const data = await res.json().catch(() => null)
+      if (!res.ok) throw new Error(data?.error ?? "Couldn't import that website.")
+      setSource({ name: data.name, text: data.text, web: true })
+      setSiteImages(data.images ?? [])
+      setSiteUrl("")
+      if (!brief.trim()) setBrief(`Summarise the key points from ${data.name} for this page.`)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Couldn't import that website.")
+    } finally {
+      setImporting(false)
+    }
+  }
+
+  function embedSiteImage(img: { src: string; alt: string }) {
+    if (visualCount >= MAX_PAGE_VISUALS) {
+      setError(`A page holds up to ${MAX_PAGE_VISUALS} images or videos and ${MAX_PAGE_FILES} files.`)
+      return
+    }
+    const name = img.alt || decodeURIComponent(new URL(img.src).pathname.split("/").pop() || "Web image")
+    setError(null)
+    setAttachments((prev) => [...prev, { id: crypto.randomUUID(), kind: "image", name, src: img.src, status: "ready" }])
+  }
+
+  function clearSource() {
+    setSource(null)
+    setSiteImages([])
+  }
+
   async function draftWithAI() {
     setError(null)
     setDrafting(true)
@@ -208,7 +249,7 @@ export function PageWriter({
         body: JSON.stringify({
           brief,
           layout,
-          reference: source,
+          reference: source ? { name: source.name, text: source.text } : null,
           current: title.trim() ? { kicker, title, body: draft.body } : null,
           media: attachments.filter((a) => a.status !== "error").map(({ kind, name }) => ({ kind, name })),
         }),
@@ -234,6 +275,7 @@ export function PageWriter({
     setBody("")
     setBrief("")
     setSource(null)
+    setSiteImages([])
     setAttachments([])
     setError(null)
   }
@@ -287,9 +329,9 @@ export function PageWriter({
               </Button>
               {source ? (
                 <span className="inline-flex max-w-full items-center gap-1 rounded-md border border-border px-2 py-1 text-xs text-muted-foreground">
-                  <FileText className="size-3.5 shrink-0" aria-hidden="true" />
-                  <span className="truncate">{source.name}</span>
-                  <button type="button" onClick={() => setSource(null)} className="rounded p-0.5 hover:text-foreground" aria-label={`Remove source ${source.name}`}>
+                  {source.web ? <Globe className="size-3.5 shrink-0" aria-hidden="true" /> : <FileText className="size-3.5 shrink-0" aria-hidden="true" />}
+                  <span className="max-w-56 truncate">{source.name}</span>
+                  <button type="button" onClick={clearSource} className="rounded p-0.5 hover:text-foreground" aria-label={`Remove source ${source.name}`}>
                     <X className="size-3.5" aria-hidden="true" />
                   </button>
                 </span>
@@ -311,8 +353,63 @@ export function PageWriter({
                 }}
               />
             </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="page-site-url" className="text-xs text-muted-foreground">Use content from a website</Label>
+              <div className="flex gap-2">
+                <Input
+                  id="page-site-url"
+                  type="url"
+                  inputMode="url"
+                  value={siteUrl}
+                  onChange={(e) => setSiteUrl(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key !== "Enter" || e.nativeEvent.isComposing || e.keyCode === 229) return
+                    e.preventDefault()
+                    void importWebsite()
+                  }}
+                  placeholder="https://example.com/product-page"
+                  className="bg-background"
+                />
+                <Button type="button" variant="outline" onClick={importWebsite} disabled={importing || !siteUrl.trim()}>
+                  {importing ? <Spinner /> : <Globe aria-hidden="true" />}
+                  Import
+                </Button>
+              </div>
+            </div>
+            {siteImages.length > 0 && (
+              <div className="flex flex-col gap-1.5">
+                <p className="text-xs text-muted-foreground">Images from the site. Click to embed.</p>
+                <ul className="grid grid-cols-4 gap-2 sm:grid-cols-6">
+                  {siteImages.map((img) => {
+                    const added = attachments.some((a) => a.src === img.src)
+                    return (
+                      <li key={img.src}>
+                        <button
+                          type="button"
+                          onClick={() => embedSiteImage(img)}
+                          disabled={added}
+                          aria-label={added ? `${img.alt || "Image"} embedded` : `Embed ${img.alt || "image"}`}
+                          className={cn(
+                            "relative block aspect-square w-full overflow-hidden rounded-md border border-border bg-muted transition hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                            added && "border-primary opacity-60",
+                          )}
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={img.src} alt="" loading="lazy" referrerPolicy="no-referrer" className="size-full object-cover" />
+                          {!added && (
+                            <span className="absolute bottom-1 right-1 rounded bg-background/80 p-0.5 text-foreground">
+                              <Plus className="size-3" aria-hidden="true" />
+                            </span>
+                          )}
+                        </button>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </div>
+            )}
             <p className="text-xs leading-relaxed text-muted-foreground">
-              AI fills in the fields below using your brief, any source notes, and the attachments. Edit anything afterwards.
+              AI fills in the fields below using your brief, any source notes or website, and the attachments. Edit anything afterwards.
             </p>
           </fieldset>
 
