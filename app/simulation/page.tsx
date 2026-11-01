@@ -11,7 +11,7 @@ import { SIMULATIONS } from "@/lib/simulation/catalog"
 
 export const metadata: Metadata = {
   title: "Simulation Command Center",
-  description: "Library of Pallet Shuttle in-world simulations and the slideshow converter for OpenSim screens.",
+  description: "Library of Pallet Shuttle presentations and the slideshow converter for OpenSim screens.",
   alternates: { canonical: "/simulation" },
   robots: { index: false, follow: false },
 }
@@ -61,10 +61,10 @@ export default function SimulationHubPage() {
             <div className="flex flex-col gap-2">
               <p className="font-mono text-xs uppercase tracking-widest text-accent">Library</p>
               <h2 id="library-heading" className="text-2xl font-bold text-foreground text-balance sm:text-3xl">
-                Pick a simulation to launch
+                Pick a presentation
               </h2>
             </div>
-            <p className="text-sm text-muted-foreground">{SIMULATIONS.length} simulations</p>
+            <p className="text-sm text-muted-foreground">{SIMULATIONS.length} presentations</p>
           </div>
           <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             {SIMULATIONS.map((simulation) => (
@@ -73,24 +73,15 @@ export default function SimulationHubPage() {
                   href={`/simulation/library/${simulation.slug}`}
                   className="group flex h-full flex-col overflow-hidden rounded-lg border border-border bg-card transition-colors hover:border-accent"
                 >
-                  <div className="relative aspect-video bg-muted">
-                    <Image
-                      src={simulation.image || "/placeholder.svg"}
-                      alt=""
-                      fill
-                      sizes="(min-width: 640px) 50vw, 100vw"
-                      className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-                    />
-                    <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-md bg-section-dark/80 px-2 py-1 font-mono text-[11px] uppercase tracking-wider text-section-dark-foreground">
-                      <MonitorPlay className="size-3.5" aria-hidden="true" />
-                      {simulation.launchUrl ? "Ready to launch" : "Coming soon"}
-                    </span>
+                  <div className="flex aspect-video flex-col items-center justify-center gap-3 border-b border-border bg-section-dark text-section-dark-foreground">
+                    <MonitorPlay className="size-8 text-accent" aria-hidden="true" />
+                    <span className="font-mono text-sm uppercase tracking-widest">Coming soon</span>
                   </div>
                   <div className="flex flex-1 flex-col gap-2 p-5">
                     <span className="text-lg font-semibold text-card-foreground">{simulation.title}</span>
                     <span className="text-sm leading-relaxed text-muted-foreground">{simulation.summary}</span>
                     <span className="mt-auto inline-flex items-center gap-1 pt-2 text-sm font-medium text-accent">
-                      View simulation
+                      View presentation
                       <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                     </span>
                   </div>
