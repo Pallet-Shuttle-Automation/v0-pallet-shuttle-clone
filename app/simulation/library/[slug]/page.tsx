@@ -1,8 +1,7 @@
 import type { Metadata } from "next"
-import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeft, ExternalLink } from "lucide-react"
+import { ArrowLeft, ExternalLink, MonitorPlay } from "lucide-react"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { SIMULATIONS, getSimulation } from "@/lib/simulation/catalog"
@@ -15,7 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params
   const simulation = getSimulation(slug)
   return {
-    title: simulation ? `${simulation.title} Simulation` : "Simulation",
+    title: simulation ? `${simulation.title} Presentation` : "Presentation",
     robots: { index: false, follow: false },
   }
 }
@@ -38,15 +37,9 @@ export default async function SimulationDetailPage({ params }: { params: Promise
             Back to library
           </Link>
 
-          <div className="relative aspect-video overflow-hidden rounded-lg border border-border bg-muted">
-            <Image
-              src={simulation.image || "/placeholder.svg"}
-              alt={`${simulation.title} simulation preview`}
-              fill
-              priority
-              sizes="(min-width: 896px) 896px, 100vw"
-              className="object-cover"
-            />
+          <div className="flex aspect-video flex-col items-center justify-center gap-3 rounded-lg border border-border bg-section-dark text-section-dark-foreground">
+            <MonitorPlay className="size-10 text-accent" aria-hidden="true" />
+            <span className="font-mono text-base uppercase tracking-widest">Coming soon</span>
           </div>
 
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -61,7 +54,7 @@ export default async function SimulationDetailPage({ params }: { params: Promise
                 rel="noopener noreferrer"
                 className="inline-flex shrink-0 items-center gap-2 rounded-md bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-opacity hover:opacity-90"
               >
-                Launch simulation
+                Open presentation
                 <ExternalLink className="size-4" aria-hidden="true" />
               </a>
             ) : (
