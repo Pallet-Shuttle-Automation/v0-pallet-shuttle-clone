@@ -2,19 +2,18 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowRight, LogOut, Presentation } from "lucide-react"
 import { logout } from "./login/actions"
-import { Header } from "@/components/header"
-import { Footer } from "@/components/footer"
+import { SimulationHeader } from "@/components/simulation/simulation-header"
 
 export const metadata: Metadata = {
-  title: "Simulation Command Center | Pallet Shuttle Automation",
+  title: "Simulation Command Center",
   description: "Central hub for Pallet Shuttle simulation tools, including the slideshow converter for OpenSim in-world screens.",
-  alternates: { canonical: "/palletshuttle/simulation" },
+  alternates: { canonical: "/simulation" },
   robots: { index: false, follow: false },
 }
 
 const TOOLS = [
   {
-    href: "/palletshuttle/simulation/slides",
+    href: "/simulation/slides",
     title: "Slideshow Converter",
     description:
       "Convert PowerPoint decks, images and videos into web slideshows with arrows and auto-cycling, ready to paste into an OpenSim media screen.",
@@ -25,7 +24,7 @@ const TOOLS = [
 export default function SimulationHubPage() {
   return (
     <>
-      <Header />
+      <SimulationHeader />
       <main className="bg-background">
         <section className="bg-section-dark text-section-dark-foreground">
           <div className="container mx-auto flex flex-col gap-6 px-4 py-12 sm:flex-row sm:items-end sm:justify-between sm:py-16">
@@ -73,7 +72,6 @@ export default function SimulationHubPage() {
           </ul>
         </section>
       </main>
-      <Footer />
     </>
   )
 }

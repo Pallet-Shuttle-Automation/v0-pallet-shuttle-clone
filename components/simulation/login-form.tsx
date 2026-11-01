@@ -2,7 +2,7 @@
 
 import { useActionState } from "react"
 import { Lock } from "lucide-react"
-import { login, type LoginState } from "@/app/palletshuttle/simulation/login/actions"
+import { login, type LoginState } from "@/app/simulation/login/actions"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"

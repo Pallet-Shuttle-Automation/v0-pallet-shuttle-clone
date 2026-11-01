@@ -120,7 +120,7 @@ export function DeckEditor({ slug }: { slug: string }) {
       <div className="flex flex-col items-start gap-4 py-12">
         <p role="alert" className="text-destructive">{error.message}</p>
         <Button asChild variant="outline">
-          <Link href="/palletshuttle/simulation/slides"><ArrowLeft aria-hidden="true" /> All presentations</Link>
+          <Link href="/simulation/slides"><ArrowLeft aria-hidden="true" /> All presentations</Link>
         </Button>
       </div>
     )
@@ -148,7 +148,7 @@ export function DeckEditor({ slug }: { slug: string }) {
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-4">
         <Link
-          href="/palletshuttle/simulation/slides"
+          href="/simulation/slides"
           className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft className="size-4" aria-hidden="true" /> All presentations
@@ -391,7 +391,7 @@ export function DeckEditor({ slug }: { slug: string }) {
               <AlertDialogAction
                 onClick={async () => {
                   await fetch(key, { method: "DELETE" })
-                  router.push("/palletshuttle/simulation/slides")
+                  router.push("/simulation/slides")
                 }}
               >
                 Delete

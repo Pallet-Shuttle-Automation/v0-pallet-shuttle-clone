@@ -119,6 +119,6 @@ export function slugify(title: string) {
   )
 }
 
-export const viewerPath = (slug: string) => `/palletshuttle/simulation/view/${slug}`
-export const editorPath = (slug: string) => `/palletshuttle/simulation/slides/${slug}`
+export const viewerPath = (slug: string) => `/simulation/view/${slug}`
+export const editorPath = (slug: string) => `/simulation/slides/${slug}`
 export const mediaFolder = (slug: string) => `simulation/presentations/${slug}/media/`
