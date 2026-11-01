@@ -71,6 +71,15 @@ export const SlideSchema = z.object({
 
 export const TRANSITIONS = ["fade", "slide", "zoom"] as const
 
+const GenerationSchema = z.object({
+  state: z.enum(["running", "done", "failed"]),
+  prompt: z.string().max(4000),
+  total: z.number().int().min(0).max(50),
+  done: z.number().int().min(0).max(50),
+  error: z.string().max(500).optional(),
+  startedAt: z.string(),
+})
+
 export const PresentationSchema = z.object({
   slug: z.string().regex(/^[a-z0-9-]{1,64}$/),
   title: z.string().min(1).max(120),
@@ -78,9 +87,26 @@ export const PresentationSchema = z.object({
   interval: z.number().int().min(2).max(600),
   transition: z.enum(TRANSITIONS),
   slides: z.array(SlideSchema).max(500),
+  // Decks saved before drafts existed have no status and are treated as published.
+  status: z.enum(["draft", "published"]).optional(),
+  publishedAt: z.string().optional(),
+  generation: GenerationSchema.optional(),
   createdAt: z.string(),
   updatedAt: z.string(),
 })
+
+export type Generation = z.infer<typeof GenerationSchema>
+
+// A run that never reported back (e.g. the function was stopped) shouldn't lock the deck forever.
+const STALE_GENERATION_MS = 8 * 60 * 1000
+
+export function generationState(g: Generation | undefined): Generation["state"] | undefined {
+  if (!g) return undefined
+  if (g.state === "running" && Date.now() - new Date(g.startedAt).getTime() > STALE_GENERATION_MS) return "failed"
+  return g.state
+}
+
+export const isPublished = (p: { status?: "draft" | "published" }) => p.status !== "draft"
 
 export const PresentationUpdateSchema = PresentationSchema.pick({
   title: true,
@@ -104,6 +130,8 @@ export type PresentationSummary = {
   aspect: number
   firstSlide: Slide | null
   updatedAt: string
+  published: boolean
+  generating: boolean
 }
 
 export const SLUG_PATTERN = /^[a-z0-9-]{1,64}$/

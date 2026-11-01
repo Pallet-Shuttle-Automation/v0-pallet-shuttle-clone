@@ -3,7 +3,11 @@ import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
-import { CreatePresentationForm, PresentationGrid } from "@/components/simulation/presentation-library"
+import {
+  CreatePresentationForm,
+  GeneratePresentationForm,
+  PresentationGrid,
+} from "@/components/simulation/presentation-library"
 
 export const metadata: Metadata = {
   title: "Slideshow Converter | Simulation",
@@ -30,7 +34,10 @@ export default function SlideshowConverterPage() {
               screen prim&apos;s media and avatars can click the arrows to flip pages — or let it cycle on its own.
             </p>
           </div>
-          <CreatePresentationForm />
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <GeneratePresentationForm />
+            <CreatePresentationForm />
+          </div>
           <section aria-labelledby="library-heading" className="flex flex-col gap-4">
             <h2 id="library-heading" className="text-xl font-semibold text-foreground">Presentation folders</h2>
             <PresentationGrid emptyHint="No folders yet — create one above, e.g. “Triumph Simulation”." />

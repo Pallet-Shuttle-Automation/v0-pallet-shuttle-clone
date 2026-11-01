@@ -2,6 +2,8 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { getPresentation } from "@/lib/simulation/store"
 import { SlideViewer } from "@/components/simulation/slide-viewer"
+import { isPublished } from "@/lib/simulation/types"
+import { isSimulationAuthenticated } from "@/lib/simulation/auth"
 
 export const dynamic = "force-dynamic"
 
@@ -24,7 +26,7 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)
 export default async function SlideshowViewerPage({ params, searchParams }: Props) {
   const [{ slug }, query] = await Promise.all([params, searchParams])
   const deck = await getPresentation(slug)
-  if (!deck) notFound()
+  if (!deck || (!isPublished(deck) && !(await isSimulationAuthenticated()))) notFound()
 
   const slide = Number(one(query.slide))
   const interval = Number(one(query.interval))
