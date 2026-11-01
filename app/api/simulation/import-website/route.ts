@@ -50,7 +50,12 @@ async function fetchPage(start: URL) {
     const res = await fetch(url, {
       redirect: "manual",
       signal: AbortSignal.timeout(TIMEOUT_MS),
-      headers: { "User-Agent": "Mozilla/5.0 (compatible; PalletShuttlePageImporter/1.0)", Accept: "text/html,application/xhtml+xml" },
+      headers: {
+        "User-Agent":
+          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+        Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9",
+      },
     })
     if (res.status >= 300 && res.status < 400) {
       const next = res.headers.get("location")
@@ -112,6 +117,15 @@ function extract(html: string, base: URL) {
     seen.add(text)
     lines.push(m[1].toLowerCase().startsWith("h") ? `\n## ${text}` : m[1].toLowerCase() === "li" ? `- ${text}` : text)
   }
+  // Div-and-span heavy builders (Wix, Webflow, page builders) skip semantic tags, so fall back to raw text blocks.
+  if (lines.join(" ").length < 300) {
+    for (const block of content.split(/<\/?(?:div|section|article|span|a|br|button|td|tr)\b[^>]*>/i)) {
+      const text = clean(block)
+      if (text.length < 25 || seen.has(text)) continue
+      seen.add(text)
+      lines.push(text)
+    }
+  }
   const text = [`# ${title}`, description, ...lines].filter(Boolean).join("\n").slice(0, MAX_TEXT_CHARS)
 
   const images: { src: string; alt: string }[] = []
@@ -149,19 +163,90 @@ export async function POST(request: Request) {
   }
 
   try {
-    const { html, finalUrl } = await fetchPage(url)
-    const result = extract(html, finalUrl)
-    if (result.text.length < 40 && !result.images.length) {
-      return NextResponse.json({ error: "Couldn't find readable content on that page." }, { status: 422 })
-    }
-    return NextResponse.json({ ...result, url: finalUrl.href })
+    await assertPublicUrl(url)
   } catch (e) {
-    const message =
-      e instanceof Error && e.name === "TimeoutError"
-        ? "The website took too long to respond."
-        : e instanceof Error && !/fetch failed/i.test(e.message)
-          ? e.message
-          : "Couldn't reach that website."
-    return NextResponse.json({ error: message }, { status: 502 })
+    return NextResponse.json({ error: e instanceof Error ? e.message : "That address isn't publicly reachable." }, { status: 400 })
   }
+
+  let direct: ImportResult | null = null
+  let directError: unknown = null
+  try {
+    const { html, finalUrl } = await fetchPage(url)
+    direct = { ...extract(html, finalUrl), url: finalUrl.href }
+  } catch (e) {
+    directError = e
+  }
+
+  if (direct && !looksBlocked(direct) && direct.text.length >= MIN_GOOD_TEXT) return NextResponse.json(direct)
+
+  // JavaScript-rendered or bot-filtered pages: retry through a reader that renders the page in a real browser.
+  const rendered = await fetchRendered(url).catch(() => null)
+  const candidates = [rendered, direct].filter((r): r is ImportResult => !!r && !looksBlocked(r))
+  const best = candidates.sort((a, b) => b.text.length - a.text.length)[0]
+  if (best && (best.text.length >= 40 || best.images.length)) return NextResponse.json(best)
+
+  if ((rendered && looksBlocked(rendered)) || (direct && looksBlocked(direct))) {
+    return NextResponse.json(
+      { error: "That website blocks automated readers (CAPTCHA or bot check). Paste its text into the brief instead." },
+      { status: 422 },
+    )
+  }
+  if (direct || rendered) {
+    return NextResponse.json({ error: "Couldn't find readable content on that page." }, { status: 422 })
+  }
+  const message =
+    directError instanceof Error && directError.name === "TimeoutError"
+      ? "The website took too long to respond."
+      : directError instanceof Error && !/fetch failed/i.test(directError.message)
+        ? directError.message
+        : "Couldn't reach that website."
+  return NextResponse.json({ error: message }, { status: 502 })
+}
+
+type ImportResult = { name: string; text: string; images: { src: string; alt: string }[]; url: string }
+
+const MIN_GOOD_TEXT = 400
+const BLOCK_PATTERN =
+  /robot challenge|just a moment|attention required|access denied|checking (the )?(site|your browser)|verify you are human|are you a robot|captcha|you've been blocked|blocked by network security|enable javascript and cookies/i
+
+function looksBlocked(r: ImportResult) {
+  return BLOCK_PATTERN.test(r.name) || (r.text.length < 1500 && BLOCK_PATTERN.test(r.text))
+}
+
+async function fetchRendered(url: URL): Promise<ImportResult | null> {
+  const res = await fetch(`https://r.jina.ai/${url.href}`, {
+    signal: AbortSignal.timeout(25000),
+    headers: { Accept: "application/json", "X-Return-Format": "markdown" },
+  })
+  if (!res.ok) return null
+  const json = (await res.json().catch(() => null)) as {
+    data?: { title?: string; description?: string; url?: string; content?: string }
+  } | null
+  const data = json?.data
+  if (!data?.content) return null
+
+  const finalUrl = (() => {
+    try {
+      return new URL(data.url || url.href)
+    } catch {
+      return url
+    }
+  })()
+
+  const images: { src: string; alt: string }[] = []
+  for (const m of data.content.matchAll(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/g)) {
+    if (images.length >= MAX_IMAGES) break
+    if (/\.svg(\?|$)|sprite|pixel|tracking|favicon/i.test(m[2]) || images.some((i) => i.src === m[2])) continue
+    images.push({ src: m[2], alt: m[1].replace(/^Image \d+:?\s*/i, "").trim() })
+  }
+
+  const body = data.content
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/^#{1,6}\s+/gm, "## ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim()
+  const title = (data.title || finalUrl.hostname).trim()
+  const text = [`# ${title}`, data.description?.trim(), body].filter(Boolean).join("\n").slice(0, MAX_TEXT_CHARS)
+  return { name: title.slice(0, 200), text, images, url: finalUrl.href }
 }

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import useSWR from "swr"
-import { ChevronLeft, ChevronRight, Pause, Play, Volume2, VolumeX } from "lucide-react"
+import { ChevronLeft, ChevronRight, Maximize, Minimize, Pause, Play, Volume2, VolumeX } from "lucide-react"
 import type { Presentation } from "@/lib/simulation/types"
 import { SlideStage } from "./slide-stage"
 import { cn } from "@/lib/utils"
@@ -74,9 +74,24 @@ export function SlideViewer({ initial, startIndex, autoplay, intervalOverride, s
     return () => window.clearTimeout(t)
   }, [playing, total, hasVideo, delay, cycle])
 
+  const [fullscreen, setFullscreen] = useState(false)
+  const toggleFullscreen = useCallback(() => {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
+    else document.documentElement.requestFullscreen?.().catch(() => {})
+  }, [])
+  const toggleFullscreenRef = useRef(toggleFullscreen)
+  toggleFullscreenRef.current = toggleFullscreen
+
+  useEffect(() => {
+    const onChange = () => setFullscreen(!!document.fullscreenElement)
+    document.addEventListener("fullscreenchange", onChange)
+    return () => document.removeEventListener("fullscreenchange", onChange)
+  }, [])
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight" || e.key === "PageDown") goRef.current(1, true)
+      if (e.key === "f" || e.key === "F") toggleFullscreenRef.current()
+      else if (e.key === "ArrowRight" || e.key === "PageDown") goRef.current(1, true)
       else if (e.key === "ArrowLeft" || e.key === "PageUp") goRef.current(-1, true)
       else if (e.key === " ") {
         e.preventDefault()
@@ -133,37 +148,34 @@ export function SlideViewer({ initial, startIndex, autoplay, intervalOverride, s
         </p>
       </div>
 
-      {total > 1 && (
-        <>
-          <button
-            type="button"
-            onClick={() => go(-1, true)}
-            aria-label="Previous slide"
-            className="absolute inset-y-0 left-0 flex w-[18vw] max-w-40 items-center justify-start pl-[1.5vw] focus-visible:outline-none"
-          >
-            <span className="flex size-[max(44px,7vmin)] items-center justify-center rounded-full bg-stage/55 text-stage-foreground ring-1 ring-stage-foreground/25 backdrop-blur-sm transition hover:scale-105 hover:bg-stage/80">
-              <ChevronLeft className="size-[60%]" aria-hidden="true" />
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={() => go(1, true)}
-            aria-label="Next slide"
-            className="absolute inset-y-0 right-0 flex w-[18vw] max-w-40 items-center justify-end pr-[1.5vw] focus-visible:outline-none"
-          >
-            <span className="flex size-[max(44px,7vmin)] items-center justify-center rounded-full bg-stage/55 text-stage-foreground ring-1 ring-stage-foreground/25 backdrop-blur-sm transition hover:scale-105 hover:bg-stage/80">
-              <ChevronRight className="size-[60%]" aria-hidden="true" />
-            </span>
-          </button>
-        </>
-      )}
-
       <div className="absolute inset-x-0 bottom-0 flex flex-col">
-        <div className="flex items-center justify-between gap-3 px-[2vw] pb-[1.2vh]">
-          <span className="rounded-full bg-stage/60 px-3 py-1 font-mono text-[max(12px,1.8vmin)] tabular-nums text-stage-foreground ring-1 ring-stage-foreground/20 backdrop-blur-sm">
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 px-[2vw] pb-[1.2vh]">
+          <span className="justify-self-start rounded-full bg-stage/60 px-3 py-1 font-mono text-[max(12px,1.8vmin)] tabular-nums text-stage-foreground ring-1 ring-stage-foreground/20 backdrop-blur-sm">
             {`${String(safeIndex + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`}
           </span>
-          <div className="flex items-center gap-2">
+          {total > 1 ? (
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => go(-1, true)}
+                aria-label="Previous slide"
+                className="flex size-[max(44px,6vmin)] items-center justify-center rounded-full bg-stage/60 ring-1 ring-stage-foreground/25 backdrop-blur-sm transition hover:scale-105 hover:bg-stage/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                <ChevronLeft className="size-[60%]" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => go(1, true)}
+                aria-label="Next slide"
+                className="flex size-[max(44px,6vmin)] items-center justify-center rounded-full bg-stage/60 ring-1 ring-stage-foreground/25 backdrop-blur-sm transition hover:scale-105 hover:bg-stage/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                <ChevronRight className="size-[60%]" aria-hidden="true" />
+              </button>
+            </div>
+          ) : (
+            <span />
+          )}
+          <div className="flex items-center gap-2 justify-self-end">
             {hasVideo && (
               <button
                 type="button"
@@ -184,6 +196,14 @@ export function SlideViewer({ initial, startIndex, autoplay, intervalOverride, s
                 {playing ? <Pause className="size-[50%]" aria-hidden="true" /> : <Play className="size-[50%]" aria-hidden="true" />}
               </button>
             )}
+            <button
+              type="button"
+              onClick={toggleFullscreen}
+              aria-label={fullscreen ? "Exit full screen" : "Enter full screen"}
+              className="flex size-[max(36px,5vmin)] items-center justify-center rounded-full bg-stage/60 ring-1 ring-stage-foreground/20 backdrop-blur-sm"
+            >
+              {fullscreen ? <Minimize className="size-[50%]" aria-hidden="true" /> : <Maximize className="size-[50%]" aria-hidden="true" />}
+            </button>
           </div>
         </div>
         {total > 1 && (
