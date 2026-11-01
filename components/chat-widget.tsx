@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback } from "react"
 import Image from "next/image"
+import { usePathname } from "next/navigation"
 import { ConversationProvider, useConversation } from "@elevenlabs/react"
 import { X, Phone, Send, Loader2, MessageSquare, Mic, MicOff, CalendarCheck, ArrowLeft } from "lucide-react"
 
@@ -75,6 +76,10 @@ function renderRichText(text: string) {
 // useConversation must be used within a ConversationProvider.
 
 export function ChatWidget() {
+  const pathname = usePathname()
+  // The simulation area will get its own assistant.
+  if (pathname?.startsWith("/simulation")) return null
+
   return (
     <ConversationProvider>
       <ChatWidgetInner />
