@@ -73,6 +73,38 @@ function TextBlock({ el }: { el: Extract<SlideElement, { type: "text" }> }) {
   )
 }
 
+const formatBytes = (n: number) =>
+  n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`
+
+function FileBlock({ el, mode }: { el: Extract<SlideElement, { type: "file" }>; mode: SlideStageProps["mode"] }) {
+  const ext = el.name.includes(".") ? el.name.split(".").pop()!.toUpperCase().slice(0, 4) : "FILE"
+  const content = (
+    <>
+      <span
+        aria-hidden="true"
+        className="flex shrink-0 items-center justify-center font-bold"
+        style={{ height: "100%", aspectRatio: "1", maxHeight: "6cqw", borderRadius: "0.6cqw", backgroundColor: "#F07A2B", color: "#121A28", fontSize: "1.1cqw" }}
+      >
+        {ext}
+      </span>
+      <span className="flex min-w-0 flex-col" style={{ gap: "0.2cqw" }}>
+        <span className="truncate font-semibold" style={{ fontSize: "1.35cqw", color: "#F3F5F9" }}>{el.name}</span>
+        <span style={{ fontSize: "1.05cqw", color: "#A2ACBC" }}>
+          {[el.size ? formatBytes(el.size) : null, mode === "live" ? "Open file" : null].filter(Boolean).join(" · ") || ext}
+        </span>
+      </span>
+    </>
+  )
+  const className = "absolute flex items-center overflow-hidden"
+  const style: CSSProperties = { ...boxStyle(el), gap: "1cqw", padding: "0.8cqw", borderRadius: "1cqw", backgroundColor: "#1C2638" }
+  if (mode !== "live") return <div className={className} style={style}>{content}</div>
+  return (
+    <a href={el.src} target="_blank" rel="noreferrer" className={cn(className, "hover:brightness-125")} style={style} aria-label={`Open ${el.name}`}>
+      {content}
+    </a>
+  )
+}
+
 function ImageBlock({ el, title }: { el: Extract<SlideElement, { type: "image" }>; title: string }) {
   const fit = el.fit ?? "fill"
   if (el.crop && fit === "fill") {
@@ -177,6 +209,7 @@ export function SlideStage({ slide, aspect, mode, muted = true, className, onVid
             />
           )
         if (el.type === "image") return <ImageBlock key={i} el={el} title={slide.title} />
+        if (el.type === "file") return <FileBlock key={i} el={el} mode={mode} />
         if (el.type === "video")
           return (
             <VideoBlock

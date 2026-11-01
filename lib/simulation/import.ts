@@ -12,7 +12,7 @@ const safeName = (name: string) =>
 
 export const isPptx = (f: File) => f.type === PPTX_TYPE || f.name.toLowerCase().endsWith(".pptx")
 
-async function uploadMedia(slug: string, blob: Blob, name: string, contentType: string) {
+export async function uploadMedia(slug: string, blob: Blob, name: string, contentType: string) {
   const result = await upload(`${mediaFolder(slug)}${safeName(name)}`, blob, {
     access: "public",
     handleUploadUrl: "/api/simulation/upload",

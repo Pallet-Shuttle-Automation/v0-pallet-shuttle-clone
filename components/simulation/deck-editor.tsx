@@ -40,6 +40,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { SlideStage } from "./slide-stage"
+import { PageWriter } from "./page-writer"
 import { CopyLinkButton } from "./copy-link-button"
 import { importFiles, type ImportProgress } from "@/lib/simulation/import"
 import {
@@ -102,8 +103,10 @@ export function DeckEditor({ slug }: { slug: string }) {
         },
         { optimisticData: next, rollbackOnError: true, revalidate: false },
       )
+      return true
     } catch (e) {
       setSaveError(e instanceof Error ? e.message : "Save failed")
+      return false
     }
   }
 
@@ -349,8 +352,16 @@ export function DeckEditor({ slug }: { slug: string }) {
         </p>
       </section>
 
+      <PageWriter
+        slug={deck.slug}
+        aspect={deck.aspect}
+        pageNumber={deck.slides.length + 1}
+        disabled={busy}
+        onAdd={(slide) => save({ ...deck, slides: [...deck.slides, slide] })}
+      />
+
       <section aria-labelledby="add-heading" className="flex flex-col gap-3">
-        <h2 id="add-heading" className="font-semibold text-foreground">Add slides</h2>
+        <h2 id="add-heading" className="font-semibold text-foreground">Import slides</h2>
         <div
           onDragOver={(e) => {
             e.preventDefault()
@@ -419,7 +430,7 @@ export function DeckEditor({ slug }: { slug: string }) {
         </div>
         {deck.slides.length === 0 ? (
           <p className="rounded-lg border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
-            No slides yet — add a PowerPoint above to get started.
+            No slides yet — write a page or import a PowerPoint above to get started.
           </p>
         ) : (
           <ol className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">

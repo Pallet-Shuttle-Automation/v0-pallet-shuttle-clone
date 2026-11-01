@@ -5,9 +5,9 @@ import { SlideContentSchema, renderSlide, type SlideContent } from "./layouts"
 import type { Presentation } from "./types"
 
 // Free-tier AI Gateway accounts can't use premium models; switch to a stronger one after adding credits.
-const MODEL = "openai/gpt-5-mini"
+export const MODEL = "openai/gpt-5-mini"
 
-const SYSTEM = `You write slide decks for Pallet Shuttle, a warehouse automation company (pallet shuttles, AGVs, robotics, AI-driven simulation and digital twins).
+export const SYSTEM = `You write slide decks for Pallet Shuttle, a warehouse automation company (pallet shuttles, AGVs, robotics, AI-driven simulation and digital twins).
 Write clear, specific, professional content for business audiences. Keep slides scannable: short headings, concise points, no filler.
 Never invent precise statistics, customer names or prices that are not in the brief; use qualitative wording instead.`
 

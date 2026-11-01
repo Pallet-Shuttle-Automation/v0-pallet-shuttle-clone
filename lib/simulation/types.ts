@@ -42,6 +42,13 @@ const SlideElementSchema = z.discriminatedUnion("type", [
     fit: z.enum(["fill", "contain", "cover"]).optional(),
   }),
   z.object({
+    type: z.literal("file"),
+    ...box,
+    src: url,
+    name: z.string().min(1).max(200),
+    size: z.number().int().nonnegative().optional(),
+  }),
+  z.object({
     type: z.literal("text"),
     ...box,
     paragraphs: z.array(ParagraphSchema).max(200),

@@ -127,7 +127,7 @@ function referencedUrls(presentation: Presentation) {
   for (const slide of presentation.slides) {
     if (slide.background?.image) urls.add(slide.background.image)
     for (const el of slide.elements) {
-      if (el.type === "image" || el.type === "video") urls.add(el.src)
+      if (el.type === "image" || el.type === "video" || el.type === "file") urls.add(el.src)
       if (el.type === "video" && el.poster) urls.add(el.poster)
     }
   }

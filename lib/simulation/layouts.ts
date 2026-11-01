@@ -133,6 +133,102 @@ function build(c: SlideContent): SlideElement[] {
   }
 }
 
+export const PAGE_LAYOUTS = ["title", "bullets", "statement", "closing"] as const
+
+export const PageDraftSchema = z.object({
+  layout: z
+    .enum(PAGE_LAYOUTS)
+    .describe("title: opening page. bullets: heading with 3-6 points. statement: one bold sentence. closing: summary or call to action."),
+  kicker: z.string().max(40).describe("Short uppercase eyebrow label, 1-3 words"),
+  title: z.string().max(90).describe("Page heading, under 10 words"),
+  body: z
+    .array(line)
+    .max(6)
+    .describe("bullets layout: 3-6 concise points under 16 words each. Other layouts: zero or one supporting sentence."),
+})
+
+export type PageDraft = z.infer<typeof PageDraftSchema>
+export type PageMedia = { kind: "image" | "video" | "file"; src: string; name: string; size?: number }
+
+export const MAX_PAGE_VISUALS = 4
+export const MAX_PAGE_FILES = 4
+
+const draftToContent = (d: PageDraft): SlideContent => ({
+  layout: d.layout,
+  kicker: d.kicker,
+  title: d.title,
+  subtitle: d.layout === "bullets" ? null : d.body.join(" ") || null,
+  bullets: d.layout === "bullets" ? d.body : null,
+  columns: null,
+  stats: null,
+})
+
+function gridBoxes(n: number, area: Box, gap = 2): Box[] {
+  const { x, y, w, h } = area
+  const half = (size: number) => (size - gap) / 2
+  if (n <= 1) return [area]
+  if (n === 2) return [{ x, y, w, h: half(h) }, { x, y: y + half(h) + gap, w, h: half(h) }]
+  const cell = (col: number, row: number, span = 1): Box => ({
+    x: x + col * (half(w) + gap),
+    y: y + row * (half(h) + gap),
+    w: span === 2 ? w : half(w),
+    h: half(h),
+  })
+  return n === 3 ? [cell(0, 0, 2), cell(0, 1), cell(1, 1)] : [cell(0, 0), cell(1, 0), cell(0, 1), cell(1, 1)]
+}
+
+/** Builds a single authored page. With media attached, text sits on the left and media fills the right. */
+export function renderPage(draft: PageDraft, media: PageMedia[], id: string): Slide {
+  const visuals = media.filter((m) => m.kind !== "file").slice(0, MAX_PAGE_VISUALS)
+  const files = media.filter((m) => m.kind === "file").slice(0, MAX_PAGE_FILES)
+  const title = draft.title.trim() || "Untitled page"
+  if (!visuals.length && !files.length) return renderSlide({ ...draftToContent(draft), title }, id)
+
+  const elements: SlideElement[] = [
+    kicker(draft.kicker, { x: 6, y: 10, w: 40, h: 6 }),
+    text({ x: 6, y: 16, w: 40, h: 26 }, [para(title, draft.layout === "title" ? 3.4 : 2.8, { bold: true })], "bottom"),
+    shape({ x: 6.6, y: 45, w: 5, h: 0.8 }, THEME.accent),
+    text(
+      { x: 6, y: 49, w: 40, h: 43 },
+      draft.layout === "bullets"
+        ? draft.body.map((b) => para(b, 1.6, { bullet: true }))
+        : draft.body.length
+          ? [para(draft.body.join(" "), 1.7, { color: THEME.muted })]
+          : [],
+    ),
+  ]
+
+  const right = { x: 50, w: 44 }
+  if (visuals.length) {
+    const visualBottom = files.length ? 70 : 90
+    gridBoxes(visuals.length, { ...right, y: 10, h: visualBottom - 10 }).forEach((b, i) => {
+      const m = visuals[i]
+      elements.push(shape(b, THEME.panel, true))
+      elements.push(
+        m.kind === "image"
+          ? { type: "image", ...b, src: m.src, fit: "cover" }
+          : { type: "video", ...b, src: m.src, fit: "contain" },
+      )
+    })
+    const rows = files.length > 2 ? 2 : 1
+    const h = rows === 2 ? 8 : 14
+    files.forEach((f, i) => {
+      const perRow = Math.min(files.length, 2)
+      const w = (right.w - 2 * (perRow - 1)) / perRow
+      elements.push({ type: "file", x: right.x + (i % 2) * (w + 2), y: 74 + Math.floor(i / 2) * (h + 2), w, h, src: f.src, name: f.name, size: f.size })
+    })
+  } else {
+    const h = 13
+    const total = files.length * h + (files.length - 1) * 3
+    const top = 50 - total / 2
+    files.forEach((f, i) => {
+      elements.push({ type: "file", ...right, y: top + i * (h + 3), h, src: f.src, name: f.name, size: f.size })
+    })
+  }
+
+  return { id, title, background: { color: THEME.background }, elements }
+}
+
 export function renderSlide(content: SlideContent, id: string): Slide {
   return {
     id,
