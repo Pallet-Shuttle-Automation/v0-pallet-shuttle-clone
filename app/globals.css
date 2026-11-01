@@ -147,19 +147,6 @@
   }
 }
 
-@keyframes slide-progress {
-  from {
-    width: 0%;
-  }
-  to {
-    width: 100%;
-  }
-}
-
-.animate-slide-progress {
-  animation: slide-progress 7000ms linear forwards;
-}
-
 @layer base {
   * {
     @apply border-border outline-ring/50;
