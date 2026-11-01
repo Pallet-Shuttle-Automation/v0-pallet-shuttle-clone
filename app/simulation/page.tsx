@@ -1,25 +1,17 @@
 import type { Metadata } from "next"
+import Image from "next/image"
 import Link from "next/link"
 import { ArrowRight, LogOut, Presentation } from "lucide-react"
 import { logout } from "./login/actions"
 import { SimulationHeader } from "@/components/simulation/simulation-header"
+import { SIMULATIONS } from "@/lib/simulation/catalog"
 
 export const metadata: Metadata = {
   title: "Simulation Command Center",
-  description: "Central hub for Pallet Shuttle simulation tools, including the slideshow converter for OpenSim in-world screens.",
+  description: "Library of Pallet Shuttle in-world simulations and the slideshow converter for OpenSim screens.",
   alternates: { canonical: "/simulation" },
   robots: { index: false, follow: false },
 }
-
-const TOOLS = [
-  {
-    href: "/simulation/slides",
-    title: "Slideshow Converter",
-    description:
-      "Convert PowerPoint decks, images and videos into web slideshows with arrows and auto-cycling, ready to paste into an OpenSim media screen.",
-    icon: Presentation,
-  },
-]
 
 export default function SimulationHubPage() {
   return (
@@ -32,40 +24,61 @@ export default function SimulationHubPage() {
               <p className="font-mono text-xs uppercase tracking-widest text-section-dark-foreground/70">Simulation</p>
               <h1 className="text-3xl font-bold text-balance sm:text-4xl">Command Center</h1>
               <p className="max-w-2xl leading-relaxed text-section-dark-foreground/80 text-pretty">
-                Everything that powers our in-world simulations, in one place.
+                Pick a simulation to launch, or convert a deck for an in-world screen.
               </p>
             </div>
-            <form action={logout}>
-              <button
-                type="submit"
-                className="inline-flex items-center gap-2 rounded-md border border-section-dark-foreground/30 px-3 py-2 text-sm font-medium transition-colors hover:bg-section-dark-foreground/10"
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                href="/simulation/slides"
+                className="inline-flex items-center gap-2 rounded-md bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-opacity hover:opacity-90"
               >
-                <LogOut className="size-4" aria-hidden="true" />
-                Sign out
-              </button>
-            </form>
+                <Presentation className="size-4" aria-hidden="true" />
+                Slideshow Converter
+              </Link>
+              <form action={logout}>
+                <button
+                  type="submit"
+                  className="inline-flex items-center gap-2 rounded-md border border-section-dark-foreground/30 px-3 py-2 text-sm font-medium transition-colors hover:bg-section-dark-foreground/10"
+                >
+                  <LogOut className="size-4" aria-hidden="true" />
+                  Sign out
+                </button>
+              </form>
+            </div>
           </div>
         </section>
 
-        <section className="container mx-auto px-4 py-10 sm:py-14">
-          <h2 className="sr-only">Tools</h2>
-          <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {TOOLS.map((tool) => (
-              <li key={tool.href}>
+        <section className="container mx-auto flex flex-col gap-6 px-4 py-10 sm:py-14" aria-labelledby="library-heading">
+          <div className="flex items-baseline justify-between gap-4">
+            <h2 id="library-heading" className="text-xl font-semibold text-foreground">
+              Simulation Library
+            </h2>
+            <p className="text-sm text-muted-foreground">{SIMULATIONS.length} simulations</p>
+          </div>
+          <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            {SIMULATIONS.map((simulation) => (
+              <li key={simulation.slug}>
                 <Link
-                  href={tool.href}
-                  className="group flex h-full flex-col gap-4 rounded-lg border border-border bg-card p-5 transition-colors hover:border-accent"
+                  href={`/simulation/library/${simulation.slug}`}
+                  className="group flex h-full flex-col overflow-hidden rounded-lg border border-border bg-card transition-colors hover:border-accent"
                 >
-                  <span className="flex size-11 items-center justify-center rounded-md bg-accent text-accent-foreground">
-                    <tool.icon className="size-5" aria-hidden="true" />
-                  </span>
-                  <span className="flex flex-col gap-1">
-                    <span className="text-lg font-semibold text-card-foreground">{tool.title}</span>
-                    <span className="text-sm leading-relaxed text-muted-foreground">{tool.description}</span>
-                  </span>
-                  <span className="mt-auto inline-flex items-center gap-1 text-sm font-medium text-accent">
-                    Open <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-                  </span>
+                  <div className="relative aspect-video bg-muted">
+                    <Image
+                      src={simulation.image || "/placeholder.svg"}
+                      alt=""
+                      fill
+                      sizes="(min-width: 640px) 50vw, 100vw"
+                      className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                    />
+                  </div>
+                  <div className="flex flex-1 flex-col gap-2 p-5">
+                    <span className="text-lg font-semibold text-card-foreground">{simulation.title}</span>
+                    <span className="text-sm leading-relaxed text-muted-foreground">{simulation.summary}</span>
+                    <span className="mt-auto inline-flex items-center gap-1 pt-2 text-sm font-medium text-accent">
+                      View simulation
+                      <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                    </span>
+                  </div>
                 </Link>
               </li>
             ))}

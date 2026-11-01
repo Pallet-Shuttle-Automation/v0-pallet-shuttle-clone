@@ -12,5 +12,5 @@ export function proxy(request: NextRequest) {
 
 // The public viewer (/simulation/view/*) and the login page are intentionally excluded.
 export const config = {
-  matcher: ["/simulation", "/simulation/slides/:path*"],
+  matcher: ["/simulation", "/simulation/slides/:path*", "/simulation/library/:path*"],
 }
