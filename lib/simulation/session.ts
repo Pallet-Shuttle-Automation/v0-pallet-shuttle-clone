@@ -2,8 +2,8 @@ import { createHmac, timingSafeEqual } from "node:crypto"
 
 export const SESSION_COOKIE = "sim_session"
 export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 12
-export const SIMULATION_HOME = "/palletshuttle/simulation"
-export const SIMULATION_LOGIN = "/palletshuttle/simulation/login"
+export const SIMULATION_HOME = "/simulation"
+export const SIMULATION_LOGIN = "/simulation/login"
 
 // Deriving the signing key from the password means rotating the password signs everyone out.
 const signingKey = () => process.env.SIMULATION_PASSWORD ?? ""

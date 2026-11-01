@@ -10,7 +10,7 @@ export function proxy(request: NextRequest) {
   return NextResponse.redirect(loginUrl)
 }
 
-// The public viewer (/palletshuttle/simulation/view/*) and the login page are intentionally excluded.
+// The public viewer (/simulation/view/*) and the login page are intentionally excluded.
 export const config = {
-  matcher: ["/palletshuttle/simulation", "/palletshuttle/simulation/slides/:path*"],
+  matcher: ["/simulation", "/simulation/slides/:path*", "/simulation/library/:path*"],
 }

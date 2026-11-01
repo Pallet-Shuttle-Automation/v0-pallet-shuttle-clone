@@ -1,13 +1,12 @@
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
-import { Header } from "@/components/header"
-import { Footer } from "@/components/footer"
+import { SimulationHeader } from "@/components/simulation/simulation-header"
 import { LoginForm } from "@/components/simulation/login-form"
 import { isSimulationAuthenticated } from "@/lib/simulation/auth"
 import { safeNextPath } from "@/lib/simulation/session"
 
 export const metadata: Metadata = {
-  title: "Sign in | Simulation | Pallet Shuttle Automation",
+  title: "Sign in | Simulation",
   robots: { index: false, follow: false },
 }
 
@@ -21,7 +20,7 @@ export default async function SimulationLoginPage({ searchParams }: Props) {
 
   return (
     <>
-      <Header />
+      <SimulationHeader />
       <main className="bg-background">
         <section className="bg-section-dark text-section-dark-foreground">
           <div className="container mx-auto flex flex-col gap-3 px-4 py-12 sm:py-16">
@@ -40,7 +39,6 @@ export default async function SimulationLoginPage({ searchParams }: Props) {
           </div>
         </section>
       </main>
-      <Footer />
     </>
   )
 }

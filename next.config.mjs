@@ -10,8 +10,8 @@ const nextConfig = {
   },
   async redirects() {
     return [
-      { source: '/simulation', destination: '/palletshuttle/simulation', permanent: false },
-      { source: '/simulation/:path*', destination: '/palletshuttle/simulation/:path*', permanent: false },
+      { source: '/palletshuttle/simulation', destination: '/simulation', permanent: true },
+      { source: '/palletshuttle/simulation/:path*', destination: '/simulation/:path*', permanent: true },
     ]
   },
   async headers() {
