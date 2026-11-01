@@ -31,7 +31,10 @@ export default function SlideshowConverterPage() {
             <h1 className="text-3xl font-bold text-foreground text-balance">Slideshow Converter</h1>
             <p className="max-w-2xl leading-relaxed text-muted-foreground text-pretty">
               Each presentation lives in its own folder with a permanent viewer URL. Paste that URL into an OpenSim
-              screen prim&apos;s media and avatars can click the arrows to flip pages — or let it cycle on its own.
+              screen prim&apos;s media and avatars can click the arrows to flip pages — or let it cycle on its own.{" "}
+              <Link href="/simulation/guide" className="font-medium text-foreground underline underline-offset-4">
+                Read the manual
+              </Link>
             </p>
           </div>
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">

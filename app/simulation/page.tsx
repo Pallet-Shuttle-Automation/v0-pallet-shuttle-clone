@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowRight, LogOut, MonitorPlay, Presentation } from "lucide-react"
+import { ArrowRight, BookOpen, LogOut, MonitorPlay, Presentation } from "lucide-react"
 import { logout } from "./login/actions"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
@@ -36,6 +36,13 @@ export default function SimulationHubPage() {
               >
                 <Presentation className="size-4" aria-hidden="true" />
                 Slideshow Converter
+              </Link>
+              <Link
+                href="/simulation/guide"
+                className="inline-flex items-center gap-2 rounded-md border border-border px-3 py-2 text-sm font-medium text-card-foreground transition-colors hover:bg-muted"
+              >
+                <BookOpen className="size-4" aria-hidden="true" />
+                Manual
               </Link>
               <form action={logout}>
                 <button
