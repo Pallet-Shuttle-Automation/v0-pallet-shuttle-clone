@@ -80,7 +80,7 @@ export function PptxQuickConvert() {
           body: JSON.stringify({
             title: created.title,
             aspect: aspect ?? created.aspect,
-            interval: created.interval,
+            interval: 3,
             transition: created.transition,
             slides,
           }),

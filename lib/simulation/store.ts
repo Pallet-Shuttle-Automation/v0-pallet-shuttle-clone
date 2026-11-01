@@ -100,7 +100,7 @@ export async function createPresentation(
     slug,
     title,
     aspect: 16 / 9,
-    interval: 8,
+    interval: 3,
     transition: "fade",
     slides: [],
     ...extra,

@@ -41,6 +41,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { SlideStage } from "./slide-stage"
 import { PageWriter } from "./page-writer"
+import { SlideAiEditor } from "./slide-ai-editor"
 import { CopyLinkButton } from "./copy-link-button"
 import { importFiles, type ImportProgress } from "@/lib/simulation/import"
 import {
@@ -482,6 +483,14 @@ export function DeckEditor({ slug }: { slug: string }) {
                       </Button>
                     </div>
                   </div>
+                  <SlideAiEditor
+                    slug={deck.slug}
+                    slide={slide}
+                    pageNumber={i + 1}
+                    aspect={deck.aspect}
+                    disabled={busy}
+                    onApply={(edited) => save({ ...deck, slides: deck.slides.map((s) => (s.id === edited.id ? edited : s)) })}
+                  />
                 </div>
               </li>
             ))}
