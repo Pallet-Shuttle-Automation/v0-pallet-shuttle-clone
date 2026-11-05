@@ -1,12 +1,11 @@
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
-import { ChevronLeft, ChevronRight } from "lucide-react"
 import type { Slide } from "@/lib/simulation/types"
 import { SlideStage } from "@/components/simulation/slide-stage"
 import { cn } from "@/lib/utils"
 
-const CONTROLS_HEIGHT = "5.5rem"
+const CONTROLS_HEIGHT = "4rem"
 
 type StaticSlideshowProps = {
   title: string
@@ -36,8 +35,6 @@ export function StaticSlideshow({ title, aspect, slides }: StaticSlideshowProps)
   }, [total])
 
   const slide = slides[index]
-  const atStart = index === 0
-  const atEnd = index === total - 1
 
   return (
     <main
@@ -68,16 +65,6 @@ export function StaticSlideshow({ title, aspect, slides }: StaticSlideshowProps)
         className="flex shrink-0 items-center justify-center gap-6 px-4"
         style={{ height: CONTROLS_HEIGHT }}
       >
-        <button
-          type="button"
-          onClick={() => goTo(index - 1)}
-          disabled={atStart}
-          aria-label="Previous slide"
-          className="flex size-12 items-center justify-center rounded-full bg-stage-foreground/10 ring-1 ring-stage-foreground/20 transition hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:pointer-events-none disabled:opacity-30"
-        >
-          <ChevronLeft className="size-6" aria-hidden="true" />
-        </button>
-
         <div className="flex flex-col items-center gap-2">
           <ol className="flex items-center gap-2">
             {slides.map((s, i) => (
@@ -99,16 +86,6 @@ export function StaticSlideshow({ title, aspect, slides }: StaticSlideshowProps)
             {`${String(index + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`}
           </span>
         </div>
-
-        <button
-          type="button"
-          onClick={() => goTo(index + 1)}
-          disabled={atEnd}
-          aria-label="Next slide"
-          className="flex size-12 items-center justify-center rounded-full bg-stage-foreground/10 ring-1 ring-stage-foreground/20 transition hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:pointer-events-none disabled:opacity-30"
-        >
-          <ChevronRight className="size-6" aria-hidden="true" />
-        </button>
       </nav>
     </main>
   )
