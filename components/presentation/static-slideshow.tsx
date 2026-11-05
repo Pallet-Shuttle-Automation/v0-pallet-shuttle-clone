@@ -5,7 +5,7 @@ import type { Slide } from "@/lib/simulation/types"
 import { SlideStage } from "@/components/simulation/slide-stage"
 import { cn } from "@/lib/utils"
 
-const CONTROLS_HEIGHT = "4rem"
+const CONTROLS_HEIGHT = "3rem"
 
 type StaticSlideshowProps = {
   title: string
@@ -43,11 +43,11 @@ export function StaticSlideshow({ title, aspect, slides }: StaticSlideshowProps)
       aria-label={title}
     >
       <h1 className="sr-only">{title}</h1>
-      <div className="flex min-h-0 flex-1 items-center justify-center p-4">
+      <div className="flex min-h-0 flex-1 items-center justify-center px-2 pt-2">
         <div
           className="relative overflow-hidden rounded-md shadow-2xl ring-1 ring-stage-foreground/10"
           style={{
-            width: `min(calc(100vw - 2rem), calc((100dvh - ${CONTROLS_HEIGHT} - 2rem) * ${aspect}))`,
+            width: `min(calc(100vw - 1rem), calc((100dvh - ${CONTROLS_HEIGHT} - 0.5rem) * ${aspect}))`,
             aspectRatio: aspect,
           }}
         >

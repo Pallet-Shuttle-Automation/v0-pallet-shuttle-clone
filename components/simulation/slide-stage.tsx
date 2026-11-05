@@ -1,6 +1,6 @@
 "use client"
 
-import type { CSSProperties } from "react"
+import { useLayoutEffect, useRef, type CSSProperties } from "react"
 import type { Paragraph, Slide, SlideElement } from "@/lib/simulation/types"
 import { cn } from "@/lib/utils"
 
@@ -29,26 +29,72 @@ const ALIGN: Record<Paragraph["align"], CSSProperties["textAlign"]> = {
   justify: "justify",
 }
 
-function TextBlock({ el }: { el: Extract<SlideElement, { type: "text" }> }) {
+const MIN_FIT = 0.7
+
+// Decks are authored in narrower fonts (e.g. Aptos), so shrink a block until its words fit
+// without mid-word breaks and its lines stay within the original box.
+function useFitText(deps: unknown) {
+  const ref = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const node = ref.current
+    if (!node) return
+    const overflows = () =>
+      node.scrollWidth > node.clientWidth + 2 || node.scrollHeight > node.clientHeight * 1.15 + 4
+    const fit = () => {
+      let scale = 1
+      node.style.setProperty("--fit", "1")
+      while (scale > MIN_FIT && overflows()) {
+        scale = Math.max(MIN_FIT, scale - 0.03)
+        node.style.setProperty("--fit", String(scale))
+      }
+    }
+    fit()
+    const observer = new ResizeObserver(fit)
+    observer.observe(node)
+    document.fonts?.ready.then(fit)
+    return () => observer.disconnect()
+  }, [deps])
+  return ref
+}
+
+function TextBlock({
+  el,
+  live,
+  overPhoto,
+}: {
+  el: Extract<SlideElement, { type: "text" }>
+  live: boolean
+  overPhoto: boolean
+}) {
+  const ref = useFitText(el)
+  const size = (cqw: number) =>
+    live ? `calc(max(${cqw}cqw, ${cqw < 1.2 ? 10 : 12}px) * var(--fit, 1))` : `calc(${cqw}cqw * var(--fit, 1))`
   return (
     <div
+      ref={ref}
       className={cn(
-        "absolute flex flex-col overflow-visible",
+        "absolute flex flex-col overflow-visible antialiased",
         el.anchor === "middle" && "justify-center",
         el.anchor === "bottom" && "justify-end",
       )}
-      style={{ ...boxStyle(el), backgroundColor: el.fill, padding: "0.6cqw 0.8cqw" }}
+      style={{
+        ...boxStyle(el),
+        backgroundColor: el.fill,
+        padding: "0.6cqw 0.8cqw",
+        letterSpacing: "-0.01em",
+        textShadow: overPhoto ? "0 0.1cqw 0.8cqw rgba(3, 10, 22, 0.85)" : undefined,
+      }}
     >
       {el.paragraphs.map((p, i) => (
         <p
           key={i}
-          className="whitespace-pre-wrap break-words"
+          className="whitespace-pre-wrap text-pretty [overflow-wrap:normal]"
           style={{
             textAlign: ALIGN[p.align],
             lineHeight: 1.18,
             paddingLeft: p.bullet ? `${1.6 + (p.level ?? 0) * 2.4}cqw` : p.level ? `${p.level * 2.4}cqw` : undefined,
             textIndent: p.bullet ? "-1.4cqw" : undefined,
-            fontSize: `${p.runs[0]?.size ?? 1.5}cqw`,
+            fontSize: size(p.runs[0]?.size ?? 1.5),
             marginBottom: "0.35em",
           }}
         >
@@ -57,7 +103,7 @@ function TextBlock({ el }: { el: Extract<SlideElement, { type: "text" }> }) {
             <span
               key={j}
               style={{
-                fontSize: `${r.size}cqw`,
+                fontSize: size(r.size),
                 fontWeight: r.bold ? 700 : undefined,
                 fontStyle: r.italic ? "italic" : undefined,
                 textDecoration: r.underline ? "underline" : undefined,
@@ -186,6 +232,11 @@ function VideoBlock({
 
 export function SlideStage({ slide, aspect, mode, muted = true, className, onVideoEnded, onVideoProgress }: SlideStageProps) {
   const firstVideo = slide.elements.findIndex((e) => e.type === "video")
+  const photoIndex = slide.elements.findIndex(
+    (e) => e.type === "image" && e.x <= 1 && e.y <= 1 && e.w >= 98 && e.h >= 98,
+  )
+  const hasTextOverPhoto =
+    photoIndex >= 0 && slide.elements.some((e, i) => i > photoIndex && e.type === "text")
   return (
     <div
       className={cn("relative isolate w-full select-none overflow-hidden font-sans", className)}
@@ -208,7 +259,22 @@ export function SlideStage({ slide, aspect, mode, muted = true, className, onVid
               style={{ ...boxStyle(el), backgroundColor: el.fill, borderRadius: el.ellipse ? "50%" : el.rounded ? "1.2cqw" : undefined }}
             />
           )
-        if (el.type === "image") return <ImageBlock key={i} el={el} title={slide.title} />
+        if (el.type === "image") {
+          const image = <ImageBlock key={i} el={el} title={slide.title} />
+          if (i !== photoIndex || !hasTextOverPhoto) return image
+          return [
+            image,
+            <div
+              key={`${i}-scrim`}
+              aria-hidden="true"
+              className="absolute inset-0"
+              style={{
+                background:
+                  "linear-gradient(90deg, rgba(4,14,28,0.88) 0%, rgba(4,14,28,0.7) 38%, rgba(4,14,28,0.25) 62%, rgba(4,14,28,0.05) 100%), linear-gradient(0deg, rgba(4,14,28,0.7) 0%, rgba(4,14,28,0) 18%)",
+              }}
+            />,
+          ]
+        }
         if (el.type === "file") return <FileBlock key={i} el={el} mode={mode} />
         if (el.type === "video")
           return (
@@ -221,7 +287,7 @@ export function SlideStage({ slide, aspect, mode, muted = true, className, onVid
               onProgress={i === firstVideo ? onVideoProgress : undefined}
             />
           )
-        return <TextBlock key={i} el={el} />
+        return <TextBlock key={i} el={el} live={mode === "live"} overPhoto={photoIndex >= 0 && i > photoIndex} />
       })}
     </div>
   )
