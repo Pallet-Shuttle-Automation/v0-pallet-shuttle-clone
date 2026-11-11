@@ -17,7 +17,14 @@
             "/api/obo-token",
             "/api/conversations",
             "/api/conversations/:path*",
-            "/api/health"
+            "/api/health",
+            "/api/graph",
+            "/api/graph/:path*",
+            "/api/dynamics",
+            "/api/dynamics/:path*",
+            "/api/files",
+            "/api/files/:path*",
+            "/api/sso-token"
           ]
         }
       ]
