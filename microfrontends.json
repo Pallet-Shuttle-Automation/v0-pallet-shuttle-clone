@@ -18,6 +18,8 @@
             "/api/conversations",
             "/api/conversations/:path*",
             "/api/health",
+            "/api/creator/:path*",
+            "/api/knowledge/:path*",
             "/api/mail",
             "/api/mail/:path*",
             "/api/calendar",
