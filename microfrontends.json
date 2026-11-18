@@ -30,7 +30,13 @@
             "/api/dynamics/:path*",
             "/api/files",
             "/api/files/:path*",
-            "/api/sso-token"
+            "/api/sso-token",
+            "/api/cache",
+            "/api/cache/:path*",
+            "/api/week-at-a-glance",
+            "/api/week-at-a-glance/:path*",
+            "/api/history",
+            "/api/history/:path*"
           ]
         }
       ]
