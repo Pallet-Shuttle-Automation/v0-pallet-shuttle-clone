@@ -8,26 +8,29 @@ import {
   TRIUMPH_SESSION_MAX_AGE_SECONDS,
   checkTriumphPassword,
   createTriumphSessionToken,
-  findTriumphUser,
+  findTriumphUserByUsername,
   isTriumphAccessConfigured,
   safeTriumphNext,
   triumphCookieOptions,
 } from "@/lib/triumph/session"
 
-export type TriumphLoginState = { error?: string; userId?: string }
+export type TriumphLoginState = { error?: string; username?: string }
 
 export async function triumphLogin(_prev: TriumphLoginState, formData: FormData): Promise<TriumphLoginState> {
-  const userId = String(formData.get("user") ?? "")
+  const username = String(formData.get("username") ?? "").slice(0, 64)
   const password = String(formData.get("password") ?? "")
   const next = safeTriumphNext(formData.get("next"))
-  const user = findTriumphUser(userId)
 
-  if (!user) return { error: "Choose who is signing in.", userId }
-  if (!isTriumphAccessConfigured()) return { error: "Sign-in isn't configured on this server yet.", userId }
-  if (!checkTriumphPassword(password)) {
+  if (!username.trim() || !password) return { error: "Enter your username and password.", username }
+  if (!isTriumphAccessConfigured()) return { error: "Sign-in isn't configured on this server yet.", username }
+
+  const user = findTriumphUserByUsername(username)
+  // Check the password even for unknown users so both failures look and take the same.
+  const passwordOk = checkTriumphPassword(password)
+  if (!user || !passwordOk) {
     // Slow down brute-force guessing.
     await new Promise((resolve) => setTimeout(resolve, 800))
-    return { error: "That password is incorrect.", userId }
+    return { error: "Incorrect username or password.", username }
   }
 
   const store = await cookies()

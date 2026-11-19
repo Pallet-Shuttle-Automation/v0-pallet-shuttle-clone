@@ -30,6 +30,8 @@ export const isTriumphAccessConfigured = () => signingKey().length > 0
 
 export const findTriumphUser = (id: unknown) => TRIUMPH_USERS.find((user) => user.id === id)
 
+export const findTriumphUserByUsername = (username: string) => findTriumphUser(username.trim().toLowerCase())
+
 export function checkTriumphPassword(input: string) {
   return safeEqual(sign(input, "triumph-password"), sign(SHARED_PASSWORD, "triumph-password"))
 }
