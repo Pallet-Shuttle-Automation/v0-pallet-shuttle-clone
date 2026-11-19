@@ -3,7 +3,7 @@
 
 export type TagDataType = "Boolean" | "Int4" | "Float4" | "String"
 export type TagQuality = "Good" | "Bad" | "Uncertain"
-export type TagState = "normal" | "active" | "warn" | "alarm"
+export type TagState = "normal" | "active" | "ok" | "warn" | "alarm"
 
 export interface Tag {
   path: string
@@ -55,23 +55,23 @@ export interface ShuttleSnapshot {
   positionMm: number
   laneLengthMm: number
   batteryPct: number
-  status: "Idle" | "Running" | "Charging" | "Faulted" | "Maintenance"
+  status: "Idle" | "Working" | "Charging" | "VTU Mode" | "Offline for Maintenance" | "Faulted"
   mode: "Auto" | "Manual"
   palletPresent: boolean
   faultCode: number
 }
 
 export const shuttles: ShuttleSnapshot[] = [
-  { id: "SH-01", lane: "L-101", positionMm: 4200, laneLengthMm: 24000, batteryPct: 82, status: "Running", mode: "Auto", palletPresent: true, faultCode: 0 },
-  { id: "SH-02", lane: "L-102", positionMm: 0, laneLengthMm: 24000, batteryPct: 31, status: "Charging", mode: "Auto", palletPresent: false, faultCode: 0 },
-  { id: "SH-03", lane: "L-103", positionMm: 15350, laneLengthMm: 24000, batteryPct: 64, status: "Idle", mode: "Auto", palletPresent: false, faultCode: 0 },
-  { id: "SH-04", lane: "L-104", positionMm: 9800, laneLengthMm: 24000, batteryPct: 18, status: "Faulted", mode: "Manual", palletPresent: true, faultCode: 214 },
+  { id: "SH-01", lane: "L-101", positionMm: 4200, laneLengthMm: 24000, batteryPct: 82, status: "Working", mode: "Auto", palletPresent: true, faultCode: 0 },
+  { id: "SH-02", lane: "L-102", positionMm: 0, laneLengthMm: 24000, batteryPct: 46, status: "Charging", mode: "Auto", palletPresent: false, faultCode: 0 },
+  { id: "SH-03", lane: "L-103", positionMm: 12000, laneLengthMm: 24000, batteryPct: 71, status: "VTU Mode", mode: "Auto", palletPresent: true, faultCode: 0 },
+  { id: "SH-04", lane: "L-104", positionMm: 24000, laneLengthMm: 24000, batteryPct: 64, status: "Offline for Maintenance", mode: "Manual", palletPresent: false, faultCode: 0 },
+  { id: "SH-05", lane: "L-105", positionMm: 17650, laneLengthMm: 24000, batteryPct: 77, status: "Working", mode: "Auto", palletPresent: true, faultCode: 0 },
+  { id: "SH-06", lane: "L-106", positionMm: 0, laneLengthMm: 24000, batteryPct: 58, status: "Charging", mode: "Auto", palletPresent: false, faultCode: 0 },
 ]
 
 function shuttleState(s: ShuttleSnapshot): TagState {
-  if (s.status === "Faulted") return "alarm"
-  if (s.status === "Running") return "active"
-  return "normal"
+  return s.status === "Faulted" ? "alarm" : "ok"
 }
 
 export const tagSections: TagSection[] = [
@@ -85,7 +85,7 @@ export const tagSections: TagSection[] = [
         name: s.id,
         tags: [
           tag(folder, "Status", s.status, "String", { state: shuttleState(s) }),
-          tag(folder, "Mode", s.mode, "String", { state: s.mode === "Manual" ? "warn" : "normal" }),
+          tag(folder, "Mode", s.mode, "String"),
           tag(folder, "Lane", s.lane, "String"),
           tag(folder, "Position", s.positionMm, "Int4", { unit: "mm" }),
           tag(folder, "Battery", s.batteryPct, "Int4", { unit: "%", state: s.batteryPct < 20 ? "alarm" : s.batteryPct < 35 ? "warn" : "normal" }),

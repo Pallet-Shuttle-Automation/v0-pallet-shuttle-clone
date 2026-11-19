@@ -1,6 +1,8 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
+@source inline("{bg,text,border}-hmi-ok");
+
 @custom-variant dark (&:is(.dark *));
 
 :root {
@@ -57,6 +59,7 @@
   --hmi-ink: oklch(0.24 0.01 250);
   --hmi-line: oklch(0.8 0.005 250);
   --hmi-active: oklch(0.45 0.13 250);
+  --hmi-ok: oklch(0.55 0.14 150);
   --hmi-warn: oklch(0.78 0.15 75);
   --hmi-alarm: oklch(0.55 0.21 27);
 }
@@ -150,6 +153,7 @@
   --color-hmi-ink: var(--hmi-ink);
   --color-hmi-line: var(--hmi-line);
   --color-hmi-active: var(--hmi-active);
+  --color-hmi-ok: var(--hmi-ok);
   --color-hmi-warn: var(--hmi-warn);
   --color-hmi-alarm: var(--hmi-alarm);
 }

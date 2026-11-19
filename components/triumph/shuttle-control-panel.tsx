@@ -50,9 +50,9 @@ export function ShuttleControlPanel() {
           const diff = s.target - s.positionMm
           if (Math.abs(diff) <= step) {
             const atCharger = s.target === CHARGER_MM
-            return { ...s, positionMm: s.target, target: null, status: atCharger ? "Charging" : "Maintenance" }
+            return { ...s, positionMm: s.target, target: null, status: atCharger ? "Charging" : "Offline for Maintenance" }
           }
-          return { ...s, positionMm: s.positionMm + Math.sign(diff) * step, status: "Running" }
+          return { ...s, positionMm: s.positionMm + Math.sign(diff) * step, status: "Working" }
         }),
       )
     }, TICK_MS)
@@ -66,7 +66,7 @@ export function ShuttleControlPanel() {
     addLog(`Jog ${direction > 0 ? "forward" : "reverse"} (${speed})`)
     jogTimer.current = setInterval(() => {
       update(id, (s) => ({
-        status: "Running",
+        status: "Working",
         positionMm: Math.min(s.laneLengthMm, Math.max(0, s.positionMm + direction * SPEED_MM_PER_TICK[speed])),
       }))
     }, TICK_MS)
@@ -111,7 +111,7 @@ export function ShuttleControlPanel() {
 
   function sendTo(destination: "charger" | "maintenance") {
     const target = destination === "charger" ? CHARGER_MM : maintenanceMm
-    update(shuttle.id, { target, status: "Running" })
+    update(shuttle.id, { target, status: "Working" })
     addLog(destination === "charger" ? "Send to charger" : "Send to maintenance access")
   }
 
@@ -136,12 +136,18 @@ export function ShuttleControlPanel() {
               >
                 <span className="flex w-full items-center justify-between font-mono text-sm font-bold">
                   {s.id}
-                  {s.status === "Faulted" && (
+                  {s.status === "Faulted" ? (
                     <span className="rounded-sm bg-hmi-alarm px-1.5 text-[10px] text-hmi-panel">FLT</span>
+                  ) : (
+                    <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-hmi-ok">
+                      <span aria-hidden="true" className="size-2 rounded-full bg-hmi-ok" />
+                      OK
+                    </span>
                   )}
                 </span>
+                <span className={cn("text-xs font-semibold", s.status !== "Faulted" && "text-hmi-ok")}>{s.status}</span>
                 <span className="text-xs opacity-75">
-                  {s.status} &middot; {s.mode} &middot; {s.batteryPct}%
+                  {s.mode} &middot; {s.batteryPct}%
                 </span>
               </button>
             </li>
@@ -189,7 +195,7 @@ export function ShuttleControlPanel() {
 
             <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-md border border-hmi-line bg-hmi-line sm:grid-cols-4">
               {[
-                { label: "Status", value: shuttle.status, alarm: shuttle.status === "Faulted" },
+                { label: "Status", value: shuttle.status, alarm: shuttle.status === "Faulted", ok: shuttle.status !== "Faulted" },
                 { label: "Position", value: `${shuttle.positionMm.toLocaleString()} mm` },
                 { label: "Battery", value: `${shuttle.batteryPct}%`, alarm: shuttle.batteryPct < 20 },
                 { label: "Lift", value: shuttle.liftLevel.toUpperCase() },
@@ -200,7 +206,14 @@ export function ShuttleControlPanel() {
               ].map((item) => (
                 <div key={item.label} className={cn("flex flex-col gap-0.5 bg-hmi-panel px-3 py-2", item.alarm && "bg-hmi-alarm/10")}>
                   <dt className="text-xs uppercase tracking-wider opacity-60">{item.label}</dt>
-                  <dd className={cn("font-mono text-base font-semibold tabular-nums", item.alarm && "text-hmi-alarm")}>
+                  <dd
+                    className={cn(
+                      "flex items-center gap-2 font-mono text-base font-semibold tabular-nums",
+                      item.alarm && "text-hmi-alarm",
+                      "ok" in item && item.ok && "text-hmi-ok",
+                    )}
+                  >
+                    {"ok" in item && item.ok && <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full bg-hmi-ok" />}
                     {item.value}
                   </dd>
                 </div>
