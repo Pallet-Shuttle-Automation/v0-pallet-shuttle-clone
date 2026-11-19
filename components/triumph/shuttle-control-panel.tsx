@@ -8,7 +8,10 @@ import { CommandLog, type LogEntry } from "@/components/triumph/command-log"
 import { ConfirmCommand } from "@/components/triumph/confirm-command"
 import { cn } from "@/lib/utils"
 
-type Shuttle = ShuttleSnapshot & { target: number | null; liftUp: boolean }
+const LIFT_LEVELS = ["Bottom", "Middle", "Top"] as const
+type LiftLevel = (typeof LIFT_LEVELS)[number]
+
+type Shuttle = ShuttleSnapshot & { target: number | null; liftLevel: LiftLevel }
 type Speed = "creep" | "slow"
 
 const SPEED_MM_PER_TICK: Record<Speed, number> = { creep: 50, slow: 200 }
@@ -17,7 +20,7 @@ export const CHARGER_MM = 0
 
 export function ShuttleControlPanel() {
   const [fleet, setFleet] = useState<Shuttle[]>(() =>
-    initialShuttles.map((s) => ({ ...s, target: null, liftUp: s.palletPresent })),
+    initialShuttles.map((s) => ({ ...s, target: null, liftLevel: s.palletPresent ? "Top" : "Bottom" })),
   )
   const [selectedId, setSelectedId] = useState(fleet[0].id)
   const [speed, setSpeed] = useState<Speed>("creep")
@@ -89,6 +92,21 @@ export function ShuttleControlPanel() {
     stopJog()
     update(shuttle.id, { target: null, status: "Idle" })
     addLog("STOP issued")
+  }
+
+  const liftIndex = LIFT_LEVELS.indexOf(shuttle.liftLevel)
+
+  function setLift(level: LiftLevel) {
+    if (!manual || level === shuttle.liftLevel) return
+    update(shuttle.id, { liftLevel: level })
+    addLog(`Lift to ${level.toLowerCase()}`)
+  }
+
+  function stepLift(direction: 1 | -1) {
+    const next = LIFT_LEVELS[liftIndex + direction]
+    if (!manual || !next) return
+    update(shuttle.id, { liftLevel: next })
+    addLog(`Lift ${direction > 0 ? "up" : "down"} to ${next.toLowerCase()}`)
   }
 
   function sendTo(destination: "charger" | "maintenance") {
@@ -174,7 +192,7 @@ export function ShuttleControlPanel() {
                 { label: "Status", value: shuttle.status, alarm: shuttle.status === "Faulted" },
                 { label: "Position", value: `${shuttle.positionMm.toLocaleString()} mm` },
                 { label: "Battery", value: `${shuttle.batteryPct}%`, alarm: shuttle.batteryPct < 20 },
-                { label: "Lift", value: shuttle.liftUp ? "UP" : "DOWN" },
+                { label: "Lift", value: shuttle.liftLevel.toUpperCase() },
                 { label: "Pallet", value: shuttle.palletPresent ? "Present" : "Empty" },
                 { label: "Fault code", value: shuttle.faultCode || "None", alarm: shuttle.faultCode > 0 },
                 { label: "Speed", value: speed === "creep" ? "Creep" : "Slow" },
@@ -220,11 +238,6 @@ export function ShuttleControlPanel() {
           )}
 
           <div className="mx-auto grid w-full max-w-64 grid-cols-3 gap-2">
-            <span />
-            <JogButton label="Lift up" disabled={!manual} onClick={() => { update(shuttle.id, { liftUp: true }); addLog("Lift up") }}>
-              <ChevronUp aria-hidden="true" className="size-6" />
-            </JogButton>
-            <span />
             <JogButton label="Jog reverse (hold)" disabled={!manual} onHoldStart={() => startJog(-1)} onHoldEnd={stopJog}>
               <ChevronLeft aria-hidden="true" className="size-6" />
             </JogButton>
@@ -239,13 +252,59 @@ export function ShuttleControlPanel() {
             <JogButton label="Jog forward (hold)" disabled={!manual} onHoldStart={() => startJog(1)} onHoldEnd={stopJog}>
               <ChevronRight aria-hidden="true" className="size-6" />
             </JogButton>
-            <span />
-            <JogButton label="Lift down" disabled={!manual} onClick={() => { update(shuttle.id, { liftUp: false }); addLog("Lift down") }}>
-              <ChevronDown aria-hidden="true" className="size-6" />
-            </JogButton>
-            <span />
           </div>
-          <p className="text-xs leading-relaxed opacity-70">Hold the arrow buttons to jog. Release to stop.</p>
+          <p className="text-xs leading-relaxed opacity-70">Hold the arrow buttons to jog along the lane. Release to stop.</p>
+        </section>
+
+        <section aria-labelledby="lift-heading" className="flex flex-col gap-4 rounded-md border border-hmi-line bg-hmi-panel p-4">
+          <div className="flex items-center justify-between">
+            <h2 id="lift-heading" className="text-sm font-bold uppercase tracking-wider">Lift</h2>
+            <span className="font-mono text-xs font-semibold">{shuttle.liftLevel.toUpperCase()}</span>
+          </div>
+
+          <div className="flex gap-3">
+            <div role="group" aria-label="Lift position" className="flex flex-1 flex-col gap-2">
+              {[...LIFT_LEVELS].reverse().map((level) => {
+                const active = shuttle.liftLevel === level
+                return (
+                  <button
+                    key={level}
+                    type="button"
+                    onClick={() => setLift(level)}
+                    disabled={!manual}
+                    aria-pressed={active}
+                    className={cn(
+                      "flex items-center justify-between rounded-md border-2 px-3 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40",
+                      active
+                        ? "border-hmi-ink bg-hmi-ink text-hmi-panel"
+                        : "border-hmi-ink bg-hmi text-hmi-ink hover:bg-hmi-line disabled:border-hmi-line disabled:hover:bg-hmi",
+                    )}
+                  >
+                    {level}
+                    <span
+                      aria-hidden="true"
+                      className={cn("size-2 rounded-full", active ? "bg-hmi-active" : "bg-hmi-line")}
+                    />
+                  </button>
+                )
+              })}
+            </div>
+
+            <div className="flex w-16 flex-col gap-2">
+              <JogButton label="Lift up one level" disabled={!manual || liftIndex === LIFT_LEVELS.length - 1} onClick={() => stepLift(1)}>
+                <span className="flex flex-col items-center text-[10px] font-bold uppercase">
+                  <ChevronUp aria-hidden="true" className="size-5" />
+                  Up
+                </span>
+              </JogButton>
+              <JogButton label="Lift down one level" disabled={!manual || liftIndex === 0} onClick={() => stepLift(-1)}>
+                <span className="flex flex-col items-center text-[10px] font-bold uppercase">
+                  Down
+                  <ChevronDown aria-hidden="true" className="size-5" />
+                </span>
+              </JogButton>
+            </div>
+          </div>
         </section>
 
         <section className="flex flex-col gap-3 rounded-md border border-hmi-line bg-hmi-panel p-4">
