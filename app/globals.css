@@ -50,6 +50,15 @@
   /* Simulation slideshow stage (letterbox + overlay controls) */
   --stage: oklch(0.16 0.03 250);
   --stage-foreground: oklch(0.97 0 0);
+
+  /* Triumph Ignition HMI (ISA-101 style: neutral grays, color only for state) */
+  --hmi: oklch(0.9 0.004 250);
+  --hmi-panel: oklch(0.965 0.002 250);
+  --hmi-ink: oklch(0.24 0.01 250);
+  --hmi-line: oklch(0.8 0.005 250);
+  --hmi-active: oklch(0.45 0.13 250);
+  --hmi-warn: oklch(0.78 0.15 75);
+  --hmi-alarm: oklch(0.55 0.21 27);
 }
 
 .dark {
@@ -136,6 +145,13 @@
   --color-storage-calc-foreground: var(--storage-calc-foreground);
   --color-stage: var(--stage);
   --color-stage-foreground: var(--stage-foreground);
+  --color-hmi: var(--hmi);
+  --color-hmi-panel: var(--hmi-panel);
+  --color-hmi-ink: var(--hmi-ink);
+  --color-hmi-line: var(--hmi-line);
+  --color-hmi-active: var(--hmi-active);
+  --color-hmi-warn: var(--hmi-warn);
+  --color-hmi-alarm: var(--hmi-alarm);
 }
 
 @keyframes sim-progress {

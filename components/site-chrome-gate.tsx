@@ -4,7 +4,7 @@ import type { ReactNode } from "react"
 import { usePathname } from "next/navigation"
 
 // Full-screen surfaces (like the in-world slideshow) must not show floating site widgets.
-const BARE_PREFIXES = ["/simulation/view", "/presentation"]
+const BARE_PREFIXES = ["/simulation/view", "/presentation", "/triumph"]
 
 export function SiteChromeGate({ children }: { children: ReactNode }) {
   const pathname = usePathname() ?? ""
