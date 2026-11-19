@@ -16,11 +16,15 @@ export function TriumphHeader() {
   return (
     <header className="border-b border-hmi-line bg-hmi-panel">
       <div className="flex items-center justify-between gap-4 px-4 py-3 md:px-6">
-        <Link href="/triumph" className="flex items-center gap-3" aria-label="Triumph dashboard home">
-          {/* Placeholder wordmark until the Triumph logo file is provided */}
-          <span className="flex h-11 items-center rounded-sm border-2 border-hmi-ink px-3 font-sans text-xl font-black tracking-[0.2em] text-hmi-ink">
-            TRIUMPH
-          </span>
+        <Link href="/triumph" className="flex shrink-0 items-center" aria-label="Triumph Foods dashboard home">
+          <Image
+            src="/images/triumph-foods-logo.png"
+            alt="Triumph Foods"
+            width={278}
+            height={67}
+            priority
+            className="h-8 w-auto md:h-11"
+          />
         </Link>
 
         <nav aria-label="Triumph sections" className="hidden md:block">
@@ -45,14 +49,23 @@ export function TriumphHeader() {
           </ul>
         </nav>
 
-        <Image
-          src="/images/trak-it-logo.png"
-          alt="Trak-IT Warehouse Control System"
-          width={1438}
-          height={959}
-          priority
-          className="h-12 w-auto"
-        />
+        <div
+          translate="no"
+          className="notranslate flex shrink-0 items-center gap-2"
+          aria-label="Powered by TRAK-iT Warehouse Control System"
+        >
+          <span className="text-[10px] font-semibold uppercase leading-none tracking-widest text-hmi-ink/70 md:text-xs">
+            Powered by
+          </span>
+          <Image
+            src="/images/trak-it-logo.png"
+            alt="TRAK-iT Warehouse Control System"
+            width={1438}
+            height={959}
+            priority
+            className="h-9 w-auto md:h-12"
+          />
+        </div>
       </div>
 
       <nav aria-label="Triumph sections" className="border-t border-hmi-line md:hidden">
