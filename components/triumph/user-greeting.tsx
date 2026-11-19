@@ -9,7 +9,13 @@ function subscribe(onChange: () => void) {
   return () => clearInterval(timer)
 }
 
-const getHour = () => new Date().getHours()
+const centralHourFormat = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/Chicago",
+  hour: "numeric",
+  hourCycle: "h23",
+})
+
+const getHour = () => Number(centralHourFormat.format(new Date()))
 const getServerHour = () => null
 
 function greetingFor(hour: number | null) {
