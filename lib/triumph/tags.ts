@@ -143,6 +143,20 @@ export const tagSections: TagSection[] = [
           tag("Sizer/Sizer-01", "PalletsToday", 412, "Int4"),
         ],
       },
+      {
+        name: "Sizer-02",
+        tags: [
+          tag("Sizer/Sizer-02", "LastResult", "Pass", "String"),
+          tag("Sizer/Sizer-02", "Height", 1498, "Int4", { unit: "mm" }),
+          tag("Sizer/Sizer-02", "Width", 1016, "Int4", { unit: "mm" }),
+          tag("Sizer/Sizer-02", "Length", 1219, "Int4", { unit: "mm" }),
+          tag("Sizer/Sizer-02", "Weight", 768.0, "Float4", { unit: "kg" }),
+          tag("Sizer/Sizer-02", "OverhangFront", false, "Boolean"),
+          tag("Sizer/Sizer-02", "OverhangRear", false, "Boolean"),
+          tag("Sizer/Sizer-02", "RejectsToday", 3, "Int4"),
+          tag("Sizer/Sizer-02", "PalletsToday", 388, "Int4"),
+        ],
+      },
     ],
   },
   {

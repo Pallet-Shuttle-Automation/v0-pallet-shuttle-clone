@@ -28,6 +28,10 @@ export function TagExplorer() {
       .filter((s) => s.groups.length > 0)
   }, [filter, query])
 
+  const shuttleSection = sections.find((s) => s.id === "shuttles")
+  const sideSections = sections.filter((s) => s.id === "vtu" || s.id === "sizer")
+  const otherSections = sections.filter((s) => s.id !== "shuttles" && s.id !== "vtu" && s.id !== "sizer")
+
   const filters: { id: Filter; label: string }[] = [
     { id: "all", label: "All tags" },
     ...tagSections.map((s) => ({ id: s.id, label: s.title })),
@@ -73,10 +77,36 @@ export function TagExplorer() {
           No tags match &ldquo;{query}&rdquo;.
         </p>
       ) : (
-        <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-          {sections.map((s) => (
-            <SectionPanel key={s.id} section={s} />
-          ))}
+        <div className="flex flex-col gap-5">
+          {(shuttleSection || sideSections.length > 0) && (
+            <div
+              className={cn(
+                "grid grid-cols-1 items-start gap-5",
+                shuttleSection && sideSections.length > 0 && "md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]",
+              )}
+            >
+              {shuttleSection && <SectionPanel section={shuttleSection} />}
+              {sideSections.length > 0 && (
+                <div
+                  className={cn(
+                    "grid grid-cols-1 gap-5",
+                    !shuttleSection && "xl:grid-cols-2",
+                  )}
+                >
+                  {sideSections.map((s) => (
+                    <SectionPanel key={s.id} section={s} singleColumn={Boolean(shuttleSection)} />
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+          {otherSections.length > 0 && (
+            <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+              {otherSections.map((s) => (
+                <SectionPanel key={s.id} section={s} />
+              ))}
+            </div>
+          )}
         </div>
       )}
     </div>
