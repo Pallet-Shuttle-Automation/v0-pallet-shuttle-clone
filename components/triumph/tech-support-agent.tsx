@@ -41,6 +41,7 @@ export function TechSupportAgent({ userName }: { userName: string }) {
 
 function TechSupportAgentInner({ userName }: { userName: string }) {
   const transcriptKey = `${TRANSCRIPT_KEY}_${userName.toLowerCase()}`
+  const firstName = userName.trim().split(/\s+/)[0] || userName
   const [isOpen, setIsOpen] = useState(false)
   const [hasOpened, setHasOpened] = useState(false)
   const [mode, setMode] = useState<Mode>("text")
@@ -273,15 +274,25 @@ function TechSupportAgentInner({ userName }: { userName: string }) {
         )}
 
         <div className="flex min-h-48 flex-1 flex-col gap-3 overflow-y-auto px-4 py-4" aria-live="polite">
+          <div className="flex items-start gap-2.5">
+            <img
+              src="/triumph/tech-avatar.png"
+              alt=""
+              width={32}
+              height={32}
+              className="size-8 shrink-0 rounded-full object-cover"
+            />
+            <div className="flex max-w-[85%] flex-col gap-1 rounded-md border border-hmi-line bg-hmi px-3 py-2">
+              <p className="text-base font-semibold">Hello {firstName},</p>
+              <p className="text-sm leading-relaxed text-hmi-ink/80">
+                {messages.length === 0
+                  ? "how can I help today? Ask about shuttle faults, charging, lifts, VTUs, sizer, sensors, or lights. I can walk you through maintenance procedures step by step."
+                  : "welcome back. Pick up where we left off below."}
+              </p>
+            </div>
+          </div>
           {messages.length === 0 ? (
             <div className="flex flex-col gap-3">
-              <div className="flex flex-col gap-1">
-                <p className="text-base font-semibold">Hi {userName}, how can I help today?</p>
-                <p className="text-sm leading-relaxed text-hmi-ink/80">
-                  Ask about shuttle faults, charging, lifts, VTUs, sizer, sensors, or lights. I can walk you through
-                  maintenance procedures step by step.
-                </p>
-              </div>
               <div className="flex flex-wrap gap-2">
                 {QUICK_PROMPTS.map((prompt) => (
                   <button
