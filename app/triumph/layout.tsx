@@ -1,8 +1,5 @@
 import type { Metadata } from "next"
 import type { ReactNode } from "react"
-import { TriumphHeader } from "@/components/triumph/triumph-header"
-import { StatusBar } from "@/components/triumph/status-bar"
-import { TechSupportAgent } from "@/components/triumph/tech-support-agent"
 
 export const metadata: Metadata = {
   title: {
@@ -14,12 +11,5 @@ export const metadata: Metadata = {
 }
 
 export default function TriumphLayout({ children }: { children: ReactNode }) {
-  return (
-    <div className="flex min-h-dvh flex-col bg-hmi font-sans text-hmi-ink">
-      <TriumphHeader />
-      <StatusBar />
-      <main className="flex-1 px-4 py-6 pb-24 md:px-6">{children}</main>
-      <TechSupportAgent />
-    </div>
-  )
+  return <div className="min-h-dvh bg-hmi font-sans text-hmi-ink">{children}</div>
 }

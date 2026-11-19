@@ -31,15 +31,16 @@ function uid() {
   return Math.random().toString(36).slice(2)
 }
 
-export function TechSupportAgent() {
+export function TechSupportAgent({ userName }: { userName: string }) {
   return (
     <ConversationProvider>
-      <TechSupportAgentInner />
+      <TechSupportAgentInner userName={userName} />
     </ConversationProvider>
   )
 }
 
-function TechSupportAgentInner() {
+function TechSupportAgentInner({ userName }: { userName: string }) {
+  const transcriptKey = `${TRANSCRIPT_KEY}_${userName.toLowerCase()}`
   const [isOpen, setIsOpen] = useState(false)
   const [mode, setMode] = useState<Mode>("text")
   const [messages, setMessages] = useState<Message[]>([])
@@ -82,7 +83,7 @@ function TechSupportAgentInner() {
 
   useEffect(() => {
     try {
-      const saved = sessionStorage.getItem(TRANSCRIPT_KEY)
+      const saved = sessionStorage.getItem(transcriptKey)
       if (saved) setMessages(JSON.parse(saved) as Message[])
     } catch {
       // Storage unavailable or corrupt; start with an empty transcript.
@@ -93,7 +94,7 @@ function TechSupportAgentInner() {
   useEffect(() => {
     if (!hydratedRef.current) return
     try {
-      sessionStorage.setItem(TRANSCRIPT_KEY, JSON.stringify(messages))
+      sessionStorage.setItem(transcriptKey, JSON.stringify(messages))
     } catch {
       // Ignore storage write failures.
     }
@@ -112,6 +113,8 @@ function TechSupportAgentInner() {
           agentId: AGENT_ID,
           connectionType: target === "voice" ? "webrtc" : "websocket",
           textOnly: target === "text",
+          // In ElevenLabs, set the agent's first message to "Hi {{user_name}}, how can I help today?"
+          dynamicVariables: { user_name: userName },
         } as Parameters<typeof conversation.startSession>[0])
       } catch (error) {
         setIsConnecting(false)
@@ -265,10 +268,13 @@ function TechSupportAgentInner() {
         <div className="flex min-h-48 flex-1 flex-col gap-3 overflow-y-auto px-4 py-4" aria-live="polite">
           {messages.length === 0 ? (
             <div className="flex flex-col gap-3">
-              <p className="text-sm leading-relaxed text-hmi-ink/80">
-                Ask about shuttle faults, charging, lifts, VTUs, sizer, sensors, or lights. I can walk you through
-                maintenance procedures step by step.
-              </p>
+              <div className="flex flex-col gap-1">
+                <p className="text-base font-semibold">Hi {userName}, how can I help today?</p>
+                <p className="text-sm leading-relaxed text-hmi-ink/80">
+                  Ask about shuttle faults, charging, lifts, VTUs, sizer, sensors, or lights. I can walk you through
+                  maintenance procedures step by step.
+                </p>
+              </div>
               <div className="flex flex-wrap gap-2">
                 {QUICK_PROMPTS.map((prompt) => (
                   <button
