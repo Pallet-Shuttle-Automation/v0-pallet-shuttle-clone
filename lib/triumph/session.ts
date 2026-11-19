@@ -8,6 +8,7 @@ export const TRIUMPH_LOGIN = "/triumph/login"
 export const TRIUMPH_USERS = [
   { id: "dave", name: "Dave" },
   { id: "jeff", name: "Jeff" },
+  { id: "jon", name: "Jon" },
   { id: "steve", name: "Steve" },
 ] as const
 
