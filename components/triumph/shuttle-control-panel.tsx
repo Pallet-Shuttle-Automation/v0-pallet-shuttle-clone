@@ -18,6 +18,10 @@ const SPEED_MM_PER_TICK: Record<Speed, number> = { creep: 50, slow: 200 }
 const TICK_MS = 100
 export const CHARGER_MM = 0
 
+function isOutOfService(status: ShuttleSnapshot["status"]) {
+  return status === "Faulted" || status === "Offline for Maintenance"
+}
+
 export function ShuttleControlPanel() {
   const [fleet, setFleet] = useState<Shuttle[]>(() =>
     initialShuttles.map((s) => ({ ...s, target: null, liftLevel: s.palletPresent ? "Top" : "Bottom" })),
@@ -138,6 +142,8 @@ export function ShuttleControlPanel() {
                   {s.id}
                   {s.status === "Faulted" ? (
                     <span className="rounded-sm bg-hmi-alarm px-1.5 text-[10px] text-hmi-panel">FLT</span>
+                  ) : s.status === "Offline for Maintenance" ? (
+                    <span className="rounded-sm bg-hmi-alarm px-1.5 text-[10px] text-hmi-panel">OFF</span>
                   ) : (
                     <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-hmi-ok">
                       <span aria-hidden="true" className="size-2 rounded-full bg-hmi-ok" />
@@ -145,7 +151,14 @@ export function ShuttleControlPanel() {
                     </span>
                   )}
                 </span>
-                <span className={cn("text-xs font-semibold", s.status !== "Faulted" && "text-hmi-ok")}>{s.status}</span>
+                <span
+                  className={cn(
+                    "text-xs font-semibold",
+                    isOutOfService(s.status) ? "text-hmi-alarm" : "text-hmi-ok",
+                  )}
+                >
+                  {s.status}
+                </span>
                 <span className="text-xs opacity-75">
                   {s.mode} &middot; {s.batteryPct}%
                 </span>
@@ -195,7 +208,12 @@ export function ShuttleControlPanel() {
 
             <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-md border border-hmi-line bg-hmi-line sm:grid-cols-4">
               {[
-                { label: "Status", value: shuttle.status, alarm: shuttle.status === "Faulted", ok: shuttle.status !== "Faulted" },
+                {
+                  label: "Status",
+                  value: shuttle.status,
+                  alarm: isOutOfService(shuttle.status),
+                  ok: !isOutOfService(shuttle.status),
+                },
                 { label: "Position", value: `${shuttle.positionMm.toLocaleString()} mm` },
                 { label: "Battery", value: `${shuttle.batteryPct}%`, alarm: shuttle.batteryPct < 20 },
                 { label: "Lift", value: shuttle.liftLevel.toUpperCase() },
@@ -214,6 +232,9 @@ export function ShuttleControlPanel() {
                     )}
                   >
                     {"ok" in item && item.ok && <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full bg-hmi-ok" />}
+                  {item.label === "Status" && item.alarm && (
+                    <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full bg-hmi-alarm" />
+                  )}
                     {item.value}
                   </dd>
                 </div>
