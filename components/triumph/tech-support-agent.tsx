@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import { ConversationProvider, useConversation } from "@elevenlabs/react"
-import { Headset, Loader2, MessageSquare, Mic, MicOff, Phone, PhoneOff, Send, Wrench, X } from "lucide-react"
+import Image from "next/image"
+import { Loader2, MessageSquare, Mic, MicOff, Phone, PhoneOff, Send, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const AGENT_NAME = "Tech Support Agent"
@@ -41,6 +42,7 @@ export function TechSupportAgent({ userName }: { userName: string }) {
 function TechSupportAgentInner({ userName }: { userName: string }) {
   const transcriptKey = `${TRANSCRIPT_KEY}_${userName.toLowerCase()}`
   const [isOpen, setIsOpen] = useState(false)
+  const [hasOpened, setHasOpened] = useState(false)
   const [mode, setMode] = useState<Mode>("text")
   const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState("")
@@ -213,8 +215,14 @@ function TechSupportAgentInner({ userName }: { userName: string }) {
       >
         <div className="flex items-center justify-between gap-3 bg-hmi-ink px-4 py-3 text-hmi-panel">
           <div className="flex items-center gap-3">
-            <div className="relative flex size-9 items-center justify-center rounded-md bg-hmi-panel/10">
-              <Wrench className="size-4" aria-hidden="true" />
+            <div className="relative size-10 shrink-0">
+              <Image
+                src="/triumph/tech-avatar.png"
+                alt=""
+                width={80}
+                height={80}
+                className="size-10 rounded-full object-cover ring-2 ring-hmi-panel/20"
+              />
               <span
                 className={cn(
                   "absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full ring-2 ring-hmi-ink",
@@ -378,16 +386,54 @@ function TechSupportAgentInner({ userName }: { userName: string }) {
         )}
       </div>
 
-      <button
-        type="button"
-        onClick={() => setIsOpen((o) => !o)}
-        aria-expanded={isOpen}
-        aria-label={isOpen ? "Close Tech Support Agent" : "Open Tech Support Agent"}
-        className="pointer-events-auto flex h-12 items-center gap-2 rounded-md border border-hmi-ink bg-hmi-ink px-4 text-sm font-semibold text-hmi-panel shadow-lg transition-transform hover:-translate-y-0.5"
-      >
-        {isOpen ? <X className="size-4" /> : <Headset className="size-4" />}
-        Tech Support
-      </button>
+      {isOpen ? (
+        <button
+          type="button"
+          onClick={() => setIsOpen(false)}
+          aria-expanded={isOpen}
+          aria-label="Close Tech Support Agent"
+          className="pointer-events-auto flex h-12 items-center gap-2 rounded-md border border-hmi-ink bg-hmi-ink px-4 text-sm font-semibold text-hmi-panel shadow-lg transition-transform hover:-translate-y-0.5"
+        >
+          <X className="size-4" />
+          Close
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={() => {
+            setIsOpen(true)
+            setHasOpened(true)
+          }}
+          aria-expanded={isOpen}
+          aria-label="Open Tech Support Agent"
+          className={cn(
+            "group pointer-events-auto flex items-center gap-3 rounded-full border border-hmi-ink bg-hmi-ink py-1.5 pl-1.5 pr-5 text-hmi-panel shadow-lg",
+            !hasOpened && "tech-hop",
+          )}
+        >
+          <span className="relative size-12 shrink-0">
+            {!hasOpened && (
+              <span className="tech-ring absolute inset-0 rounded-full bg-hmi-warn" aria-hidden="true" />
+            )}
+            <Image
+              src="/triumph/tech-avatar.png"
+              alt=""
+              width={96}
+              height={96}
+              priority
+              className="relative size-12 rounded-full object-cover ring-2 ring-hmi-panel/30 transition-transform group-hover:scale-105"
+            />
+            <span
+              className="absolute bottom-0 right-0 size-3 rounded-full bg-hmi-ok ring-2 ring-hmi-ink"
+              aria-hidden="true"
+            />
+          </span>
+          <span className="flex flex-col items-start text-left leading-tight">
+            <span className="text-sm font-semibold">Tech Support</span>
+            <span className="font-mono text-xs text-hmi-panel/70">Need help? Ask me</span>
+          </span>
+        </button>
+      )}
     </div>
   )
 }
