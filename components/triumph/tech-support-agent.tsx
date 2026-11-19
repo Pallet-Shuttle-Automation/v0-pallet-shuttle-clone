@@ -6,8 +6,7 @@ import { Headset, Loader2, MessageSquare, Mic, MicOff, Phone, PhoneOff, Send, Wr
 import { cn } from "@/lib/utils"
 
 const AGENT_NAME = "Tech Support Agent"
-// Set NEXT_PUBLIC_TECH_SUPPORT_AGENT_ID once the ElevenLabs maintenance agent is created.
-const AGENT_ID = process.env.NEXT_PUBLIC_TECH_SUPPORT_AGENT_ID ?? ""
+const AGENT_ID = process.env.NEXT_PUBLIC_TECH_SUPPORT_AGENT_ID || "agent_7501m7td2aagfesawsyfzkn65sqv"
 const IS_LINKED = AGENT_ID.length > 0
 
 const TRANSCRIPT_KEY = "triumph_tech_support_transcript"
