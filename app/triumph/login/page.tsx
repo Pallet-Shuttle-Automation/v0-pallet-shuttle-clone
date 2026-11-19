@@ -3,7 +3,7 @@ import Image from "next/image"
 import { redirect } from "next/navigation"
 import { TriumphLoginForm } from "@/components/triumph/triumph-login-form"
 import { getTriumphUser } from "@/lib/triumph/auth"
-import { TRIUMPH_USERS, safeTriumphNext } from "@/lib/triumph/session"
+import { safeTriumphNext } from "@/lib/triumph/session"
 
 export const metadata: Metadata = {
   title: "Sign in",
@@ -48,7 +48,7 @@ export default async function TriumphLoginPage({ searchParams }: Props) {
             <h1 className="text-xl font-bold text-balance">Ignition Dashboard</h1>
             <p className="text-sm leading-relaxed text-hmi-ink/70">Sign in to view tags and shuttle controls.</p>
           </div>
-          <TriumphLoginForm next={next} users={TRIUMPH_USERS} />
+          <TriumphLoginForm next={next} />
         </div>
       </div>
     </main>
