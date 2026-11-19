@@ -1,7 +1,17 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Square, BatteryCharging, Wrench } from "lucide-react"
+import {
+  ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  ChevronDown,
+  Move,
+  Square,
+  BatteryCharging,
+  Wrench,
+} from "lucide-react"
 import { shuttles as initialShuttles, type ShuttleSnapshot } from "@/lib/triumph/tags"
 import { ShuttleTrack } from "@/components/triumph/shuttle-track"
 import { CommandLog, type LogEntry } from "@/components/triumph/command-log"
@@ -29,7 +39,26 @@ export function ShuttleControlPanel() {
   const [selectedId, setSelectedId] = useState(fleet[0].id)
   const [speed, setSpeed] = useState<Speed>("creep")
   const [log, setLog] = useState<LogEntry[]>([])
+  const [manualOpen, setManualOpen] = useState(false)
   const jogTimer = useRef<ReturnType<typeof setInterval> | null>(null)
+
+  // The mobile manual screen is a full-screen layer; lock page scroll and close it on Escape or when widening to tablet.
+  useEffect(() => {
+    if (!manualOpen) return
+    const desktop = window.matchMedia("(min-width: 768px)")
+    const close = () => setManualOpen(false)
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close()
+    const onResize = () => desktop.matches && close()
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    window.addEventListener("keydown", onKey)
+    desktop.addEventListener("change", onResize)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener("keydown", onKey)
+      desktop.removeEventListener("change", onResize)
+    }
+  }, [manualOpen])
 
   const shuttle = fleet.find((s) => s.id === selectedId)!
   const manual = shuttle.mode === "Manual"
@@ -119,6 +148,29 @@ export function ShuttleControlPanel() {
     addLog(destination === "charger" ? "Send to charger" : "Send to maintenance access")
   }
 
+  const modeToggle = (
+    <div role="group" aria-label="Control mode" className="flex rounded-md border border-hmi-line bg-hmi p-1">
+      {(["Auto", "Manual"] as const).map((m) => (
+        <button
+          key={m}
+          type="button"
+          onClick={() => setMode(m)}
+          aria-pressed={shuttle.mode === m}
+          className={cn(
+            "rounded px-4 py-2 text-sm font-semibold md:py-1",
+            shuttle.mode === m
+              ? m === "Manual"
+                ? "bg-hmi-warn text-hmi-ink"
+                : "bg-hmi-ink text-hmi-panel"
+              : "text-hmi-ink",
+          )}
+        >
+          {m}
+        </button>
+      ))}
+    </div>
+  )
+
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-[220px_1fr] xl:grid-cols-[220px_1fr_340px]">
       <nav aria-label="Select shuttle" className="flex flex-col overflow-hidden rounded-md border border-hmi-line bg-hmi-panel">
@@ -174,26 +226,7 @@ export function ShuttleControlPanel() {
             <h2 id="shuttle-status" className="font-mono text-lg font-bold">
               {shuttle.id} <span className="font-sans text-sm font-normal opacity-70">Lane {shuttle.lane}</span>
             </h2>
-            <div role="group" aria-label="Control mode" className="flex rounded-md border border-hmi-line bg-hmi p-1">
-              {(["Auto", "Manual"] as const).map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  onClick={() => setMode(m)}
-                  aria-pressed={shuttle.mode === m}
-                  className={cn(
-                    "rounded px-4 py-1 text-sm font-semibold",
-                    shuttle.mode === m
-                      ? m === "Manual"
-                        ? "bg-hmi-warn text-hmi-ink"
-                        : "bg-hmi-ink text-hmi-panel"
-                      : "text-hmi-ink",
-                  )}
-                >
-                  {m}
-                </button>
-              ))}
-            </div>
+            {modeToggle}
           </header>
 
           <div className="flex flex-col gap-6 p-4">
@@ -243,10 +276,84 @@ export function ShuttleControlPanel() {
           </div>
         </section>
 
+        <button
+          type="button"
+          onClick={() => setManualOpen(true)}
+          className="flex items-center justify-between gap-3 rounded-md border-2 border-hmi-ink bg-hmi-panel px-4 py-4 text-left transition-colors active:bg-hmi md:hidden"
+        >
+          <span className="flex items-center gap-3">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-hmi-ink text-hmi-panel">
+              <Move aria-hidden="true" className="size-5" />
+            </span>
+            <span className="flex flex-col gap-0.5">
+              <span className="font-bold">Manual Movement</span>
+              <span className="text-xs leading-relaxed opacity-70">Jog, lift, and send-to controls for {shuttle.id}</span>
+            </span>
+          </span>
+          <ChevronRight aria-hidden="true" className="size-5 shrink-0" />
+        </button>
+
         <CommandLog entries={log} className="hidden xl:flex" />
       </div>
 
-      <aside aria-label="Manual controls" className="flex flex-col gap-5 md:grid md:grid-cols-2 md:items-start lg:col-span-2 xl:col-span-1 xl:flex">
+      <aside
+        aria-label={`${shuttle.id} manual controls`}
+        className={cn(
+          "flex-col gap-5 md:grid md:grid-cols-2 md:items-start lg:col-span-2 xl:col-span-1 xl:flex",
+          manualOpen
+            ? "fixed inset-0 z-[60] flex overflow-y-auto overscroll-contain bg-hmi p-4 pb-10 md:static md:z-auto md:overflow-visible md:bg-transparent md:p-0"
+            : "hidden",
+        )}
+      >
+        <div className="flex flex-col gap-4 md:hidden">
+          <div className="flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => setManualOpen(false)}
+              className="flex items-center gap-1.5 rounded-md border border-hmi-line bg-hmi-panel px-3 py-2.5 text-sm font-semibold"
+            >
+              <ArrowLeft aria-hidden="true" className="size-4" />
+              Back
+            </button>
+            {modeToggle}
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <h2 className="flex items-baseline gap-2 text-xl font-bold">
+              <span className="font-mono">{shuttle.id}</span>
+              <span className="text-base font-semibold">Manual Movement</span>
+            </h2>
+            <p className="text-sm opacity-70">
+              Lane {shuttle.lane} &middot;{" "}
+              <span className={cn("font-semibold", isOutOfService(shuttle.status) ? "text-hmi-alarm" : "text-hmi-ok")}>
+                {shuttle.status}
+              </span>
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-3 rounded-md border border-hmi-line bg-hmi-panel p-3">
+            <ShuttleTrack
+              positionMm={shuttle.positionMm}
+              laneLengthMm={shuttle.laneLengthMm}
+              targetMm={shuttle.target}
+              chargerMm={CHARGER_MM}
+              maintenanceMm={maintenanceMm}
+              faulted={shuttle.status === "Faulted"}
+            />
+            <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-sm border border-hmi-line bg-hmi-line">
+              {[
+                { label: "Position", value: `${shuttle.positionMm.toLocaleString()} mm` },
+                { label: "Lift", value: shuttle.liftLevel.toUpperCase() },
+                { label: "Battery", value: `${shuttle.batteryPct}%` },
+              ].map((item) => (
+                <div key={item.label} className="flex flex-col gap-0.5 bg-hmi-panel px-2 py-1.5">
+                  <dt className="text-[10px] uppercase tracking-wider opacity-60">{item.label}</dt>
+                  <dd className="font-mono text-sm font-semibold tabular-nums">{item.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
         <section className="flex flex-col gap-4 rounded-md border border-hmi-line bg-hmi-panel p-4">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-bold uppercase tracking-wider">Manual Jog</h2>
@@ -257,7 +364,7 @@ export function ShuttleControlPanel() {
                   type="button"
                   onClick={() => setSpeed(s)}
                   aria-pressed={speed === s}
-                  className={cn("rounded px-3 py-1 font-semibold capitalize", speed === s && "bg-hmi-ink text-hmi-panel")}
+                  className={cn("rounded px-3 py-2 font-semibold capitalize md:py-1", speed === s && "bg-hmi-ink text-hmi-panel")}
                 >
                   {s}
                 </button>
@@ -271,7 +378,7 @@ export function ShuttleControlPanel() {
             </p>
           )}
 
-          <div className="mx-auto grid w-full max-w-64 grid-cols-3 gap-2">
+          <div className="mx-auto grid w-full max-w-80 grid-cols-3 gap-3 md:max-w-64 md:gap-2">
             <JogButton label="Jog reverse (hold)" disabled={!manual} onHoldStart={() => startJog(-1)} onHoldEnd={stopJog}>
               <ChevronLeft aria-hidden="true" className="size-6" />
             </JogButton>
@@ -308,7 +415,7 @@ export function ShuttleControlPanel() {
                     disabled={!manual}
                     aria-pressed={active}
                     className={cn(
-                      "flex items-center justify-between rounded-md border-2 px-3 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40",
+                      "flex items-center justify-between rounded-md border-2 px-3 py-3.5 text-sm md:py-2.5 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40",
                       active
                         ? "border-hmi-ink bg-hmi-ink text-hmi-panel"
                         : "border-hmi-ink bg-hmi text-hmi-ink hover:bg-hmi-line disabled:border-hmi-line disabled:hover:bg-hmi",
