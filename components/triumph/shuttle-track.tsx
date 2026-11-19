@@ -25,9 +25,10 @@ export function ShuttleTrack({
         <span className="flex items-center gap-1">
           <BatteryCharging aria-hidden="true" className="size-3.5" /> Charger
         </span>
-        <span>Lane position</span>
+        <span className="hidden sm:inline">Lane position</span>
         <span className="flex items-center gap-1">
-          Maintenance access <Wrench aria-hidden="true" className="size-3.5" />
+          <span className="sm:hidden">Maint.</span>
+          <span className="hidden sm:inline">Maintenance access</span> <Wrench aria-hidden="true" className="size-3.5" />
         </span>
       </figcaption>
 
@@ -66,7 +67,9 @@ export function ShuttleTrack({
 
       <div aria-hidden="true" className="flex justify-between font-mono text-[10px] opacity-60">
         {ticks.map((i) => (
-          <span key={i}>{((laneLengthMm / 12) * i / 1000).toFixed(0)}m</span>
+          <span key={i} className={cn(i % 2 === 1 && "hidden sm:inline")}>
+            {((laneLengthMm / 12) * i / 1000).toFixed(0)}m
+          </span>
         ))}
       </div>
     </figure>

@@ -7,7 +7,7 @@ export function StatusBar() {
   const badQuality = allTags.filter((t) => t.quality !== "Good").length
 
   return (
-    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-hmi-line bg-hmi-ink px-4 py-2 font-mono text-xs text-hmi-panel md:px-6">
+    <div className="flex items-center gap-x-6 gap-y-2 overflow-x-auto whitespace-nowrap border-b md:flex-wrap border-hmi-line bg-hmi-ink px-4 py-2 font-mono text-xs text-hmi-panel md:px-6">
       <span className="rounded-sm bg-hmi-warn px-2 py-0.5 font-sans font-bold uppercase tracking-wider text-hmi-ink">
         Draft
       </span>

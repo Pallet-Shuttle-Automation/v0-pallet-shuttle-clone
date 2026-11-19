@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils"
 const NAV = [
   { href: "/triumph", label: "Dashboard" },
   { href: "/triumph/shuttles", label: "Shuttle Control" },
+  { href: "/triumph/map", label: "Live Map" },
 ]
 
 export function TriumphHeader() {
@@ -78,7 +79,7 @@ export function TriumphHeader() {
                   href={item.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "block py-2.5 text-center text-sm font-medium",
+                    "block px-1 py-3 text-center text-sm font-medium",
                     active ? "bg-hmi-ink text-hmi-panel" : "text-hmi-ink",
                   )}
                 >
