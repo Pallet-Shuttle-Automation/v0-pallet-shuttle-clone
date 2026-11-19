@@ -674,3 +674,33 @@ img[src*="Pallet-Shuttle"] {
   -webkit-font-smoothing: subpixel-antialiased;
   will-change: contents;
 }
+
+/* Triumph tech support launcher: periodic hop + wiggle to draw attention */
+@keyframes tech-hop {
+  0%, 55%, 100% { transform: translateY(0) rotate(0deg); }
+  62% { transform: translateY(-14px) rotate(-6deg); }
+  70% { transform: translateY(0) rotate(4deg); }
+  76% { transform: translateY(-6px) rotate(-3deg); }
+  82% { transform: translateY(0) rotate(0deg); }
+}
+
+@keyframes tech-ring {
+  0% { transform: scale(1); opacity: 0.6; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+.tech-hop {
+  animation: tech-hop 3.2s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+.tech-ring {
+  animation: tech-ring 1.6s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tech-hop,
+  .tech-ring {
+    animation: none;
+  }
+}
