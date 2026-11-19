@@ -4,7 +4,18 @@ import { formatTagValue, type TagSection } from "@/lib/triumph/tags"
 import { StateIndicator } from "@/components/triumph/state-indicator"
 import { cn } from "@/lib/utils"
 
-export function SectionPanel({ section, singleColumn = false }: { section: TagSection; singleColumn?: boolean }) {
+const columnClasses = {
+  wide: "sm:grid-cols-2 lg:grid-cols-3",
+  half: "sm:grid-cols-2 md:grid-cols-1 xl:grid-cols-2",
+} as const
+
+export function SectionPanel({
+  section,
+  layout = "wide",
+}: {
+  section: TagSection
+  layout?: keyof typeof columnClasses
+}) {
   const tags = section.groups.flatMap((g) => g.tags)
   const alarms = tags.filter((t) => t.state === "alarm").length
 
@@ -39,7 +50,7 @@ export function SectionPanel({ section, singleColumn = false }: { section: TagSe
         </div>
       </header>
 
-      <div className={cn("grid grid-cols-1 gap-px bg-hmi-line sm:grid-cols-2", singleColumn && "md:grid-cols-1")}>
+      <div className={cn("grid flex-1 grid-cols-1 gap-px bg-hmi-line", columnClasses[layout])}>
         {section.groups.map((group) => (
           <div key={group.name} className="flex flex-col bg-hmi-panel px-4 py-3">
             <h3 className="mb-2 font-mono text-xs font-semibold uppercase tracking-wider opacity-70">{group.name}</h3>

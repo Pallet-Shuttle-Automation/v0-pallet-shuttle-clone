@@ -8,6 +8,8 @@ import { cn } from "@/lib/utils"
 
 type Filter = SectionId | "all"
 
+const BANDS: SectionId[][] = [["shuttles"], ["sizer", "vtu"], ["lights", "sensors"]]
+
 export function TagExplorer() {
   const [filter, setFilter] = useState<Filter>("all")
   const [query, setQuery] = useState("")
@@ -28,9 +30,9 @@ export function TagExplorer() {
       .filter((s) => s.groups.length > 0)
   }, [filter, query])
 
-  const shuttleSection = sections.find((s) => s.id === "shuttles")
-  const sideSections = sections.filter((s) => s.id === "vtu" || s.id === "sizer")
-  const otherSections = sections.filter((s) => s.id !== "shuttles" && s.id !== "vtu" && s.id !== "sizer")
+  const bands = BANDS.map((ids) =>
+    ids.map((id) => sections.find((s) => s.id === id)).filter((s) => s !== undefined),
+  ).filter((band) => band.length > 0)
 
   const filters: { id: Filter; label: string }[] = [
     { id: "all", label: "All tags" },
@@ -78,35 +80,16 @@ export function TagExplorer() {
         </p>
       ) : (
         <div className="flex flex-col gap-5">
-          {(shuttleSection || sideSections.length > 0) && (
+          {bands.map((band) => (
             <div
-              className={cn(
-                "grid grid-cols-1 items-start gap-5",
-                shuttleSection && sideSections.length > 0 && "md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]",
-              )}
+              key={band.map((s) => s.id).join("-")}
+              className={cn("grid grid-cols-1 gap-5", band.length > 1 && "md:grid-cols-2")}
             >
-              {shuttleSection && <SectionPanel section={shuttleSection} />}
-              {sideSections.length > 0 && (
-                <div
-                  className={cn(
-                    "grid grid-cols-1 gap-5",
-                    !shuttleSection && "xl:grid-cols-2",
-                  )}
-                >
-                  {sideSections.map((s) => (
-                    <SectionPanel key={s.id} section={s} singleColumn={Boolean(shuttleSection)} />
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-          {otherSections.length > 0 && (
-            <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-              {otherSections.map((s) => (
-                <SectionPanel key={s.id} section={s} />
+              {band.map((s) => (
+                <SectionPanel key={s.id} section={s} layout={band.length > 1 ? "half" : "wide"} />
               ))}
             </div>
-          )}
+          ))}
         </div>
       )}
     </div>
