@@ -43,7 +43,6 @@ function TechSupportAgentInner({ userName }: { userName: string }) {
   const transcriptKey = `${TRANSCRIPT_KEY}_${userName.toLowerCase()}`
   const firstName = userName.trim().split(/\s+/)[0] || userName
   const [isOpen, setIsOpen] = useState(false)
-  const [hasOpened, setHasOpened] = useState(false)
   const [mode, setMode] = useState<Mode>("text")
   const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState("")
@@ -403,7 +402,7 @@ function TechSupportAgentInner({ userName }: { userName: string }) {
           onClick={() => setIsOpen(false)}
           aria-expanded={isOpen}
           aria-label="Close Tech Support Agent"
-          className="pointer-events-auto flex h-12 items-center gap-2 rounded-md border border-hmi-ink bg-hmi-ink px-4 text-sm font-semibold text-hmi-panel shadow-lg transition-transform hover:-translate-y-0.5"
+          className="pointer-events-auto flex h-12 items-center gap-2 rounded-md border border-hmi-ink bg-hmi-ink px-4 text-sm font-semibold text-hmi-panel shadow-lg"
         >
           <X className="size-4" />
           Close
@@ -411,28 +410,19 @@ function TechSupportAgentInner({ userName }: { userName: string }) {
       ) : (
         <button
           type="button"
-          onClick={() => {
-            setIsOpen(true)
-            setHasOpened(true)
-          }}
+          onClick={() => setIsOpen(true)}
           aria-expanded={isOpen}
           aria-label="Open Tech Support Agent"
-          className={cn(
-            "group pointer-events-auto flex items-center gap-3 rounded-full border border-hmi-ink bg-hmi-ink py-1.5 pl-1.5 pr-5 text-hmi-panel shadow-lg",
-            !hasOpened && "tech-hop",
-          )}
+          className="pointer-events-auto flex items-center gap-3 rounded-full border border-hmi-ink bg-hmi-ink py-1.5 pl-1.5 pr-5 text-hmi-panel shadow-lg"
         >
           <span className="relative size-12 shrink-0">
-            {!hasOpened && (
-              <span className="tech-ring absolute inset-0 rounded-full bg-hmi-warn" aria-hidden="true" />
-            )}
             <Image
               src="/triumph/tech-avatar.png"
               alt=""
               width={96}
               height={96}
               priority
-              className="relative size-12 rounded-full object-cover ring-2 ring-hmi-panel/30 transition-transform group-hover:scale-105"
+              className="relative size-12 rounded-full object-cover ring-2 ring-hmi-panel/30"
             />
             <span
               className="absolute bottom-0 right-0 size-3 rounded-full bg-hmi-ok ring-2 ring-hmi-ink"
