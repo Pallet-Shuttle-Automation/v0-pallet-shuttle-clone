@@ -9,6 +9,7 @@ export const TRIUMPH_USERS = [
   { id: "dave", name: "Dave" },
   { id: "jeff", name: "Jeff" },
   { id: "jon", name: "Jon" },
+  { id: "kris", name: "Kris" },
   { id: "steve", name: "Steve" },
 ] as const
 
