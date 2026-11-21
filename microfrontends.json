@@ -30,7 +30,8 @@
             "/api/dynamics/:path*",
             "/api/files",
             "/api/files/:path*",
-            "/api/sso-token"
+            "/api/sso-token",
+            "/api/lucy/:path*"
           ]
         }
       ]
