@@ -31,7 +31,11 @@
             "/api/files",
             "/api/files/:path*",
             "/api/sso-token",
-            "/api/lucy/:path*"
+            "/api/lucy/:path*",
+            "/api/teams/:path*",
+            "/api/internal/:path*",
+            "/api/reminders",
+            "/api/reminders/:path*"
           ]
         }
       ]
