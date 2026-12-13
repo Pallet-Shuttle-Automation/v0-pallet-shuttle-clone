@@ -12,9 +12,15 @@ interface EventLogProps {
   events: ControlEvent[]
   autoRun: boolean
   onAutoRunChange: (value: boolean) => void
+  emptyMessage?: string
 }
 
-export function EventLog({ events, autoRun, onAutoRunChange }: EventLogProps) {
+export function EventLog({
+  events,
+  autoRun,
+  onAutoRunChange,
+  emptyMessage = "No events yet. Tap a lane or start the simulation.",
+}: EventLogProps) {
   return (
     <section aria-labelledby="event-log-heading" className="flex flex-col rounded-lg border border-fc-line bg-fc-panel">
       <div className="flex items-center justify-between gap-4 border-b border-fc-line px-3 py-2 md:px-4">
@@ -28,7 +34,7 @@ export function EventLog({ events, autoRun, onAutoRunChange }: EventLogProps) {
         </label>
       </div>
       <ol className="flex max-h-40 flex-col overflow-y-auto px-3 py-2 font-mono text-xs leading-relaxed md:px-4 md:text-sm" aria-live="polite">
-        {events.length === 0 && <li className="text-fc-ink/50">No events yet. Tap a lane or start the simulation.</li>}
+        {events.length === 0 && <li className="text-fc-ink/50">{emptyMessage}</li>}
         {events.map((event) => (
           <li
             key={event.id}

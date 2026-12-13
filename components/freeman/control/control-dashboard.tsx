@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import Image from "next/image"
+import { ControlHeader } from "@/components/freeman/control/control-header"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -129,24 +129,16 @@ export function ControlDashboard() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-fc-bg text-fc-ink">
-      <header className="flex items-center justify-between gap-3 border-b border-fc-line px-3 py-2 md:px-6">
-        <Image
-          src="/images/trak-it-logo.png"
-          alt="Trak-IT Warehouse Control System"
-          width={1438}
-          height={959}
-          priority
-          className="h-12 w-auto md:h-16"
-        />
-        <div className="flex min-w-0 flex-col items-center">
-          <h1 className="text-balance text-center text-xl font-bold md:text-3xl">Freeman control</h1>
-          <p className="text-xs text-fc-ink/60 md:text-sm">
+      <ControlHeader
+        status={
+          <>
             Control Dashboard ·{" "}
             <span className={faultCount > 0 ? "font-semibold text-fc-alarm" : undefined}>
               {faultCount} {faultCount === 1 ? "fault" : "faults"}
             </span>
-          </p>
-        </div>
+          </>
+        }
+        actions={
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <button
@@ -173,7 +165,8 @@ export function ControlDashboard() {
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
-      </header>
+        }
+      />
 
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-3 p-3 md:gap-4 md:p-6">
         <LaneSection title="Outbound" direction="outbound" lanes={outbound} onAction={handleAction} />
