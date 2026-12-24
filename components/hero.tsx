@@ -80,7 +80,7 @@ export function Hero() {
           
           {/* Product Image Showcase */}
           <div className="my-6 sm:my-8 md:my-10 lg:my-12 flex justify-center">
-            <Link href="/shuttles" className="hero-shuttle-slide-in block w-[70%] max-w-xl sm:max-w-2xl md:max-w-3xl lg:max-w-4xl">
+            <Link href="/shuttles" className="block w-[70%] max-w-xl sm:max-w-2xl md:max-w-3xl lg:max-w-4xl">
               <HeroShuttle />
             </Link>
           </div>
