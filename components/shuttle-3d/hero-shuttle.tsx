@@ -68,7 +68,7 @@ export function HeroShuttle({ variant = "hero" }: HeroShuttleProps) {
             isCard ? "inset-0" : "-inset-x-[30%] -top-[30%] -bottom-[30%]"
           } ${ready ? "opacity-100" : "opacity-0"}`}
         >
-          <ShuttleHeroCanvas playing={visible && !reducedMotion} onReady={handleReady} fit={isCard ? 0.77 : 1} intro={!isCard} liftBlocks={isCard} />
+          <ShuttleHeroCanvas playing={visible && !reducedMotion} onReady={handleReady} fit={isCard ? 0.77 : 1} intro={!isCard} liftBlocks={isCard} centered={isCard} />
         </div>
       )}
     </div>

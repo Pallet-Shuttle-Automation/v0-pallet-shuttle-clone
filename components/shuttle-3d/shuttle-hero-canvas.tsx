@@ -15,6 +15,8 @@ type ShuttleHeroCanvasProps = {
   intro?: boolean
   // Raise and lower the black lift blocks while the shuttle rotates.
   liftBlocks?: boolean
+  // Center the shuttle in the frame instead of resting it on the ground plane.
+  centered?: boolean
 }
 
 function ReadySignal({ onReady }: { onReady: () => void }) {
@@ -55,7 +57,7 @@ function IntroZoom({ enabled, fit, onDone }: { enabled: boolean; fit: number; on
   return null
 }
 
-export default function ShuttleHeroCanvas({ playing, onReady, fit = 1, intro = true, liftBlocks = false }: ShuttleHeroCanvasProps) {
+export default function ShuttleHeroCanvas({ playing, onReady, fit = 1, intro = true, liftBlocks = false, centered = false }: ShuttleHeroCanvasProps) {
   const [introDone, setIntroDone] = useState(!intro)
   const startDistance = intro ? INTRO_START_DISTANCE : 1
 
@@ -71,7 +73,7 @@ export default function ShuttleHeroCanvas({ playing, onReady, fit = 1, intro = t
       <hemisphereLight args={["#dfe7f2", "#1a1d22", 0.5]} />
       <directionalLight position={[5, 9, 4]} intensity={2.2} />
       <Suspense fallback={null}>
-        <ShuttleModel playing={playing && introDone} mode="spin" speed={1} liftBlocks={liftBlocks} />
+        <ShuttleModel playing={playing && introDone} mode="spin" speed={1} liftBlocks={liftBlocks} centered={centered} />
         {intro && <IntroZoom enabled={playing} fit={fit} onDone={() => setIntroDone(true)} />}
         <Environment resolution={512} frames={1}>
           <color attach="background" args={["#14181f"]} />
