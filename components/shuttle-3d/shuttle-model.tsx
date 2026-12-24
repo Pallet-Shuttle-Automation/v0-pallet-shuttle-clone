@@ -86,6 +86,40 @@ function createTireMaterial(axis: "x" | "y") {
   return material
 }
 
+// Hubs are perfectly round, so their spin is invisible too. Dark wedges on the flat hub faces make the hub
+// visibly turn together with the tire.
+function createHubMaterial(axis: "x" | "y") {
+  const radial = axis === "y" ? "vec2(vHubPos.x, vHubPos.z)" : "vec2(vHubPos.y, vHubPos.z)"
+  const axial = axis === "y" ? "vHubNormal.y" : "vHubNormal.x"
+  const material = new THREE.MeshPhysicalMaterial({
+    name: `brushed-steel-hub-${axis}`,
+    color: new THREE.Color("#c4cad3"),
+    metalness: 0.9,
+    roughness: 0.32,
+    clearcoat: 0.25,
+    clearcoatRoughness: 0.4,
+    envMapIntensity: 1.1,
+  })
+  material.customProgramCacheKey = () => `hub-wedges-${axis}`
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vHubPos;\nvarying vec3 vHubNormal;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvHubPos = position;\nvHubNormal = normal;")
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vHubPos;\nvarying vec3 vHubNormal;")
+      .replace(
+        "#include <color_fragment>",
+        `#include <color_fragment>
+        float hubAngle = atan(${radial}.x, ${radial}.y) / 6.2831853;
+        float hubCell = abs(fract(hubAngle * 5.0) - 0.5) * 2.0;
+        float hubWedge = smoothstep(0.55, 0.65, hubCell);
+        float hubFace = smoothstep(0.6, 0.85, abs(${axial}));
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.18, hubWedge * hubFace);`,
+      )
+  }
+  return material
+}
+
 export type MotionMode = "spin" | "orbit"
 
 type Wheel = {
@@ -180,6 +214,7 @@ export function ShuttleModel({ playing, mode, speed, length = 4, orbitRadius = 1
     const root = scene.clone(true)
     const materials = createMaterials()
     const tireMaterials = { x: createTireMaterial("x"), y: createTireMaterial("y") }
+    const hubMaterials = { x: createHubMaterial("x"), y: createHubMaterial("y") }
     root.updateMatrixWorld(true)
 
     const found: Wheel[] = []
@@ -189,10 +224,10 @@ export function ShuttleModel({ playing, mode, speed, length = 4, orbitRadius = 1
       if (mesh.isMesh) {
         const sourceName = (mesh.material as THREE.Material).name
         const wheelParent = /^Wheel_([XY])_\d+$/.exec(mesh.parent?.name ?? "")
-        mesh.material =
-          sourceName === "250" && wheelParent
-            ? tireMaterials[wheelParent[1] === "X" ? "x" : "y"]
-            : (materials[sourceName] ?? materials["203,210,239"])
+        const wheelAxis = wheelParent ? (wheelParent[1] === "X" ? "x" : "y") : null
+        if (wheelAxis && sourceName === "250") mesh.material = tireMaterials[wheelAxis]
+        else if (wheelAxis && sourceName === "203,210,239") mesh.material = hubMaterials[wheelAxis]
+        else mesh.material = materials[sourceName] ?? materials["203,210,239"]
         mesh.castShadow = true
         mesh.receiveShadow = true
       }
@@ -248,7 +283,7 @@ export function ShuttleModel({ playing, mode, speed, length = 4, orbitRadius = 1
     if (!group || !playing) return
     const delta = Math.min(rawDelta, 1 / 20)
 
-    const yawRate = (mode === "spin" ? 0.45 : 0.32) * speed
+    const yawRate = (mode === "spin" ? 0.36 : 0.26) * speed
     yaw.current += yawRate * delta
 
     // Rigid-body velocity of each wheel center in model space (Z up), so wheels roll with the motion.
