@@ -5,6 +5,7 @@ import { ArrowRight } from "lucide-react"
 import { useEffect, useRef } from "react"
 import Image from "next/image"
 import Link from "next/link"
+import { HeroShuttle } from "@/components/shuttle-3d/hero-shuttle"
 
 export function Hero() {
   const sectionRef = useRef<HTMLElement>(null)
@@ -78,28 +79,9 @@ export function Hero() {
           </h1>
           
           {/* Product Image Showcase */}
-          <div className="mt-0 mb-2 sm:mt-0 sm:mb-3 md:mt-0 md:mb-4 flex justify-center">
-            <Link href="/shuttles" className="block flex-shrink-0">
-              <video
-                poster="https://fxco88weewbc4yos.public.blob.vercel-storage.com/hero/pallet-shuttle-hero-poster.png"
-                autoPlay
-                loop
-                muted
-                playsInline
-                aria-label="4D Pallet Shuttle - Automated warehouse shuttle system"
-                className="h-[180px] sm:h-[240px] md:h-[300px] lg:h-[360px] w-auto object-contain"
-              >
-                {/* WebM with alpha channel for transparent background (Chrome, Firefox, Edge) */}
-                <source
-                  src="https://fxco88weewbc4yos.public.blob.vercel-storage.com/hero/pallet-shuttle-hero.webm"
-                  type="video/webm"
-                />
-                {/* MP4 fallback (Safari) - no transparency */}
-                <source
-                  src="https://fxco88weewbc4yos.public.blob.vercel-storage.com/hero/pallet-shuttle-hero.mp4"
-                  type="video/mp4"
-                />
-              </video>
+          <div className="my-6 sm:my-8 md:my-10 lg:my-12 flex justify-center">
+            <Link href="/shuttles" className="hero-shuttle-slide-in block w-[70%] max-w-xl sm:max-w-2xl md:max-w-3xl lg:max-w-4xl">
+              <HeroShuttle />
             </Link>
           </div>
           
