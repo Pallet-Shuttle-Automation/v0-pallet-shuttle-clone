@@ -5,6 +5,7 @@ import { ArrowRight } from "lucide-react"
 import { useEffect, useRef } from "react"
 import Image from "next/image"
 import Link from "next/link"
+import { HeroShuttle } from "@/components/shuttle-3d/hero-shuttle"
 
 export function Hero() {
   const sectionRef = useRef<HTMLElement>(null)
@@ -80,15 +81,7 @@ export function Hero() {
           {/* Product Image Showcase */}
           <div className="mt-0 mb-2 sm:mt-0 sm:mb-3 md:mt-0 md:mb-4 flex justify-center">
             <Link href="/shuttles" className="hero-shuttle-slide-in block w-[70%] max-w-xl sm:max-w-2xl md:max-w-3xl lg:max-w-4xl">
-              <Image
-                src="/images/wide-body-shuttle-hero.png"
-                alt="Wide Body 4D Pallet Shuttle - Automated warehouse shuttle system"
-                width={1680}
-                height={550}
-                sizes="(min-width: 1024px) 627px, (min-width: 768px) 538px, (min-width: 640px) 470px, 70vw"
-                className="w-full h-auto"
-                priority
-              />
+              <HeroShuttle />
             </Link>
           </div>
           
