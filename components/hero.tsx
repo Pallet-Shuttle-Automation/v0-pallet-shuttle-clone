@@ -93,7 +93,7 @@ export function Hero() {
           </div>
           
           <p className="animate-on-scroll opacity-0 text-sm sm:text-base md:text-xl mb-6 sm:mb-8 max-w-3xl mx-auto text-white/70 leading-relaxed px-2" style={{ animationDelay: "0.3s" }}>
-            Fifth Generation Pallet Shuttle technology. Works in -10 degree freezers and can lift up to 5,500 lbs.
+            4D Pallet Shuttle Technology provides turnkey Dock to Stock Pallet Processing including turnkey WMS and RCS Systems.
           </p>
           
           <div className="animate-on-scroll opacity-0 flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center px-4 sm:px-0" style={{ animationDelay: "0.4s" }}>
