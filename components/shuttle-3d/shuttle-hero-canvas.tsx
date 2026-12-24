@@ -39,6 +39,8 @@ export default function ShuttleHeroCanvas({ playing, onReady }: ShuttleHeroCanva
           <Lightformer form="rect" intensity={2.6} position={[6, 2, -3]} rotation={[0, -Math.PI / 2.5, 0]} scale={[6, 2, 1]} />
           <Lightformer form="rect" intensity={1.4} position={[0, 1, 8]} scale={[12, 2, 1]} />
           <Lightformer form="rect" intensity={1.4} position={[0, 1, -8]} scale={[12, 2, 1]} />
+          <Lightformer form="rect" intensity={6} position={[-3, 4, 5]} rotation={[-Math.PI / 4, -0.4, 0]} scale={[1.2, 8, 1]} />
+          <Lightformer form="rect" intensity={6} position={[3, 4, -5]} rotation={[-Math.PI / 4, Math.PI - 0.4, 0]} scale={[1.2, 8, 1]} />
         </Environment>
         <ReadySignal onReady={onReady} />
       </Suspense>
