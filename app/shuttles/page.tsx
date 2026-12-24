@@ -105,22 +105,18 @@ export default function ShuttlesPage() {
                     No forklift required. The system includes vertical lifts and aisle transfer units for complete autonomous operation from dock to stock.
                   </p>
                   <ul className="space-y-4">
-                    <li className="flex gap-3">
-                      <CheckCircle className="w-6 h-6 text-accent flex-shrink-0" />
-                      <span className="text-foreground">Complete dock-to-stock automation</span>
-                    </li>
-                    <li className="flex gap-3">
-                      <CheckCircle className="w-6 h-6 text-accent flex-shrink-0" />
-                      <span className="text-foreground">Goods-to-person order picking</span>
-                    </li>
-                    <li className="flex gap-3">
-                      <CheckCircle className="w-6 h-6 text-accent flex-shrink-0" />
-                      <span className="text-foreground">Integrated with TRAK-IT WMS</span>
-                    </li>
-                    <li className="flex gap-3">
-                      <CheckCircle className="w-6 h-6 text-accent flex-shrink-0" />
-                      <span className="text-foreground">24/7 autonomous operation</span>
-                    </li>
+                    {[
+                      "Fifth Generation Pallet Shuttle",
+                      "Up to 5,500 lb capacity",
+                      "Freezer rated down to -10\u00B0F",
+                      "AI Agent Maintenance Support",
+                      "Integrated with Ignition and can interface with any WMS or ERP",
+                    ].map((feature) => (
+                      <li key={feature} className="flex gap-3">
+                        <CheckCircle className="w-6 h-6 text-accent flex-shrink-0" />
+                        <span className="text-foreground">{feature}</span>
+                      </li>
+                    ))}
                   </ul>
                 </div>
               </div>
