@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 const ShuttleHeroCanvas = dynamic(() => import("./shuttle-hero-canvas"), { ssr: false })
 
 type HeroShuttleProps = {
-  // "card" fits the animation inside its own 16:9 box and starts the intro when scrolled into view.
+  // "card" fits a rotating shuttle (no zoom-in intro) inside its own 16:9 box once scrolled into view.
   variant?: "hero" | "card"
 }
 
@@ -68,7 +68,7 @@ export function HeroShuttle({ variant = "hero" }: HeroShuttleProps) {
             isCard ? "inset-0" : "-inset-x-[30%] -top-[30%] -bottom-[30%]"
           } ${ready ? "opacity-100" : "opacity-0"}`}
         >
-          <ShuttleHeroCanvas playing={visible && !reducedMotion} onReady={handleReady} fit={isCard ? 0.55 : 1} />
+          <ShuttleHeroCanvas playing={visible && !reducedMotion} onReady={handleReady} fit={isCard ? 0.85 : 1} intro={!isCard} />
         </div>
       )}
     </div>
