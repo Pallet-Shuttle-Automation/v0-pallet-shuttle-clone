@@ -2,10 +2,51 @@
 
 import { useLayoutEffect, useMemo, useRef } from "react"
 import { useFrame } from "@react-three/fiber"
-import { useGLTF } from "@react-three/drei"
+import { useGLTF, useTexture } from "@react-three/drei"
 import * as THREE from "three"
 
 export const SHUTTLE_MODEL_URL = "/models/wide-body-shuttle.glb"
+const LOGO_URL = "/images/pallet-shuttle-logo-decal.png"
+
+// Measured from the CAD model (source units): flat end faces sit at y = ±5.48, the body is 9.4 wide
+// across x, and the flat red panel tops out near z = 0.64.
+const END_FACE_Y = 5.485
+const SHUTTLE_WIDTH = 9.4
+const LOGO_WIDTH = SHUTTLE_WIDTH * 0.25
+const LOGO_CENTER_Z = 0.4
+
+function createLogoDecals(texture: THREE.Texture) {
+  const aspect = (texture.image as { width: number; height: number }).width / (texture.image as { width: number; height: number }).height
+  const geometry = new THREE.PlaneGeometry(LOGO_WIDTH, LOGO_WIDTH / aspect)
+  const material = new THREE.MeshPhysicalMaterial({
+    map: texture,
+    transparent: true,
+    alphaTest: 0.02,
+    roughness: 0.38,
+    metalness: 0,
+    clearcoat: 0.6,
+    clearcoatRoughness: 0.2,
+    polygonOffset: true,
+    polygonOffsetFactor: -4,
+    polygonOffsetUnits: -4,
+  })
+
+  // Basis vectors keep the logo upright and readable when viewed from outside each end face.
+  const faces = [
+    { y: END_FACE_Y, right: new THREE.Vector3(-1, 0, 0), normal: new THREE.Vector3(0, 1, 0) },
+    { y: -END_FACE_Y, right: new THREE.Vector3(1, 0, 0), normal: new THREE.Vector3(0, -1, 0) },
+  ]
+  const up = new THREE.Vector3(0, 0, 1)
+
+  return faces.map(({ y, right, normal }) => {
+    const mesh = new THREE.Mesh(geometry, material)
+    mesh.name = `Logo_${y > 0 ? "front" : "rear"}`
+    mesh.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right, up, normal))
+    mesh.position.set(0, y, LOGO_CENTER_Z)
+    mesh.renderOrder = 2
+    return mesh
+  })
+}
 
 export type MotionMode = "spin" | "orbit"
 
@@ -90,6 +131,11 @@ function createMaterials() {
 
 export function ShuttleModel({ playing, mode, speed, length = 4, orbitRadius = 1.6 }: ShuttleModelProps) {
   const { scene } = useGLTF(SHUTTLE_MODEL_URL)
+  const logoTexture = useTexture(LOGO_URL, (tex) => {
+    const texture = tex as THREE.Texture
+    texture.colorSpace = THREE.SRGBColorSpace
+    texture.anisotropy = 16
+  })
   const yawGroup = useRef<THREE.Group>(null)
   const yaw = useRef(0)
 
@@ -135,9 +181,12 @@ export function ShuttleModel({ playing, mode, speed, length = 4, orbitRadius = 1
     root.position.sub(center)
     for (const wheel of found) wheel.position.sub(center)
 
+    // Added after measuring so the decals never affect the normalized size or centering.
+    for (const decal of createLogoDecals(logoTexture)) root.add(decal)
+
     const s = length / Math.max(extent.x, extent.y)
     return { model: root, wheels: found, scale: s, lift: (extent.z / 2) * s }
-  }, [scene, length])
+  }, [scene, length, logoTexture])
 
   useLayoutEffect(() => {
     yaw.current = 0
@@ -179,3 +228,4 @@ export function ShuttleModel({ playing, mode, speed, length = 4, orbitRadius = 1
 }
 
 useGLTF.preload(SHUTTLE_MODEL_URL)
+useTexture.preload(LOGO_URL)
