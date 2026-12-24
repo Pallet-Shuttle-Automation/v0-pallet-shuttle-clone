@@ -6,7 +6,7 @@ import { useGLTF, useTexture } from "@react-three/drei"
 import * as THREE from "three"
 
 export const SHUTTLE_MODEL_URL = "/models/wide-body-shuttle.glb"
-const LOGO_URL = "/images/pallet-shuttle-logo-decal.png"
+const LOGO_URL = "/images/pallet-shuttle-logo-decal-white.png"
 
 // Measured from the CAD model (source units): flat end faces sit at y = ±5.48, the body is 9.4 wide
 // across x, and the flat red panel tops out near z = 0.64.
