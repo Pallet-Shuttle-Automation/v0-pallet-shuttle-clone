@@ -72,8 +72,12 @@ type ShuttleModelProps = {
   orbitRadius?: number
   /** Raise and lower the black lift blocks while the shuttle turns. */
   liftBlocks?: boolean
+  /** Center the shuttle on the camera target instead of resting it on the ground plane. */
+  centered?: boolean
 }
 
+// Camera target plus a small offset that cancels the visual sag from the camera's downward tilt.
+const CENTERED_Y = 0.3
 const LIFT_CYCLE_SECONDS = 6
 const LIFT_TRAVEL = 0.5
 const smoothstep = (t: number) => t * t * (3 - 2 * t)
@@ -139,7 +143,7 @@ function createMaterials() {
   } as Record<string, THREE.Material>
 }
 
-export function ShuttleModel({ playing, mode, speed, length = 4, orbitRadius = 1.6, liftBlocks = false }: ShuttleModelProps) {
+export function ShuttleModel({ playing, mode, speed, length = 4, orbitRadius = 1.6, liftBlocks = false, centered = false }: ShuttleModelProps) {
   const { scene } = useGLTF(SHUTTLE_MODEL_URL)
   const logoTexture = useTexture(LOGO_URL, (tex) => {
     const texture = tex as THREE.Texture
@@ -274,7 +278,7 @@ export function ShuttleModel({ playing, mode, speed, length = 4, orbitRadius = 1
 
   return (
     <group ref={yawGroup}>
-      <group position={[0, lift, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={scale}>
+      <group position={[0, centered ? CENTERED_Y : lift, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={scale}>
         <primitive object={model} />
       </group>
     </group>
