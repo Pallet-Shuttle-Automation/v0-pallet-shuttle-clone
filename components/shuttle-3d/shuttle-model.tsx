@@ -122,13 +122,12 @@ function createMaterials() {
       roughness: 0.35,
       clearcoat: 0.4,
     }),
-    "230": new THREE.MeshStandardMaterial({
-      name: "warning-beacon",
-      color: new THREE.Color("#3a0505"),
-      emissive: new THREE.Color("#ff1f1f"),
-      emissiveIntensity: 1.8,
-      roughness: 0.3,
-      toneMapped: false,
+    "230": new THREE.MeshPhysicalMaterial({
+      name: "red-plastic-button",
+      color: new THREE.Color("#c4161c"),
+      metalness: 0,
+      roughness: 0.45,
+      clearcoat: 0.2,
     }),
   } as Record<string, THREE.Material>
 }
