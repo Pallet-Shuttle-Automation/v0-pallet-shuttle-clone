@@ -11,6 +11,8 @@ type ShuttleHeroCanvasProps = {
   onReady: () => void
   // Multiplies the camera distance; >1 pulls back so the model fits a smaller frame.
   fit?: number
+  // When false the camera stays at its rest position and the shuttle just rotates.
+  intro?: boolean
 }
 
 function ReadySignal({ onReady }: { onReady: () => void }) {
@@ -51,14 +53,15 @@ function IntroZoom({ enabled, fit, onDone }: { enabled: boolean; fit: number; on
   return null
 }
 
-export default function ShuttleHeroCanvas({ playing, onReady, fit = 1 }: ShuttleHeroCanvasProps) {
-  const [introDone, setIntroDone] = useState(false)
+export default function ShuttleHeroCanvas({ playing, onReady, fit = 1, intro = true }: ShuttleHeroCanvasProps) {
+  const [introDone, setIntroDone] = useState(!intro)
+  const startDistance = intro ? INTRO_START_DISTANCE : 1
 
   return (
     <Canvas
       dpr={[2, 2]}
       frameloop={playing ? "always" : "demand"}
-      camera={{ position: CAMERA_REST.clone().multiplyScalar(INTRO_START_DISTANCE * fit).toArray(), fov: 22, near: 4, far: 60 }}
+      camera={{ position: CAMERA_REST.clone().multiplyScalar(startDistance * fit).toArray(), fov: 22, near: 4, far: 60 }}
       gl={{ alpha: true, antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.15 }}
       onCreated={({ camera }) => camera.lookAt(0, 0.1, 0)}
       aria-hidden="true"
@@ -67,7 +70,7 @@ export default function ShuttleHeroCanvas({ playing, onReady, fit = 1 }: Shuttle
       <directionalLight position={[5, 9, 4]} intensity={2.2} />
       <Suspense fallback={null}>
         <ShuttleModel playing={playing && introDone} mode="spin" speed={1} />
-        <IntroZoom enabled={playing} fit={fit} onDone={() => setIntroDone(true)} />
+        {intro && <IntroZoom enabled={playing} fit={fit} onDone={() => setIntroDone(true)} />}
         <Environment resolution={512} frames={1}>
           <color attach="background" args={["#14181f"]} />
           <Lightformer form="rect" intensity={1.2} position={[0, 6, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[10, 4, 1]} />
