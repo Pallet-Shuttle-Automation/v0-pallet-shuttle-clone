@@ -14,6 +14,10 @@ const END_FACE_Y = 5.485
 const SHUTTLE_WIDTH = 9.4
 const LOGO_WIDTH = SHUTTLE_WIDTH * 0.25
 const LOGO_CENTER_Z = 0.4
+const PLUG_WIDTH = 8.8
+const PLUG_LENGTH = 10.6
+const PLUG_THICKNESS = 0.06
+const PLUG_Z = 0.58
 
 function createLogoDecals(texture: THREE.Texture) {
   const aspect = (texture.image as { width: number; height: number }).width / (texture.image as { width: number; height: number }).height
@@ -183,6 +187,15 @@ export function ShuttleModel({ playing, mode, speed, length = 4, orbitRadius = 1
 
     // Added after measuring so the decals never affect the normalized size or centering.
     for (const decal of createLogoDecals(logoTexture)) root.add(decal)
+
+    // Solid red plate just under the top surface so the cutouts in the CAD top panel no longer show through.
+    const plug = new THREE.Mesh(
+      new THREE.BoxGeometry(PLUG_WIDTH, PLUG_LENGTH, PLUG_THICKNESS),
+      materials.red,
+    )
+    plug.name = "Top_plug"
+    plug.position.set(0, 0, PLUG_Z)
+    root.add(plug)
 
     const s = length / Math.max(extent.x, extent.y)
     return { model: root, wheels: found, scale: s, lift: (extent.z / 2) * s }
