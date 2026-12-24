@@ -23,7 +23,7 @@ export default function ShuttleHeroCanvas({ playing, onReady }: ShuttleHeroCanva
     <Canvas
       dpr={[2, 2]}
       frameloop={playing ? "always" : "demand"}
-      camera={{ position: [0, 3.6, 10.6], fov: 22, near: 4, far: 20 }}
+      camera={{ position: [0, 3.0, 10.6], fov: 22, near: 4, far: 20 }}
       gl={{ alpha: true, antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.15 }}
       onCreated={({ camera }) => camera.lookAt(0, 0.1, 0)}
       aria-hidden="true"

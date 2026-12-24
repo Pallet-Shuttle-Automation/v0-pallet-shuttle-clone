@@ -52,6 +52,40 @@ function createLogoDecals(texture: THREE.Texture) {
   })
 }
 
+// The CAD tires are smooth cylinders, so rotating them is invisible. This adds lug markings in object space
+// (angle around the wheel axis) so the whole wheel visibly turns with its pivot.
+function createTireMaterial(axis: "x" | "y") {
+  const radial = axis === "y" ? "vec2(vTirePos.x, vTirePos.z)" : "vec2(vTirePos.y, vTirePos.z)"
+  const axial = axis === "y" ? "vTireNormal.y" : "vTireNormal.x"
+  const material = new THREE.MeshPhysicalMaterial({
+    name: `polyurethane-tread-${axis}`,
+    color: new THREE.Color("#050506"),
+    metalness: 0,
+    roughness: 0.9,
+    sheen: 0.08,
+    sheenRoughness: 0.9,
+    sheenColor: new THREE.Color("#1a1b1e"),
+  })
+  material.customProgramCacheKey = () => `tire-tread-${axis}`
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vTirePos;\nvarying vec3 vTireNormal;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvTirePos = position;\nvTireNormal = normal;")
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vTirePos;\nvarying vec3 vTireNormal;")
+      .replace(
+        "#include <color_fragment>",
+        `#include <color_fragment>
+        float tireAngle = atan(${radial}.x, ${radial}.y) / 6.2831853;
+        float tireCell = abs(fract(tireAngle * 14.0) - 0.5) * 2.0;
+        float tireLug = smoothstep(0.4, 0.6, tireCell);
+        float tireTread = 1.0 - smoothstep(0.4, 0.7, abs(${axial}));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.06, 0.062, 0.07), tireLug * tireTread);`,
+      )
+  }
+  return material
+}
+
 export type MotionMode = "spin" | "orbit"
 
 type Wheel = {
@@ -145,6 +179,7 @@ export function ShuttleModel({ playing, mode, speed, length = 4, orbitRadius = 1
   const { model, wheels, scale, lift } = useMemo(() => {
     const root = scene.clone(true)
     const materials = createMaterials()
+    const tireMaterials = { x: createTireMaterial("x"), y: createTireMaterial("y") }
     root.updateMatrixWorld(true)
 
     const found: Wheel[] = []
@@ -153,7 +188,11 @@ export function ShuttleModel({ playing, mode, speed, length = 4, orbitRadius = 1
       const mesh = obj as THREE.Mesh
       if (mesh.isMesh) {
         const sourceName = (mesh.material as THREE.Material).name
-        mesh.material = materials[sourceName] ?? materials["203,210,239"]
+        const wheelParent = /^Wheel_([XY])_\d+$/.exec(mesh.parent?.name ?? "")
+        mesh.material =
+          sourceName === "250" && wheelParent
+            ? tireMaterials[wheelParent[1] === "X" ? "x" : "y"]
+            : (materials[sourceName] ?? materials["203,210,239"])
         mesh.castShadow = true
         mesh.receiveShadow = true
       }
