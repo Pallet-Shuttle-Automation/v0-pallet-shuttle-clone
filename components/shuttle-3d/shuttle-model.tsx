@@ -94,11 +94,11 @@ function createMaterials() {
     }),
     red: new THREE.MeshPhysicalMaterial({
       name: "safety-red-powdercoat",
-      color: new THREE.Color("#b3141c"),
+      color: new THREE.Color("#a50f17"),
       metalness: 0.15,
       roughness: 0.42,
-      clearcoat: 0.7,
-      clearcoatRoughness: 0.18,
+  clearcoat: 0.3,
+  clearcoatRoughness: 0.3,
     }),
     "50": new THREE.MeshPhysicalMaterial({
       name: "safety-yellow",

@@ -23,7 +23,7 @@ export default function ShuttleHeroCanvas({ playing, onReady }: ShuttleHeroCanva
     <Canvas
       dpr={[2, 2]}
       frameloop={playing ? "always" : "demand"}
-      camera={{ position: [0, 1.3, 11.1], fov: 22, near: 6, far: 18 }}
+      camera={{ position: [0, 2.6, 10.9], fov: 22, near: 4, far: 20 }}
       gl={{ alpha: true, antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.15 }}
       onCreated={({ camera }) => camera.lookAt(0, 0.2, 0)}
       aria-hidden="true"
@@ -34,11 +34,11 @@ export default function ShuttleHeroCanvas({ playing, onReady }: ShuttleHeroCanva
         <ShuttleModel playing={playing} mode="spin" speed={1} />
         <Environment resolution={512} frames={1}>
           <color attach="background" args={["#14181f"]} />
-          <Lightformer form="rect" intensity={4} position={[0, 6, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[10, 4, 1]} />
+          <Lightformer form="rect" intensity={1.2} position={[0, 6, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[10, 4, 1]} />
           <Lightformer form="rect" intensity={2.6} position={[-6, 2, 3]} rotation={[0, Math.PI / 2.5, 0]} scale={[6, 2, 1]} />
           <Lightformer form="rect" intensity={2.6} position={[6, 2, -3]} rotation={[0, -Math.PI / 2.5, 0]} scale={[6, 2, 1]} />
-          <Lightformer form="rect" intensity={1.4} position={[0, 1, 8]} scale={[12, 2, 1]} />
-          <Lightformer form="rect" intensity={1.4} position={[0, 1, -8]} scale={[12, 2, 1]} />
+          <Lightformer form="rect" intensity={0.3} position={[0, 1, 8]} scale={[12, 2, 1]} />
+          <Lightformer form="rect" intensity={0.3} position={[0, 1, -8]} scale={[12, 2, 1]} />
         </Environment>
         <ReadySignal onReady={onReady} />
       </Suspense>
