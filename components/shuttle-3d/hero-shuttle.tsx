@@ -1,7 +1,6 @@
 "use client"
 
 import dynamic from "next/dynamic"
-import Image from "next/image"
 import { useCallback, useEffect, useRef, useState } from "react"
 
 const ShuttleHeroCanvas = dynamic(() => import("./shuttle-hero-canvas"), { ssr: false })
@@ -15,7 +14,7 @@ export function HeroShuttle() {
 
   const handleReady = useCallback(() => setReady(true), [])
 
-  // Defer loading the 3D model until the page has painted so the poster image stays the LCP element.
+  // Defer loading the 3D model until the page has painted so it doesn't block the initial render.
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)")
     setReducedMotion(media.matches)
@@ -44,14 +43,6 @@ export function HeroShuttle() {
 
   return (
     <div ref={containerRef} className="relative w-full aspect-[2.4/1]">
-      <Image
-        src="/images/wide-body-shuttle-hero.png"
-        alt="Wide Body 4D Pallet Shuttle - Automated warehouse shuttle system"
-        fill
-        sizes="(min-width: 1024px) 627px, (min-width: 768px) 538px, (min-width: 640px) 470px, 70vw"
-        className={`object-contain transition-opacity duration-300 ${ready ? "opacity-0" : "opacity-100"}`}
-        priority
-      />
       {mounted && (
         <div
           className={`pointer-events-none absolute -inset-x-[30%] -top-[30%] -bottom-[30%] transition-opacity duration-300 ${ready ? "opacity-100" : "opacity-0"}`}
