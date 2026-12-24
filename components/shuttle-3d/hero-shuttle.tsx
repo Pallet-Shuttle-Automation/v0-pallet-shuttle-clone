@@ -54,7 +54,7 @@ export function HeroShuttle() {
       />
       {mounted && (
         <div
-          className={`pointer-events-none absolute inset-x-0 -top-[30%] -bottom-[30%] transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`}
+          className={`pointer-events-none absolute -inset-x-[30%] -top-[30%] -bottom-[30%] transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`}
         >
           <ShuttleHeroCanvas playing={visible && !reducedMotion} onReady={handleReady} />
         </div>
