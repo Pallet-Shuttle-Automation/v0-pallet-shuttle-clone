@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { CheckCircle, ArrowRight, Cog, Gauge, Calendar } from "lucide-react"
 import Link from "next/link"
 import { CalendlyPopup } from "@/components/calendly-popup"
+import { HeroShuttle } from "@/components/shuttle-3d/hero-shuttle"
 import { JsonLd, productSchema, breadcrumbSchema } from "@/components/json-ld"
 
 const shuttleArticles = [
@@ -86,27 +87,8 @@ export default function ShuttlesPage() {
                     </span>
                     <span className="awd-underline block" aria-hidden="true" />
                   </div>
-                  <div className="aspect-[16/9] rounded-lg mb-6">
-                    <video
-                      poster="https://fxco88weewbc4yos.public.blob.vercel-storage.com/hero/pallet-shuttle-hero-poster.png"
-                      autoPlay
-                      loop
-                      muted
-                      playsInline
-                      aria-label="4D Pallet Shuttle - Fully Automated System"
-                      className="w-full h-full object-contain scale-110"
-                    >
-                      {/* WebM with alpha channel for transparent background (Chrome, Firefox, Edge) */}
-                      <source
-                        src="https://fxco88weewbc4yos.public.blob.vercel-storage.com/hero/pallet-shuttle-hero.webm"
-                        type="video/webm"
-                      />
-                      {/* MP4 fallback (Safari) - no transparency */}
-                      <source
-                        src="https://fxco88weewbc4yos.public.blob.vercel-storage.com/hero/pallet-shuttle-hero.mp4"
-                        type="video/mp4"
-                      />
-                    </video>
+                  <div className="aspect-[16/9] rounded-lg mb-6 overflow-hidden" role="img" aria-label="4D Pallet Shuttle rotating 3D model">
+                    <HeroShuttle variant="card" />
                   </div>
                   <h3 className="text-xl font-semibold text-foreground mb-2 text-center">Dock to Stock Automation</h3>
                   <p className="text-muted-foreground text-center">
