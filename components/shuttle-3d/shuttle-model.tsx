@@ -95,13 +95,12 @@ function createMaterials() {
     red: new THREE.MeshPhysicalMaterial({
       name: "safety-red-gloss-wrap",
       color: new THREE.Color("#c8101a"),
-      metalness: 0.45,
-      roughness: 0.12,
+      metalness: 0.3,
+      roughness: 0.22,
       clearcoat: 1,
-      clearcoatRoughness: 0.01,
-      envMapIntensity: 2.4,
-      reflectivity: 0.9,
-      specularIntensity: 1,
+      clearcoatRoughness: 0.04,
+      envMapIntensity: 1.5,
+      reflectivity: 0.6,
     }),
     "50": new THREE.MeshPhysicalMaterial({
       name: "safety-yellow",
