@@ -75,6 +75,7 @@ type ShuttleModelProps = {
 }
 
 const LIFT_CYCLE_SECONDS = 6
+const LIFT_TRAVEL = 0.5
 const smoothstep = (t: number) => t * t * (3 - 2 * t)
 
 // The source CAD export names materials after AutoCAD color indices; map each to a physically based finish.
@@ -149,7 +150,7 @@ export function ShuttleModel({ playing, mode, speed, length = 4, orbitRadius = 1
   const yaw = useRef(0)
   const liftClock = useRef(0)
 
-  const { model, wheels, scale, lift, blocks } = useMemo(() => {
+  const { model, wheels, scale, lift, blocks, columns } = useMemo(() => {
     const root = scene.clone(true)
     const materials = createMaterials()
     root.updateMatrixWorld(true)
@@ -173,7 +174,19 @@ export function ShuttleModel({ playing, mode, speed, length = 4, orbitRadius = 1
     })
 
     let liftParts: LiftBlocks | null = null
-    if (liftBlocks && bodyBlackPart) liftParts = splitLiftBlocks(bodyBlackPart)
+    const liftColumns: THREE.Mesh[] = []
+    if (liftBlocks && bodyBlackPart) {
+      liftParts = splitLiftBlocks(bodyBlackPart)
+      // Black columns fill the gap under each raised block so it never looks detached from the body.
+      liftParts?.meshes.forEach((blockMesh) => {
+        const column = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), blockMesh.material)
+        column.name = `${blockMesh.name}_column`
+        column.castShadow = true
+        column.receiveShadow = true
+        blockMesh.parent?.add(column)
+        liftColumns.push(column)
+      })
+    }
 
     for (const { node, axis } of wheelNodes) {
       const parent = node.parent as THREE.Object3D
@@ -211,7 +224,7 @@ export function ShuttleModel({ playing, mode, speed, length = 4, orbitRadius = 1
     root.add(plug)
 
     const s = length / Math.max(extent.x, extent.y)
-    return { model: root, wheels: found, scale: s, lift: (extent.z / 2) * s, blocks: liftParts }
+    return { model: root, wheels: found, scale: s, lift: (extent.z / 2) * s, blocks: liftParts, columns: liftColumns }
   }, [scene, length, logoTexture, liftBlocks])
 
   useLayoutEffect(() => {
@@ -227,8 +240,15 @@ export function ShuttleModel({ playing, mode, speed, length = 4, orbitRadius = 1
       liftClock.current += delta
       // Clamped sine gives a smooth rise, a short hold at the top, a smooth lower, and a hold at the bottom.
       const wave = 0.5 + 0.7 * Math.sin((liftClock.current / LIFT_CYCLE_SECONDS) * Math.PI * 2 - Math.PI / 2)
-      const raised = smoothstep(THREE.MathUtils.clamp(wave, 0, 1)) * blocks.height
-      for (const mesh of blocks.meshes) mesh.position.z = raised
+      const raised = smoothstep(THREE.MathUtils.clamp(wave, 0, 1)) * blocks.height * LIFT_TRAVEL
+      blocks.meshes.forEach((mesh, i) => {
+        mesh.position.z = raised
+        const column = columns[i]
+        const box = blocks.bounds[i]
+        column.visible = raised > 1e-5
+        column.scale.set(box.max.x - box.min.x, box.max.y - box.min.y, Math.max(raised, 1e-6))
+        column.position.set((box.min.x + box.max.x) / 2, (box.min.y + box.max.y) / 2, box.min.z + raised / 2)
+      })
     }
 
     const yawRate = (mode === "spin" ? 0.36 : 0.26) * speed

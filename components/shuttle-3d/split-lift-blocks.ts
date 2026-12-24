@@ -2,6 +2,8 @@ import * as THREE from "three"
 
 export type LiftBlocks = {
   meshes: THREE.Mesh[]
+  /** Resting bounds of each lifted mesh, in the same order as `meshes`. */
+  bounds: THREE.Box3[]
   /** Distance a block travels, in the same (normalized geometry) units as its mesh position. */
   height: number
 }
@@ -45,20 +47,22 @@ export function splitLiftBlocks(source: THREE.Mesh, topFraction = 0.2): LiftBloc
     parent[find(rep[vertexOf(t, 2)])] = find(a)
   }
 
-  type Component = { triangles: number[]; minZ: number; maxZ: number }
+  type Component = { triangles: number[]; minZ: number; maxZ: number; bounds: THREE.Box3 }
   const components = new Map<number, Component>()
   for (let t = 0; t < triangleCount; t++) {
     const root = find(rep[vertexOf(t, 0)])
     let component = components.get(root)
     if (!component) {
-      component = { triangles: [], minZ: Infinity, maxZ: -Infinity }
+      component = { triangles: [], minZ: Infinity, maxZ: -Infinity, bounds: new THREE.Box3() }
       components.set(root, component)
     }
     component.triangles.push(t)
     for (let k = 0; k < 3; k++) {
-      const z = position.getZ(vertexOf(t, k))
+      const v = vertexOf(t, k)
+      const z = position.getZ(v)
       component.minZ = Math.min(component.minZ, z)
       component.maxZ = Math.max(component.maxZ, z)
+      component.bounds.expandByPoint(new THREE.Vector3(position.getX(v), position.getY(v), z))
     }
   }
 
@@ -118,5 +122,5 @@ export function splitLiftBlocks(source: THREE.Mesh, topFraction = 0.2): LiftBloc
   source.parent?.add(...meshes)
 
   const height = Math.max(...lifted.map((c) => c.maxZ - c.minZ))
-  return { meshes, height }
+  return { meshes, bounds: lifted.map((c) => c.bounds), height }
 }
