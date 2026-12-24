@@ -72,10 +72,17 @@ export function Hero() {
 
       <div className="container mx-auto px-4 relative z-10">
         <div className="max-w-4xl mx-auto text-center pt-8 sm:pt-14 md:pt-16">
-          <h1 className="animate-on-scroll opacity-0 text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-bold leading-tight mt-4 sm:mt-6 mb-0 text-balance" style={{ animationDelay: "0.1s" }}>
-            MAYBE IT&apos;S TIME FOR A{" "}
-            <span className="text-white">DOCK TO STOCK</span>{" "}
-            SOLUTION!
+          <h1
+            className="animate-on-scroll opacity-0 text-xl sm:text-2xl md:text-4xl lg:text-5xl font-extrabold leading-tight tracking-wide mt-4 sm:mt-6 mb-0 text-balance"
+            style={{
+              animationDelay: "0.1s",
+              textShadow:
+                "0 1px 0 #cbd5e1, 0 2px 0 #94a3b8, 0 3px 0 #64748b, 0 4px 0 #475569, 0 5px 0 #334155, 0 6px 0 #1e293b, 0 8px 6px rgba(0,0,0,0.45), 0 14px 22px rgba(0,0,0,0.5)",
+            }}
+          >
+  <span className="text-white">4-WAY PALLET SHUTTLES</span>
+  <br />
+  REDUCE FORKLIFTS AND AISLES
           </h1>
           
           {/* Product Image Showcase */}
@@ -86,7 +93,7 @@ export function Hero() {
           </div>
           
           <p className="animate-on-scroll opacity-0 text-sm sm:text-base md:text-xl mb-6 sm:mb-8 max-w-3xl mx-auto text-white/70 leading-relaxed px-2" style={{ animationDelay: "0.3s" }}>
-            The 4D Pallet Shuttle System with FORK-iT AGVs and PiK-PODS provides a fully autonomous Dock to Stock Goods to Person solution.
+            Fifth Generation Pallet Shuttle technology. Works in -10 degree freezers and can lift up to 5,500 lbs.
           </p>
           
           <div className="animate-on-scroll opacity-0 flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center px-4 sm:px-0" style={{ animationDelay: "0.4s" }}>
