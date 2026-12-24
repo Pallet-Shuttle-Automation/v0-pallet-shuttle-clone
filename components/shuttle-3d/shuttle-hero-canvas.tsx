@@ -1,7 +1,7 @@
 "use client"
 
-import { Suspense, useEffect } from "react"
-import { Canvas } from "@react-three/fiber"
+import { Suspense, useEffect, useRef, useState } from "react"
+import { Canvas, useFrame } from "@react-three/fiber"
 import { Environment, Lightformer } from "@react-three/drei"
 import * as THREE from "three"
 import { ShuttleModel } from "./shuttle-model"
@@ -18,12 +18,45 @@ function ReadySignal({ onReady }: { onReady: () => void }) {
   return null
 }
 
+const CAMERA_REST = new THREE.Vector3(0, 3.0, 10.6)
+const INTRO_START_DISTANCE = 2.8
+const INTRO_SECONDS = 2.4
+
+const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3)
+
+function IntroZoom({ enabled, onDone }: { enabled: boolean; onDone: () => void }) {
+  const elapsed = useRef(0)
+  const finished = useRef(false)
+
+  useFrame(({ camera }, rawDelta) => {
+    if (finished.current) return
+    if (!enabled) {
+      finished.current = true
+      onDone()
+      return
+    }
+    // Clamp so the first-frame shader compile hitch doesn't eat the animation.
+    elapsed.current += Math.min(rawDelta, 1 / 30)
+    const t = Math.min(elapsed.current / INTRO_SECONDS, 1)
+    const distance = THREE.MathUtils.lerp(INTRO_START_DISTANCE, 1, easeOutCubic(t))
+    camera.position.copy(CAMERA_REST).multiplyScalar(distance)
+    camera.lookAt(0, 0.1, 0)
+    if (t >= 1) {
+      finished.current = true
+      onDone()
+    }
+  })
+  return null
+}
+
 export default function ShuttleHeroCanvas({ playing, onReady }: ShuttleHeroCanvasProps) {
+  const [introDone, setIntroDone] = useState(false)
+
   return (
     <Canvas
       dpr={[2, 2]}
       frameloop={playing ? "always" : "demand"}
-      camera={{ position: [0, 3.0, 10.6], fov: 22, near: 4, far: 20 }}
+      camera={{ position: CAMERA_REST.clone().multiplyScalar(INTRO_START_DISTANCE).toArray(), fov: 22, near: 4, far: 60 }}
       gl={{ alpha: true, antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.15 }}
       onCreated={({ camera }) => camera.lookAt(0, 0.1, 0)}
       aria-hidden="true"
@@ -31,7 +64,8 @@ export default function ShuttleHeroCanvas({ playing, onReady }: ShuttleHeroCanva
       <hemisphereLight args={["#dfe7f2", "#1a1d22", 0.5]} />
       <directionalLight position={[5, 9, 4]} intensity={2.2} />
       <Suspense fallback={null}>
-        <ShuttleModel playing={playing} mode="spin" speed={1} />
+        <ShuttleModel playing={playing && introDone} mode="spin" speed={1} />
+        <IntroZoom enabled={playing} onDone={() => setIntroDone(true)} />
         <Environment resolution={512} frames={1}>
           <color attach="background" args={["#14181f"]} />
           <Lightformer form="rect" intensity={1.2} position={[0, 6, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[10, 4, 1]} />

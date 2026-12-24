@@ -52,74 +52,6 @@ function createLogoDecals(texture: THREE.Texture) {
   })
 }
 
-// The CAD tires are smooth cylinders, so rotating them is invisible. This adds lug markings in object space
-// (angle around the wheel axis) so the whole wheel visibly turns with its pivot.
-function createTireMaterial(axis: "x" | "y") {
-  const radial = axis === "y" ? "vec2(vTirePos.x, vTirePos.z)" : "vec2(vTirePos.y, vTirePos.z)"
-  const axial = axis === "y" ? "vTireNormal.y" : "vTireNormal.x"
-  const material = new THREE.MeshPhysicalMaterial({
-    name: `polyurethane-tread-${axis}`,
-    color: new THREE.Color("#050506"),
-    metalness: 0,
-    roughness: 0.9,
-    sheen: 0.08,
-    sheenRoughness: 0.9,
-    sheenColor: new THREE.Color("#1a1b1e"),
-  })
-  material.customProgramCacheKey = () => `tire-tread-${axis}`
-  material.onBeforeCompile = (shader) => {
-    shader.vertexShader = shader.vertexShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vTirePos;\nvarying vec3 vTireNormal;")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvTirePos = position;\nvTireNormal = normal;")
-    shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vTirePos;\nvarying vec3 vTireNormal;")
-      .replace(
-        "#include <color_fragment>",
-        `#include <color_fragment>
-        float tireAngle = atan(${radial}.x, ${radial}.y) / 6.2831853;
-        float tireCell = abs(fract(tireAngle * 14.0) - 0.5) * 2.0;
-        float tireLug = smoothstep(0.4, 0.6, tireCell);
-        float tireTread = 1.0 - smoothstep(0.4, 0.7, abs(${axial}));
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.06, 0.062, 0.07), tireLug * tireTread);`,
-      )
-  }
-  return material
-}
-
-// Hubs are perfectly round, so their spin is invisible too. Dark wedges on the flat hub faces make the hub
-// visibly turn together with the tire.
-function createHubMaterial(axis: "x" | "y") {
-  const radial = axis === "y" ? "vec2(vHubPos.x, vHubPos.z)" : "vec2(vHubPos.y, vHubPos.z)"
-  const axial = axis === "y" ? "vHubNormal.y" : "vHubNormal.x"
-  const material = new THREE.MeshPhysicalMaterial({
-    name: `brushed-steel-hub-${axis}`,
-    color: new THREE.Color("#c4cad3"),
-    metalness: 0.9,
-    roughness: 0.32,
-    clearcoat: 0.25,
-    clearcoatRoughness: 0.4,
-    envMapIntensity: 1.1,
-  })
-  material.customProgramCacheKey = () => `hub-wedges-${axis}`
-  material.onBeforeCompile = (shader) => {
-    shader.vertexShader = shader.vertexShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vHubPos;\nvarying vec3 vHubNormal;")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvHubPos = position;\nvHubNormal = normal;")
-    shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vHubPos;\nvarying vec3 vHubNormal;")
-      .replace(
-        "#include <color_fragment>",
-        `#include <color_fragment>
-        float hubAngle = atan(${radial}.x, ${radial}.y) / 6.2831853;
-        float hubCell = abs(fract(hubAngle * 5.0) - 0.5) * 2.0;
-        float hubWedge = smoothstep(0.55, 0.65, hubCell);
-        float hubFace = smoothstep(0.6, 0.85, abs(${axial}));
-        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.18, hubWedge * hubFace);`,
-      )
-  }
-  return material
-}
-
 export type MotionMode = "spin" | "orbit"
 
 type Wheel = {
@@ -213,8 +145,6 @@ export function ShuttleModel({ playing, mode, speed, length = 4, orbitRadius = 1
   const { model, wheels, scale, lift } = useMemo(() => {
     const root = scene.clone(true)
     const materials = createMaterials()
-    const tireMaterials = { x: createTireMaterial("x"), y: createTireMaterial("y") }
-    const hubMaterials = { x: createHubMaterial("x"), y: createHubMaterial("y") }
     root.updateMatrixWorld(true)
 
     const found: Wheel[] = []
@@ -223,11 +153,7 @@ export function ShuttleModel({ playing, mode, speed, length = 4, orbitRadius = 1
       const mesh = obj as THREE.Mesh
       if (mesh.isMesh) {
         const sourceName = (mesh.material as THREE.Material).name
-        const wheelParent = /^Wheel_([XY])_\d+$/.exec(mesh.parent?.name ?? "")
-        const wheelAxis = wheelParent ? (wheelParent[1] === "X" ? "x" : "y") : null
-        if (wheelAxis && sourceName === "250") mesh.material = tireMaterials[wheelAxis]
-        else if (wheelAxis && sourceName === "203,210,239") mesh.material = hubMaterials[wheelAxis]
-        else mesh.material = materials[sourceName] ?? materials["203,210,239"]
+        mesh.material = materials[sourceName] ?? materials["203,210,239"]
         mesh.castShadow = true
         mesh.receiveShadow = true
       }
