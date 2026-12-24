@@ -85,12 +85,12 @@ function createMaterials() {
     }),
     "250": new THREE.MeshPhysicalMaterial({
       name: "polyurethane",
-      color: new THREE.Color("#1b1c1f"),
+      color: new THREE.Color("#050506"),
       metalness: 0,
-      roughness: 0.78,
-      sheen: 0.3,
-      sheenRoughness: 0.8,
-      sheenColor: new THREE.Color("#3a3d44"),
+      roughness: 0.9,
+      sheen: 0.08,
+      sheenRoughness: 0.9,
+      sheenColor: new THREE.Color("#1a1b1e"),
     }),
     red: new THREE.MeshPhysicalMaterial({
       name: "safety-red-powdercoat",
