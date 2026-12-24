@@ -4,6 +4,7 @@ import { useLayoutEffect, useMemo, useRef } from "react"
 import { useFrame } from "@react-three/fiber"
 import { useGLTF, useTexture } from "@react-three/drei"
 import * as THREE from "three"
+import { splitLiftBlocks, type LiftBlocks } from "./split-lift-blocks"
 
 export const SHUTTLE_MODEL_URL = "/models/wide-body-shuttle.glb"
 const LOGO_URL = "/images/pallet-shuttle-logo-decal-white.png"
@@ -69,7 +70,12 @@ type ShuttleModelProps = {
   length?: number
   /** Orbit radius in scene units when driving in a circle. */
   orbitRadius?: number
+  /** Raise and lower the black lift blocks while the shuttle turns. */
+  liftBlocks?: boolean
 }
+
+const LIFT_CYCLE_SECONDS = 6
+const smoothstep = (t: number) => t * t * (3 - 2 * t)
 
 // The source CAD export names materials after AutoCAD color indices; map each to a physically based finish.
 function createMaterials() {
@@ -132,7 +138,7 @@ function createMaterials() {
   } as Record<string, THREE.Material>
 }
 
-export function ShuttleModel({ playing, mode, speed, length = 4, orbitRadius = 1.6 }: ShuttleModelProps) {
+export function ShuttleModel({ playing, mode, speed, length = 4, orbitRadius = 1.6, liftBlocks = false }: ShuttleModelProps) {
   const { scene } = useGLTF(SHUTTLE_MODEL_URL)
   const logoTexture = useTexture(LOGO_URL, (tex) => {
     const texture = tex as THREE.Texture
@@ -141,14 +147,16 @@ export function ShuttleModel({ playing, mode, speed, length = 4, orbitRadius = 1
   })
   const yawGroup = useRef<THREE.Group>(null)
   const yaw = useRef(0)
+  const liftClock = useRef(0)
 
-  const { model, wheels, scale, lift } = useMemo(() => {
+  const { model, wheels, scale, lift, blocks } = useMemo(() => {
     const root = scene.clone(true)
     const materials = createMaterials()
     root.updateMatrixWorld(true)
 
     const found: Wheel[] = []
     const wheelNodes: { node: THREE.Object3D; axis: "x" | "y" }[] = []
+    let bodyBlackPart: THREE.Mesh | null = null
     root.traverse((obj) => {
       const mesh = obj as THREE.Mesh
       if (mesh.isMesh) {
@@ -156,10 +164,16 @@ export function ShuttleModel({ playing, mode, speed, length = 4, orbitRadius = 1
         mesh.material = materials[sourceName] ?? materials["203,210,239"]
         mesh.castShadow = true
         mesh.receiveShadow = true
+        let insideWheel = false
+        for (let p: THREE.Object3D | null = mesh; p; p = p.parent) if (/^Wheel_/.test(p.name)) insideWheel = true
+        if (sourceName === "250" && !insideWheel) bodyBlackPart = mesh
       }
       const wheelMatch = /^Wheel_([XY])_\d+$/.exec(obj.name)
       if (wheelMatch) wheelNodes.push({ node: obj, axis: wheelMatch[1] === "X" ? "x" : "y" })
     })
+
+    let liftParts: LiftBlocks | null = null
+    if (liftBlocks && bodyBlackPart) liftParts = splitLiftBlocks(bodyBlackPart)
 
     for (const { node, axis } of wheelNodes) {
       const parent = node.parent as THREE.Object3D
@@ -197,8 +211,8 @@ export function ShuttleModel({ playing, mode, speed, length = 4, orbitRadius = 1
     root.add(plug)
 
     const s = length / Math.max(extent.x, extent.y)
-    return { model: root, wheels: found, scale: s, lift: (extent.z / 2) * s }
-  }, [scene, length, logoTexture])
+    return { model: root, wheels: found, scale: s, lift: (extent.z / 2) * s, blocks: liftParts }
+  }, [scene, length, logoTexture, liftBlocks])
 
   useLayoutEffect(() => {
     yaw.current = 0
@@ -208,6 +222,14 @@ export function ShuttleModel({ playing, mode, speed, length = 4, orbitRadius = 1
     const group = yawGroup.current
     if (!group || !playing) return
     const delta = Math.min(rawDelta, 1 / 20)
+
+    if (blocks) {
+      liftClock.current += delta
+      // Clamped sine gives a smooth rise, a short hold at the top, a smooth lower, and a hold at the bottom.
+      const wave = 0.5 + 0.7 * Math.sin((liftClock.current / LIFT_CYCLE_SECONDS) * Math.PI * 2 - Math.PI / 2)
+      const raised = smoothstep(THREE.MathUtils.clamp(wave, 0, 1)) * blocks.height
+      for (const mesh of blocks.meshes) mesh.position.z = raised
+    }
 
     const yawRate = (mode === "spin" ? 0.36 : 0.26) * speed
     yaw.current += yawRate * delta
