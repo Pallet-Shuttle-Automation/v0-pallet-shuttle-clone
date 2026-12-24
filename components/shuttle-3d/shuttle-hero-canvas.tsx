@@ -9,6 +9,8 @@ import { ShuttleModel } from "./shuttle-model"
 type ShuttleHeroCanvasProps = {
   playing: boolean
   onReady: () => void
+  // Multiplies the camera distance; >1 pulls back so the model fits a smaller frame.
+  fit?: number
 }
 
 function ReadySignal({ onReady }: { onReady: () => void }) {
@@ -24,7 +26,7 @@ const INTRO_SECONDS = 2.4
 
 const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3)
 
-function IntroZoom({ enabled, onDone }: { enabled: boolean; onDone: () => void }) {
+function IntroZoom({ enabled, fit, onDone }: { enabled: boolean; fit: number; onDone: () => void }) {
   const elapsed = useRef(0)
   const finished = useRef(false)
 
@@ -39,7 +41,7 @@ function IntroZoom({ enabled, onDone }: { enabled: boolean; onDone: () => void }
     elapsed.current += Math.min(rawDelta, 1 / 30)
     const t = Math.min(elapsed.current / INTRO_SECONDS, 1)
     const distance = THREE.MathUtils.lerp(INTRO_START_DISTANCE, 1, easeOutCubic(t))
-    camera.position.copy(CAMERA_REST).multiplyScalar(distance)
+    camera.position.copy(CAMERA_REST).multiplyScalar(distance * fit)
     camera.lookAt(0, 0.1, 0)
     if (t >= 1) {
       finished.current = true
@@ -49,14 +51,14 @@ function IntroZoom({ enabled, onDone }: { enabled: boolean; onDone: () => void }
   return null
 }
 
-export default function ShuttleHeroCanvas({ playing, onReady }: ShuttleHeroCanvasProps) {
+export default function ShuttleHeroCanvas({ playing, onReady, fit = 1 }: ShuttleHeroCanvasProps) {
   const [introDone, setIntroDone] = useState(false)
 
   return (
     <Canvas
       dpr={[2, 2]}
       frameloop={playing ? "always" : "demand"}
-      camera={{ position: CAMERA_REST.clone().multiplyScalar(INTRO_START_DISTANCE).toArray(), fov: 22, near: 4, far: 60 }}
+      camera={{ position: CAMERA_REST.clone().multiplyScalar(INTRO_START_DISTANCE * fit).toArray(), fov: 22, near: 4, far: 60 }}
       gl={{ alpha: true, antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.15 }}
       onCreated={({ camera }) => camera.lookAt(0, 0.1, 0)}
       aria-hidden="true"
@@ -65,7 +67,7 @@ export default function ShuttleHeroCanvas({ playing, onReady }: ShuttleHeroCanva
       <directionalLight position={[5, 9, 4]} intensity={2.2} />
       <Suspense fallback={null}>
         <ShuttleModel playing={playing && introDone} mode="spin" speed={1} />
-        <IntroZoom enabled={playing} onDone={() => setIntroDone(true)} />
+        <IntroZoom enabled={playing} fit={fit} onDone={() => setIntroDone(true)} />
         <Environment resolution={512} frames={1}>
           <color attach="background" args={["#14181f"]} />
           <Lightformer form="rect" intensity={1.2} position={[0, 6, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[10, 4, 1]} />
