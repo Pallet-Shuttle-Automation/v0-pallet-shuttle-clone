@@ -88,7 +88,7 @@ function createMaterials() {
   } as Record<string, THREE.Material>
 }
 
-export function ShuttleModel({ playing, mode, speed, length = 4, orbitRadius = 2.6 }: ShuttleModelProps) {
+export function ShuttleModel({ playing, mode, speed, length = 4, orbitRadius = 1.6 }: ShuttleModelProps) {
   const { scene } = useGLTF(SHUTTLE_MODEL_URL)
   const yawGroup = useRef<THREE.Group>(null)
   const yaw = useRef(0)

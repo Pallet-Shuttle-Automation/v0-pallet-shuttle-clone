@@ -61,7 +61,7 @@ export function ShuttleScene({ playing, mode, speed }: ShuttleSceneProps) {
     <Canvas
       shadows
       dpr={[1, 2]}
-      camera={{ position: [6.2, 3.4, 6.8], fov: 34, near: 0.1, far: 100 }}
+      camera={{ position: [7.4, 4.2, 8.2], fov: 34, near: 0.1, far: 100 }}
       gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
     >
       <color attach="background" args={[STAGE_COLOR]} />
