@@ -21,9 +21,9 @@ function ReadySignal({ onReady }: { onReady: () => void }) {
 export default function ShuttleHeroCanvas({ playing, onReady }: ShuttleHeroCanvasProps) {
   return (
     <Canvas
-      dpr={[1, 2]}
+      dpr={[2, 2]}
       frameloop={playing ? "always" : "demand"}
-      camera={{ position: [0, 1.3, 11.1], fov: 22, near: 0.1, far: 50 }}
+      camera={{ position: [0, 1.3, 11.1], fov: 22, near: 6, far: 18 }}
       gl={{ alpha: true, antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.15 }}
       onCreated={({ camera }) => camera.lookAt(0, 0.2, 0)}
       aria-hidden="true"

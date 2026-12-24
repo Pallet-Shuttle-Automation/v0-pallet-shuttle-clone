@@ -17,7 +17,7 @@ const LOGO_CENTER_Z = 0.4
 const PLUG_WIDTH = 8.8
 const PLUG_LENGTH = 10.6
 const PLUG_THICKNESS = 0.06
-const PLUG_Z = 0.58
+const PLUG_Z = 0.5
 
 function createLogoDecals(texture: THREE.Texture) {
   const aspect = (texture.image as { width: number; height: number }).width / (texture.image as { width: number; height: number }).height
