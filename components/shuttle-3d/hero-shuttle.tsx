@@ -24,8 +24,8 @@ export function HeroShuttle() {
 
     const start = () => setMounted(true)
     const idle = "requestIdleCallback" in window
-      ? window.requestIdleCallback(start, { timeout: 1500 })
-      : window.setTimeout(start, 400)
+      ? window.requestIdleCallback(start, { timeout: 300 })
+      : window.setTimeout(start, 100)
 
     return () => {
       media.removeEventListener("change", onChange)
@@ -49,12 +49,12 @@ export function HeroShuttle() {
         alt="Wide Body 4D Pallet Shuttle - Automated warehouse shuttle system"
         fill
         sizes="(min-width: 1024px) 627px, (min-width: 768px) 538px, (min-width: 640px) 470px, 70vw"
-        className={`object-contain transition-opacity duration-700 ${ready ? "opacity-0" : "opacity-100"}`}
+        className={`object-contain transition-opacity duration-300 ${ready ? "opacity-0" : "opacity-100"}`}
         priority
       />
       {mounted && (
         <div
-          className={`pointer-events-none absolute -inset-x-[30%] -top-[30%] -bottom-[30%] transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`}
+          className={`pointer-events-none absolute -inset-x-[30%] -top-[30%] -bottom-[30%] transition-opacity duration-300 ${ready ? "opacity-100" : "opacity-0"}`}
         >
           <ShuttleHeroCanvas playing={visible && !reducedMotion} onReady={handleReady} />
         </div>
