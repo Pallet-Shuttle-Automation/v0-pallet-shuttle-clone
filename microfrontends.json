@@ -20,6 +20,8 @@
             "/api/health",
             "/api/creator/:path*",
             "/api/knowledge/:path*",
+            "/api/onedrive/:path*",
+            "/api/sharepoint/:path*",
             "/api/mail",
             "/api/mail/:path*",
             "/api/calendar",
